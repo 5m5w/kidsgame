@@ -65,8 +65,8 @@ async function check(g, w, h) {
       if (g === 'tiny-tap.html') await page.waitForTimeout(1300); // 這個遊戲要按住才會回首頁
       await page.mouse.up(); await page.waitForTimeout(150);
       if (!await visible()) bad.push('回不了遊戲首頁');
-      await page.mouse.click(x, y); await page.waitForTimeout(300);
-      if (!page.url().endsWith(g)) bad.push('連點兩下就離開遊戲了');
+      for (let i = 0; i < 6; i++) { await page.mouse.click(x, y); await page.waitForTimeout(220); }
+      if (!page.url().endsWith(g)) bad.push('連點房子就離開遊戲了');
       await page.waitForTimeout(700);
     }
     await page.click('.site');
@@ -76,7 +76,25 @@ async function check(g, w, h) {
   await page.close();
   report(`${g} ${w}x${h}`, bad);
 }
+// 龍蛋寶寶沒有遊戲首頁，隨時可以離開：剛做的事要存起來，還沒取名的回來要再取
+async function dragon() {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, hasTouch: true }), bad = [];
+  page.setDefaultTimeout(8000);
+  page.on('pageerror', e => bad.push('錯誤 ' + e.message));
+  const url = pathToFileURL(resolve(root, 'games/dragon-egg-pet.html')).href;
+  try {
+    await page.goto(url);
+    await page.evaluate(() => { Object.assign(VOL.store(), { stage: 1, stars: 7 }); });
+    await page.click('.site'); await page.waitForURL(index);
+    await page.goto(url); await page.waitForTimeout(300);
+    if (await page.evaluate(() => VOL.store().stars) !== 7) bad.push('離開後剛做的事不見了');
+    if (!await page.isVisible('#nameIn')) bad.push('回來沒有再取名字');
+    if (await page.isVisible('.site')) bad.push('視窗打開時還看得到');
+  } catch (e) { bad.push(e.message.split('\n')[0]); }
+  await page.close(); report('dragon-egg-pet.html 離開前存檔', bad);
+}
 const jobs = games.flatMap(g => sizes.map(([w, h]) => [g, w, h]));
 await Promise.all([1, 2, 3, 4].map(async () => { while (jobs.length) await check(...jobs.shift()); }));
+await dragon();
 await browser.close();
 process.exit(failed ? 1 : 0);
