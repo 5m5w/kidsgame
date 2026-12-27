@@ -213,7 +213,7 @@ function makePattern(lv){
 
 /* game */
 let G=null;
-function start(lv){G={lv,round:0};$('#dots').innerHTML='<i></i>'.repeat(5);show('game');next()}
+function start(lv){G={lv,round:0};$('#birdBox .bird').classList.remove('yay');$('#dots').innerHTML='<i></i>'.repeat(5);show('game');next()}
 function next(){
   if(G.round>=5)return finish();
   G.p=makePattern(G.lv);G.busy=false;G.tries=0;
