@@ -198,7 +198,9 @@ const bearSVG=()=>`<svg class="bear" viewBox="0 0 320 330" aria-label="熊熊"><
 $('#heroBear').innerHTML=bearSVG();
 $('#bearBox').innerHTML=bearSVG();
 const bear=()=>$('#bearBox .bear');
-function bearDo(c,ms){const b=bear();b.classList.remove('yay','no');void b.getBoundingClientRect();b.classList.add(c);if(ms)setTimeout(()=>b.classList.remove(c),ms)}
+function bearDo(c,ms){const b=bear();b.classList.remove('yay','no');void b.getBoundingClientRect();b.classList.add(c);const g=G;if(ms)setTimeout(()=>{if(G!==g)return;b.classList.remove(c)},ms)}
+/* 上一局的動作不要留到新局 */
+function bearReset(){bear().classList.remove('yay','no','eat')}
 
 /* fly animation */
 function fly(a,b,html,done,shrink){
@@ -206,9 +208,9 @@ function fly(a,b,html,done,shrink){
   d.className='flyer';d.innerHTML=html;Object.assign(d.style,{left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',height:ra.height+'px'});
   document.body.appendChild(d);
   if(!d.animate||reduce){d.remove();done&&done();return}
-  const dx=rb.left+rb.width/2-ra.left-ra.width/2,dy=rb.top+rb.height/2-ra.top-ra.height/2,s=shrink?.12:Math.min(1.4,rb.width/ra.width);
+  const g=G,dx=rb.left+rb.width/2-ra.left-ra.width/2,dy=rb.top+rb.height/2-ra.top-ra.height/2,s=shrink?.12:Math.min(1.4,rb.width/ra.width);
   const an=d.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-90}px) scale(${(1+s)/2+.1})`},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:shrink?380:480,easing:'ease-in-out'});
-  an.onfinish=()=>{d.remove();done&&done()};
+  an.onfinish=()=>{d.remove();if(G!==g)return;done&&done()};
 }
 
 /* screens */
@@ -226,7 +228,7 @@ $('#again').onclick=()=>speak(line);
 
 /* game */
 let G=null,slots=[];
-function start(lv){G={lv,round:0};$('#dots').innerHTML='<i></i>'.repeat(5);$('#done').hidden=lv===0;show('game');next()}
+function start(lv){G={lv,round:0};bearReset();$('#dots').innerHTML='<i></i>'.repeat(5);$('#done').hidden=lv===0;show('game');next()}
 function next(){
   if(G.round>=5)return finish();
   const lv=G.lv,t=TYPES[r(0,4)],f=FR[t];let items,pre=null,mode='single',eq=null;
@@ -266,7 +268,7 @@ function next(){
   else if(mode==='sub')s=`盤子上有${qty(eq.a)}${f.mw}${f.n}，熊熊吃不下那麼多，請拿走${qty(eq.b)}${f.mw}。點一下盤子上的${f.n}就能拿走。`;
   else if(mode==='two')s=`我想要${q(items[0])}，還有${q(items[1])}。`;
   else s=`熊熊肚子餓了！請給我${q(it)}。`+(first?'放好了，按綠色的按鈕給我。':'');
-  setTimeout(()=>say(s),250);
+  const g=G;setTimeout(()=>{if(G!==g)return;say(s)},250);
 }
 const landedOf=t=>G.plate.filter(p=>p&&p.landed&&(!t||p.t===t));
 $('#basket').onclick=e=>{
@@ -275,10 +277,10 @@ $('#basket').onclick=e=>{
   if(G.lv===0&&G.plate.filter(p=>p).length>=G.req.items[0].n)return;
   const si=G.plate.indexOf(null);if(si<0)return say('盤子放滿了！');
   b.classList.add('gone');G.plate[si]={t,src:+b.dataset.i,landed:false};pop();
-  const p=G.plate[si];
+  const p=G.plate[si],g=G;
   fly(b,slots[si],fsvg(t),()=>{if(G.plate[si]!==p)return;p.landed=true;slots[si].innerHTML=fsvg(t);
     const n=landedOf(t).length,quiet=['add','ten','sub'].includes(G.req.mode);if(!quiet)speak(G.req.mode==='two'?FR[t].n+ZH[n]:ZH[n]);
-    if(G.lv===0&&n===G.req.items[0].n)setTimeout(success,500)});
+    if(G.lv===0&&n===G.req.items[0].n)setTimeout(()=>{if(G!==g)return;success()},500)});
 };
 $('#slots').onclick=e=>{
   if(!G||G.lv===0||G.busy)return;const s=e.target.closest('.slot');if(!s)return;
@@ -314,8 +316,8 @@ function success(){
   const g=G;setTimeout(()=>{
     if(G!==g)return;const b=bear(),m=b.querySelector('.mouthT');b.classList.add('eat');
     const full=slots.filter((s,i)=>G.plate[i]);
-    full.forEach((s,k)=>setTimeout(()=>{const html=s.innerHTML;s.innerHTML='';fly(s,m,html,()=>tone(300+k*40,.06),true)},k*170));
-    setTimeout(()=>{b.classList.remove('eat');setTimeout(()=>G===g&&next(),600)},full.length*170+900);
+    full.forEach((s,k)=>setTimeout(()=>{if(G!==g)return;const html=s.innerHTML;s.innerHTML='';fly(s,m,html,()=>tone(300+k*40,.06),true)},k*170));
+    setTimeout(()=>{if(G!==g)return;b.classList.remove('eat');setTimeout(()=>G===g&&next(),600)},full.length*170+900);
   },900);
 }
 function finish(){

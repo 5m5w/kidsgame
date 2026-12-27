@@ -175,9 +175,9 @@ const SY={
 const bufs={};
 function getBuf(k){if(bufs[k])return Promise.resolve(bufs[k]);const raw=atob(SND[k]),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);return new Promise((res,rej)=>A().decodeAudioData(u.buffer,b=>{bufs[k]=b;res(b)},rej))}
 function playItem(it,cb){
-  const ear=$('#ear');ear.classList.add('play');
-  let ended=false;const end=()=>{if(ended)return;ended=true;ear.classList.remove('play');cb&&cb()};
-  if(SND[it.key]){getBuf(it.key).then(buf=>{const a=A(),s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.start();setTimeout(end,buf.duration*1000+200)}).catch(()=>{if(it.v)utter(it.v[0],{p:it.v[1],r:it.v[2]},end,true);else end()});return}
+  const g=G,ear=$('#ear');ear.classList.add('play');
+  let ended=false;const end=()=>{if(ended||!live(g))return;ended=true;ear.classList.remove('play');cb&&cb()};
+  if(SND[it.key]){getBuf(it.key).then(buf=>{if(!live(g))return;const a=A(),s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.start();setTimeout(end,buf.duration*1000+200)}).catch(()=>{if(!live(g))return;if(it.v)utter(it.v[0],{p:it.v[1],r:it.v[2]},end,true);else end()});return}
   if(it.v){utter(it.v[0],{p:it.v[1],r:it.v[2]},end,true);return}
   let d=1;try{d=SY[it.s](A().currentTime+.05)}catch(e){}
   setTimeout(end,d*1000+150);
@@ -313,12 +313,12 @@ function next(){
     sayThen(type==='high'?'有兩個聲音，哪一個比較高？':'有兩個聲音，哪一個比較長？',()=>live(g)&&playDuo(()=>{if(live(g))G.busy=false}));
   }
 }
-function playCount(cb){const ear=$('#ear');ear.classList.add('play');let d=1;try{d=SY.drum(A().currentTime+.05,G.q.n)}catch(e){}setTimeout(()=>{ear.classList.remove('play');cb&&cb()},d*1000+100)}
+function playCount(cb){const g=G,ear=$('#ear');ear.classList.add('play');let d=1;try{d=SY.drum(A().currentTime+.05,G.q.n)}catch(e){}setTimeout(()=>{if(!live(g))return;ear.classList.remove('play');cb&&cb()},d*1000+100)}
 function playDuo(cb){
-  const [a,b]=G.q.tones,btn=[...document.querySelectorAll('.pc.duo')],ear=$('#ear');ear.classList.add('play');
+  const g=G,[a,b]=G.q.tones,btn=[...document.querySelectorAll('.pc.duo')],ear=$('#ear');ear.classList.add('play');
   const t=A().currentTime+.05;SY.tone(t,a.f,a.d);SY.tone(t+a.d+.5,b.f,b.d);
-  btn[0].classList.add('lit');setTimeout(()=>{btn[0].classList.remove('lit');btn[1].classList.add('lit')},(a.d+.5)*1000);
-  setTimeout(()=>{btn[1].classList.remove('lit');ear.classList.remove('play');cb&&cb()},(a.d+b.d+.6)*1000);
+  btn[0].classList.add('lit');setTimeout(()=>{if(!live(g))return;btn[0].classList.remove('lit');btn[1].classList.add('lit')},(a.d+.5)*1000);
+  setTimeout(()=>{if(!live(g))return;btn[1].classList.remove('lit');ear.classList.remove('play');cb&&cb()},(a.d+b.d+.6)*1000);
 }
 $('#ear').onclick=()=>{
   if(!G||!G.q||G.busy)return;G.busy=true;const g=G,q=G.q,done=()=>{if(live(g))G.busy=false};

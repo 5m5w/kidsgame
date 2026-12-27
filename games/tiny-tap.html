@@ -185,7 +185,7 @@ $('#opts').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;c
 $('#modes').onclick=e=>{const b=e.target.closest('.mode');if(b){pop();start(b.dataset.m)}};
 /* hold-to-exit */
 let holdT=0;const hb=$('#holdBtn');
-const holdStart=e=>{e.preventDefault();hb.classList.add('on');holdT=setTimeout(()=>{hb.classList.remove('on');goHome()},900)};
+const holdStart=e=>{e.preventDefault();hb.classList.add('on');clearTimeout(holdT);holdT=setTimeout(()=>{hb.classList.remove('on');goHome()},900)};
 const holdEnd=()=>{hb.classList.remove('on');clearTimeout(holdT)};
 hb.addEventListener('pointerdown',holdStart);['pointerup','pointerleave','pointercancel'].forEach(ev=>hb.addEventListener(ev,holdEnd));
 function goHome(){try{speechSynthesis.cancel()}catch(e){}G=null;clearTimeout(catchT);renderHome();show('home')}
@@ -194,7 +194,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* game core */
 let G=null,catchT=0;const live=g=>G===g;
-function start(mode){const f=$('#field');f.onpointerdown=f.onpointermove=f.onpointerup=f.onpointercancel=null;G={mode,score:0,busy:false,lastColor:-1};$('#stars').innerHTML='<i></i>'.repeat(TOTAL[mode]);show('game');requestAnimationFrame(()=>({pop:popNext,match:matchNext,link:linkNext,catch:catchStart})[mode]())}
+function start(mode){const f=$('#field');f.onpointerdown=f.onpointermove=f.onpointerup=f.onpointercancel=null;G={mode,score:0,busy:false,lastColor:-1};$('#stars').innerHTML='<i></i>'.repeat(TOTAL[mode]);show('game');const g=G;requestAnimationFrame(()=>live(g)&&({pop:popNext,match:matchNext,link:linkNext,catch:catchStart})[mode]())}
 function score(){G.score++;const s=$('#stars').children[G.score-1];if(s)s.classList.add('on');return G.score>=TOTAL[G.mode]}
 const fieldBox=()=>$('#field').getBoundingClientRect();
 const freshColor=()=>{let c;do{c=r(0,5)}while(c===G.lastColor);G.lastColor=c;return c};
@@ -269,7 +269,7 @@ function linkNext(){
 /* 4. catch */
 function catchStart(){
   $('#field').innerHTML=`<div class="holes">${[0,1,2,3,4,5].map(i=>`<div class="hole" data-i="${i}"><button class="pk" data-i="${i}" aria-label="形狀"></button><div class="grass"></div></div>`).join('')}</div>`;
-  say('形狀躲起來了！看到了就點一下！');setTimeout(()=>live(G)&&catchNext(),1600);
+  say('形狀躲起來了！看到了就點一下！');const g0=G;setTimeout(()=>live(g0)&&catchNext(),1600);
   $('#field').onpointerdown=e=>{const b=e.target.closest('.pk.up');if(!b||!G||G.busy)return;e.preventDefault();
     const g=G;G.busy=true;clearTimeout(catchT);const cur=G.cur;burst(b,COL[cur.c].c);ding(G.score);anim(b,'boing');speak(pick(['抓到了！','好快！','找到你了！',COL[cur.c].n+'！']));
     const done=score();setTimeout(()=>{if(!live(g))return;b.classList.remove('up');G.busy=false;setTimeout(()=>live(g)&&(done?finish():catchNext()),500)},450)};
