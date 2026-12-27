@@ -59,7 +59,11 @@
 
 ## 測試
 
-- `npm install` 之後執行 `npm test`：每個遊戲用 iPad 橫向和直向開啟、點第一個等級，檢查沒有 JavaScript 錯誤，截圖放在 `tests/shots/`。`tests/bunny-tidy.mjs` 另外把兔兔整理房間三個等級完整玩一次，`tests/parrot-english.mjs` 同樣玩一次鸚鵡說英文。`tests/life-games.mjs` 玩一次小狐狸、貓咪小超市、狗狗出門去、小浣熊倒垃圾。`tests/volume.mjs` 檢查每個遊戲的音量按鈕，`tests/site-home.mjs` 檢查從網站首頁進遊戲再回來。
+- `npm install` 之後執行 `npm test`，截圖放在 `tests/shots/`。只測某幾個遊戲：`npm run test:game -- shape-train bear-fruit`。
+  - 畫面：每個遊戲用 iPad 橫向和直向開啟、點第一個等級，檢查沒有 JavaScript 錯誤，也沒有橫向或直向捲軸、內容沒有被切掉。
+  - 再開新局：自動玩每個等級，在每個計時器還沒跑完時回首頁、立刻再開新局，檢查舊計時器沒有跑進新局。失敗時會寫出是遊戲檔第幾行的計時器。新遊戲如果不是「點選項」的玩法，要在 `tests/restart-check.mjs` 的 `installPlayer` 教它怎麼玩（鱷魚比大小只測預設的「比大小」玩法）。
+  - 實際玩一段龍蛋寶寶。改了它的台詞或流程，要一起改 `tests/play-dragon-egg.mjs`。
+  - `tests/bunny-tidy.mjs`、`tests/parrot-english.mjs`、`tests/life-games.mjs`（小狐狸、貓咪小超市、狗狗出門去、小浣熊倒垃圾）把三個等級完整玩一次。`tests/volume.mjs` 檢查每個遊戲的音量按鈕，`tests/site-home.mjs` 檢查從網站首頁進遊戲再回來。
 - 做完或修改遊戲後，請 `reviewer` 子代理審查，再交給使用者。
 
 ## 上架計畫
