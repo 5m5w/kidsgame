@@ -67,6 +67,8 @@ svg{display:block;overflow:visible}
 .pc svg{width:100%;height:100%}
 .pc:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.13)}
 .pc.new{box-shadow:0 0 0 7px #ff8a3d,0 8px 0 rgba(0,0,0,.13);animation:breathe 1s ease-in-out infinite alternate}
+/* 認識單字時，聽過的卡片有淡綠色的框 */
+.pc.done{box-shadow:0 0 0 7px #a9e0b9,0 8px 0 rgba(0,0,0,.13)}
 .pc.say{box-shadow:0 0 0 7px var(--red),0 8px 0 rgba(0,0,0,.13)}
 .pc.say svg{animation:hop .35s ease-in-out infinite alternate}
 .pc.hint{box-shadow:0 0 0 9px #ff6fae,0 8px 0 rgba(0,0,0,.13);animation:breathe .5s ease-in-out infinite alternate}
@@ -336,7 +338,7 @@ function meetTap(i){
   g.busy=true; // 第一遍英文唸完才收下一個點擊，快速連點也聽得到每個字
   pop();cap(big(en),zhOf(o));
   talk([E(en),()=>{g.busy=all},150,zhOf(o),150,E(en)],()=>{if(all)talk(['換你找找看！鸚鵡說什麼，就點什麼。'],nextQ)});
-  pc(i).classList.remove('new');pc(i).classList.add('say');
+  pc(i).classList.remove('new');pc(i).classList.add('done','say');
 }
 function nextQ(){
   const g=G;g.i++;g.miss=0;

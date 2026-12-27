@@ -27,6 +27,7 @@ function fakeSpeech(names) {
 const VOICES = [['Mei-Jia', 'zh-TW'], ['Bad News', 'en-US'], ['Daniel', 'en-GB'], ['Samantha', 'en-US']];
 
 const measure = page => page.evaluate(() => {
+  document.getAnimations().forEach(a => a.cancel()); // 量靜止時的位置；跳動、放大的瞬間不算
   const bad = [];
   for (const s of ['.bar', '.rbtn', '.cap', '.cap > *', '.dots', '.talker', '.talker svg', '.pc', '.lv', '.set', '.sl', '.sb', '.book', '.home h1', '.home .tip', '.hero', '#card', '.pill'])
     for (const e of document.querySelectorAll(s)) {
