@@ -1,4 +1,4 @@
-// 生活應用的三個遊戲（小狐狸的一天、貓咪小超市、狗狗出門去）：三種平板尺寸 × 三個等級完整玩一次。
+// 生活應用的四個遊戲（小狐狸的一天、貓咪小超市、狗狗出門去、小浣熊倒垃圾）：三種平板尺寸 × 三個等級完整玩一次。
 // 玩法：每一題先故意點錯到出現提示，再一路跟著提示點，一定要能過關。
 // 檢查：畫面放得下、可點目標至少 90px、答錯會說出點的是什麼、第一次答錯不亮答案、貼紙有存、舊計時器不會跑進新局。
 import { chromium } from 'playwright';
@@ -10,8 +10,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const shots = resolve(root, 'tests/shots');
 mkdirSync(shots, { recursive: true });
 const sizes = [[1180, 820], [1024, 768], [820, 1180]];
-const rounds = { 'fox-day': [6, 6, 7], 'cat-shop': [4, 4, 5], 'dog-dress': [4, 3, 4] };
-const CHOICES = '.ch:not(.gone), .g, .coin';
+const rounds = { 'fox-day': [6, 6, 7], 'cat-shop': [4, 4, 5], 'dog-dress': [4, 3, 4], 'raccoon-sort': [5, 3, 4] };
+const CHOICES = '.ch:not(.gone), .g, .coin, .bin';
 
 // 假的語音：記下唸了什麼，200 毫秒後唸完
 function fakeSpeech() {
@@ -27,7 +27,7 @@ const measure = page => page.evaluate(() => {
   document.getAnimations().forEach(a => a.cancel()); // 量靜止時的位置
   const bad = [];
   const seen = [...document.querySelectorAll('#stage button, .rbtn, .lv, .pill')].filter(e => e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden');
-  const others = document.querySelectorAll('.cap, .dots, h1, .home .tip, .book, .card, .hero, .page, .win, .slots, .list, .goods, .cat, .shop, .basket, .tray, .purse, .ch b, .g b');
+  const others = document.querySelectorAll('.cap, .dots, h1, .home .tip, .book, .card, .hero, .page, .win, .slots, .list, .goods, .cat, .shop, .basket, .tray, .purse, .ch b, .g b, .bin b, .pal, .street');
   for (const e of [...seen, ...others]) {
     const b = e.getBoundingClientRect(), n = e.id || e.className || e.textContent;
     if (!b.width) continue;
@@ -35,7 +35,7 @@ const measure = page => page.evaluate(() => {
     if (seen.includes(e) && Math.min(b.width, b.height) < 89.5) bad.push(n + ' 小於 90px');
   }
   // 按鈕要留在自己的框框裡，也不能互相蓋住
-  for (const s of ['#cards', '.shop', '.basket', '.tray', '.purse']) {
+  for (const s of ['#cards', '.shop', '.basket', '.tray', '.purse', '.bins']) {
     const box = document.querySelector(s);
     if (!box) continue;
     const o = box.getBoundingClientRect();
@@ -120,6 +120,7 @@ async function play(g, lv, w, h) {
     bad.push(...await measure(page));
     await page.clock.runFor(2500);
   }
+  for (let i = 0; i < 12 && !await page.isVisible('#veil'); i++) await page.clock.runFor(1000); // 小浣熊倒垃圾：先看垃圾車來
   if (!await page.isVisible('#veil')) bad.push('沒有結束卡片');
   else {
     bad.push(...await measure(page));
@@ -196,8 +197,53 @@ async function noCounting() {
   report('cat-shop 不幫忙數數、全用一元付', bad);
 }
 
+// 小浣熊倒垃圾：每一樣東西都要放得進正確的桶子，放錯的桶子都不收
+const ANSWER = {
+  垃圾桶: ['用過的衛生紙', '塑膠吸管', '用過的口罩', '撕下來的貼紙', '用過的尿布'],
+  回收桶: ['寶特瓶', '鋁罐', '玻璃瓶', '報紙', '紙箱', '牛奶盒', '空罐頭', '洗好的紙便當盒'],
+  廚餘桶: ['香蕉皮', '橘子皮', '爛掉的菜葉', '吃剩的飯', '吃剩的麵包'],
+};
+async function sorting() {
+  const { page, bad } = await open('raccoon-sort', 1180, 820);
+  const seen = new Set(), all = Object.values(ANSWER).flat();
+  const settled = () => page.clock.runFor(700);
+  const put = async n => { await page.click(`.bin:has(b:text-is("${n}"))`); await settled(); };
+  const sortOne = async () => {
+    const c = page.locator('.ch:not(.gone)').first(), name = await c.textContent();
+    const right = Object.keys(ANSWER).find(k => ANSWER[k].includes(name));
+    seen.add(name);
+    if (!right) { bad.push('沒有列在答案裡：' + name); return; }
+    await c.click(); await settled();
+    for (const w of await page.$$eval('.bin b', a => a.map(e => e.textContent))) if (w !== right) {
+      const n = await page.locator('.ch:not(.gone)').count();
+      await put(w);
+      if (await page.locator('.ch:not(.gone)').count() !== n) bad.push(`${name} 被放進 ${w}`);
+    }
+    await put(right);
+    if (await page.locator('.ch:not(.gone)', { hasText: name }).count()) bad.push(`${name} 放不進 ${right}`);
+  };
+  for (let game = 0; game < 30 && seen.size < all.length; game++) {
+    const lv = game % 3 === 2 ? 2 : 1;
+    await page.click(`.lv[data-l="${lv}"]`); await settled();
+    for (let round = 0; round < [5, 3, 4][lv]; round++) {
+      if (await page.$('.win')) for (const s of ['倒光光', '拔吸管', '沖一沖', '壓扁扁']) {
+        const b = page.locator('.ch:not(.gone)', { hasText: s });
+        if (await b.count()) { await b.click(); await settled(); }
+      }
+      else while (await page.locator('.ch:not(.gone)').count()) { const n = bad.length; await sortOne(); if (bad.length > n) break; }
+      if (await done(page) !== round + 1) { bad.push('過不了關'); break; }
+      await page.clock.runFor(4000);
+    }
+    if (bad.length) break;
+    if (await page.isVisible('#veil')) await page.click('#toHome'); else await page.click('#homeBtn');
+  }
+  for (const n of all) if (!seen.has(n)) bad.push('沒有出現過：' + n);
+  await page.close();
+  report('raccoon-sort 每一樣都分對桶子', bad);
+}
+
 const names = Object.keys(rounds);
-const jobs = [noCounting, ...names.map(g => () => restart(g))];
+const jobs = [noCounting, sorting, ...names.map(g => () => restart(g))];
 for (const g of names) for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(g, lv, w, h));
 const worker = async () => {
   while (jobs.length) await jobs.shift()().catch(e => report('測試中斷', [e.message.split('\n')[0]]));
