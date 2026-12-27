@@ -67,6 +67,7 @@ for (const [w, h] of sizes) {
     await page.waitForTimeout(650); // 剛換畫面時不收點擊
     await page.click(`#room-${id} .btn[href="#home"]`);
     await page.waitForSelector('#home', { timeout: 2000 }).catch(() => bad.push('回不了選單'));
+    await page.waitForTimeout(650);
   }
   // 連點兩下拱門：要停在分類裡，不能直接跳進遊戲或別的分類
   for (const id of ['math', 'english', 'logic', 'action', 'life']) {
