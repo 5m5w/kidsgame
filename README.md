@@ -6,7 +6,7 @@
 
 1. 在這個資料夾裡開啟 Claude Code。
 2. Claude Code 會自動讀 `CLAUDE.md`，裡面有專案規則和目前的進度。
-3. 直接說要做什麼，例如「做小狐狸的一天」、「熊熊數學中班再難一點」。
+3. 直接說要做什麼，例如「做垃圾分類的遊戲」、「熊熊數學中班再難一點」。
 4. 做完請它「用 reviewer 審查」，`.claude/agents/reviewer.md` 是審查清單。
 5. 測試：第一次先執行 `npm install` 和 `npx playwright install chromium`，之後執行 `npm test`。
 
