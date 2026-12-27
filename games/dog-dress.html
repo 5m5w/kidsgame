@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>狗狗出門去</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--ink:#33261f;--sub:#6b5a4e;--go:#2fae5a;--goD:#1d7d3d;--zh:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;--num:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:600 18px/1.45 var(--zh);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+svg{display:block}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.home{align-items:center;justify-content:center;gap:1.8vh;text-align:center}
+.home h1{margin:0;font:900 clamp(36px,6vw,64px)/1.05 var(--zh);color:var(--main)}
+.hero{height:min(21vh,190px);display:flex;align-items:flex-end;justify-content:center;gap:1.4vw;max-width:100%}
+.hero svg{height:100%;width:auto;overflow:visible}
+.lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(100%,900px)}
+.lv{border-radius:28px;background:#fff;padding:14px 10px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:4px;border:5px solid var(--c)}
+.lv:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.lv b{font:900 clamp(22px,3vw,30px) var(--zh);color:var(--c)}
+.lv span{font:700 16px var(--zh);color:var(--sub)}
+.lv small{font:700 15px var(--zh);color:var(--sub)}
+.lv .pips{display:flex;gap:6px}
+.lv .pips i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:min(100%,900px)}
+.sl{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);border-radius:99px;padding:4px 6px 4px 14px;font:700 15px var(--zh)}
+.sl select{font:700 16px var(--zh);color:var(--ink);border:2px solid #e4dccf;border-radius:99px;padding:6px 10px;max-width:40vw;background:#fff;min-height:44px}
+.sb{background:rgba(255,255,255,.92);border-radius:99px;padding:0 16px;min-height:44px;font:700 15px var(--zh)}
+.book{background:rgba(255,255,255,.92);border-radius:24px;padding:10px 16px;width:min(100%,900px);display:flex;align-items:center;gap:12px}
+.book>b{white-space:nowrap}
+.stk{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px}
+.stk svg{width:44px;height:44px;flex:none}
+.tip{font:600 15px/1.45 var(--zh);color:var(--sub);max-width:900px;margin:0}
+.home .tip{padding:8px 18px;border-radius:18px;background:rgba(255,255,255,.85)}
+.bar{display:flex;align-items:center;gap:12px}
+.rbtn{width:92px;height:92px;border-radius:50%;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.14);display:grid;place-items:center;flex:none;color:var(--main)}
+.rbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.rbtn svg{width:46px;height:46px}
+.cap{flex:1;background:rgba(255,255,255,.95);border-radius:24px;padding:8px 18px;font:800 clamp(17px,2.2vw,22px)/1.35 var(--zh);min-height:92px;display:flex;align-items:center}
+.dots{display:flex;gap:6px;flex:none}
+.dots i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.75)}
+.dots i.on{background:#ffc21f;box-shadow:0 0 0 3px #fff}
+.stage{flex:1;min-height:0;padding-top:16px;display:flex;gap:16px}
+.hint{box-shadow:0 0 0 5px #fff,0 0 0 12px #ff4f9a!important;animation:hint .6s 4 alternate}
+@keyframes hint{to{transform:translateY(-8px)}}
+.now{box-shadow:0 0 0 7px var(--main)!important}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.yay{animation:yay .4s 3}
+@keyframes yay{50%{transform:translateY(-14px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.spark{position:fixed;z-index:15;font:900 40px var(--num);color:#ffb400;pointer-events:none;animation:spark 1.3s forwards}
+@keyframes spark{from{transform:scale(0)}40%{transform:scale(1.2) rotate(20deg)}to{transform:translateY(-50px) scale(.6);opacity:0}}
+.flyer{position:fixed;z-index:20;pointer-events:none}
+.flyer svg{width:100%;height:100%;overflow:visible}
+.veil{position:fixed;inset:0;background:rgba(40,30,30,.45);display:grid;place-items:center;padding:16px;z-index:30}
+.card{background:#fff;border-radius:34px;padding:26px;width:min(100%,560px);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.card h2{margin:0 0 6px;font:900 32px var(--zh)}
+.card .big{width:170px;height:170px;margin:8px auto 14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.card .tip{text-align:left;margin:0 0 16px;font-size:16px}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.pill{border-radius:99px;min-height:92px;min-width:200px;padding:0 28px;font:900 26px var(--zh);background:#f6ecd0;box-shadow:0 5px 0 #e3d3a8}
+.pill.go{background:var(--go);color:#fff;box-shadow:0 5px 0 var(--goD)}
+.pill:active{transform:translateY(3px)}
+/* VOICE occasion: getting dressed to go out, a paper-doll toy for 2–5 year olds on a tablet
+   IDEA look at the weather, tap a thing, and the dog really wears it
+   PICTURE one big dog standing in today's weather; clothes hang as large cards beside it
+   COLOUR sky changes with the weather: rain grey-blue, hot yellow, cold pale blue; clothes in clear toy colours
+   LAYOUT top bar, big weather window with the dog + clothes cards side by side; stacked in portrait */
+:root{--main:#1f66b8}
+body{background:#d8ecff}
+.win{flex:0 0 46%;border-radius:36px;overflow:hidden;background:#fff;border:8px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.win svg{width:100%;height:100%}
+.drop{animation:drop .9s linear infinite}
+@keyframes drop{from{transform:translate(8px,-40px)}to{transform:translate(-8px,40px)}}
+.rays{transform-box:fill-box;transform-origin:center;animation:rays 16s linear infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+.wind{animation:wind 2.4s ease-in-out infinite alternate}
+@keyframes wind{to{transform:translateX(24px)}}
+.cards{flex:1;min-height:0}
+.ch{width:var(--w);height:var(--h);padding:10px 8px 8px;border-radius:28px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.13);display:flex;flex-direction:column;align-items:center;gap:4px}
+.ch:active{transform:translateY(4px)}
+.ch svg{flex:1;min-height:0;width:100%}
+.ch b{font:800 clamp(18px,2.1vw,22px)/1.2 var(--zh)}
+.ch.gone{visibility:hidden}
+@media(orientation:portrait){.stage{flex-direction:column}.win{flex-basis:46%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* 音量按鈕（每個遊戲都一樣，改一個就要全部一起改；tests/volume.mjs 會檢查）：右上角小聲、靜音、大聲 */
+:root{--volH:60px;--volW:270px}
+.vol{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:var(--volW);height:var(--volH);display:flex;background:#fff;border-radius:30px;box-shadow:0 4px 0 rgba(0,0,0,.14);color:#2b2f45}
+.vol button{position:relative;border:0;color:inherit;flex:1;padding:0;background:none;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 13px/1.1 var(--zh);touch-action:manipulation}
+.vol button::after{content:"";position:absolute;inset:min(-12px,calc((var(--volH) - 90px)/2.5)) 0 calc((var(--volH) - 90px)*.6)} /* 看起來小，按得到的範圍至少 90px */
+.vol button:active{background:#eef0f7}
+.vol svg{width:34px;height:26px;display:block}
+.vol .lv5{display:flex;gap:3px;margin:1px 0 3px}
+.vol .lv5 i{width:8px;height:5px;border-radius:3px;background:#d5d8e4}
+.vol .lv5 i.on{background:#22a45a}
+.vol .end{opacity:.35}
+.vol .off{background:#e23d4e;color:#fff}
+.vol .off .lv5{visibility:hidden}
+.screen .bar{padding-right:calc(var(--volW) + 24px)} /* 離「再聽一次」遠一點，才不會按錯 */
+@media(orientation:landscape){.screen .cap{font-size:18px;line-height:1.35;padding:4px 14px}.screen .dots i{width:20px;height:20px}}
+@media(orientation:portrait){.screen .bar{flex-wrap:wrap}.screen .dots,.screen #stats{margin-left:auto}.screen .cap{order:9;flex:1 0 calc(100% + var(--volW) + 24px);margin-right:calc(-24px - var(--volW))}}
+</style>
+<style>
+:root{--volH:92px}
+</style>
+<style>
+/* 所有遊戲按鈕（每個遊戲都一樣，改一個就要全部一起改；tests/site-home.mjs 會檢查）：左上角，回到網站首頁。
+   玩到一半時不出現，那時左上角是回這個遊戲首頁的房子 */
+.site{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));width:100px;height:var(--volH);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff;border-radius:30px;box-shadow:0 4px 0 rgba(0,0,0,.14);color:#2b2f45;font:800 14px/1.1 var(--zh);text-decoration:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.site::after{content:"";position:absolute;inset:min(-12px,calc((var(--volH) - 90px)/2.5)) 0 calc((var(--volH) - 90px)*.6)} /* 看起來小，按得到的範圍至少 90px */
+.site:active{background:#eef0f7}
+.site svg{width:46px;height:28px;display:block}
+#game:not([hidden])~.veil[hidden]~.site{display:none}
+</style>
+</head>
+<body>
+<section class="screen home" id="home">
+  <h1>狗狗出門去</h1>
+  <div class="hero" id="hero"></div>
+  <div class="lvls" id="lvls"></div>
+  <div class="set"><label class="sl">說話的聲音<select id="vsel"></select></label><button class="sb" id="pitchBtn"></button><button class="sb" id="voiceBtn"></button><button class="sb" id="sfxBtn"></button></div>
+  <div class="book"><b>我的貼紙</b><div class="stk" id="stk"></div></div>
+  <p class="tip">玩法：看看外面的天氣，幫狗狗挑衣服和東西。中班要想想看先穿什麼、再穿什麼。全程有語音，不用識字。</p>
+</section>
+
+<section class="screen" id="game" hidden>
+  <div class="bar">
+    <button class="rbtn" id="homeBtn" aria-label="回首頁"><svg viewBox="0 0 24 24"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></button>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="dots" id="dots"></div>
+    <button class="rbtn" id="again" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="stage" id="stage"></div>
+</section>
+
+<div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
+
+<script>
+/* ---------- 音量（每個遊戲都一樣，改一個就要全部一起改） ----------
+   說話用 VOL.say(u)／VOL.hush()，音效接到 VOL.out(ac)，不要直接用 speechSynthesis.speak 或 ac.destination。
+   靜音時不出聲，但照樣等一段說話的時間再回報「說完了」，遊戲才會繼續往下走。 */
+const VOL={
+  GAIN:[0,.15,.3,.5,.75,1],level:4,muted:false,ac:null,node:null,fake:0,store:null,save:null,onchange:null,
+  init(store,save){ // store() 回傳遊戲的設定物件
+    const s=store();this.store=store;this.save=save;
+    if(s.vol>=1&&s.vol<=5)this.level=Math.round(s.vol);this.muted=!!s.mute;
+    const spk='<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>',ln=d=>`<path d="${d}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,ic=p=>`<svg viewBox="0 0 30 24" aria-hidden="true">${p}</svg>`;
+    this.ic={down:ic(spk+ln('M18 12h8')),up:ic(spk+ln('M18 12h8M22 8v8')),on:ic(spk+ln('M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12')),off:ic(spk+ln('M18 9l7 7M25 9l-7 7'))};
+    const el=this.el=document.createElement('div');el.className='vol';el.setAttribute('role','group');el.setAttribute('aria-label','音量');
+    el.innerHTML=`<button id="volDown">${this.ic.down}小聲</button><button id="volMute"></button><button id="volUp">${this.ic.up}大聲</button>`;
+    document.body.append(el);
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='volMute')this.set(this.level,!this.muted);else this.set(this.level+(b.id==='volUp'?1:-1),false)};
+    this.paint();
+  },
+  set(level,muted){
+    const was=this.muted;this.level=Math.max(1,Math.min(5,level));this.muted=muted;
+    const s=this.store();s.vol=this.level;s.mute=muted;this.save();this.apply();this.paint();
+    if(muted){if(!was)try{speechSynthesis.cancel()}catch(e){}}else this.ding();
+    if(this.onchange&&this.onchange())return; // 遊戲自己處理好了就回傳 true
+    const again=document.getElementById('again'),veil=document.getElementById('veil');
+    if(was&&!muted&&again&&again.offsetParent&&(!veil||veil.hidden))again.click(); // 打開聲音就把題目再說一次
+  },
+  paint(){
+    const m=this.el.querySelector('#volMute'),n=this.muted?0:this.level;
+    m.className=this.muted?'off':'';m.setAttribute('aria-label',this.muted?'打開聲音':'靜音');
+    m.innerHTML=(this.muted?this.ic.off:this.ic.on)+`<span class="lv5">${[1,2,3,4,5].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>${this.muted?'開聲音':'靜音'}`;
+    this.el.querySelector('#volDown').classList.toggle('end',n===1);this.el.querySelector('#volUp').classList.toggle('end',n===5);
+  },
+  gain(){return this.muted?0:this.GAIN[this.level]},
+  apply(){if(this.node)this.node.gain.setValueAtTime(this.gain(),this.ac.currentTime)},
+  out(ac){if(this.ac!==ac){this.ac=ac;this.node=ac.createGain();this.node.connect(ac.destination);this.apply()}return this.node},
+  /* 調音量時的試聽聲，讓大人知道現在多大聲，所以「音效」關掉時也會響 */
+  ding(){try{const ac=this.ac||new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;if(ac.state==='suspended')ac.resume();o.frequency.value=660;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0005,t+.25);o.connect(g);g.connect(this.out(ac));o.start(t);o.stop(t+.27)}catch(e){}},
+  hush(){clearTimeout(this.fake);try{speechSynthesis.cancel()}catch(e){}},
+  say(u){
+    clearTimeout(this.fake);
+    if(this.muted){this.fake=setTimeout(()=>{if(u.onend)u.onend()},400+u.text.length*(/^en/i.test(u.lang)?80:200));return}
+    u.volume=this.gain();speechSynthesis.speak(u);
+  }
+};
+
+{
+const KEY='dog-dress-v1';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[r(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* storage, sound, voice */
+let S={stickers:[],sound:true,sfx:true,pitch:1,voice:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+VOL.init(()=>S,save);
+let ac=null,voice=null,voices=[];
+function notes(fs,d=.18,type='sine',vol=.05,gap=.11){if(!S.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(VOL.out(ac));o.start(t);o.stop(t+d+.02)})}catch(e){}}
+const pop=()=>notes([784],.12),ding=()=>notes([659,880],.2,'sine',.05,.1),yay=()=>notes([523,659,784,1047],.32,'sine',.05,.12),boo=()=>notes([392,330],.22,'triangle',.04,.14);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const langName=l=>/TW/i.test(l)?'台灣':/HK/i.test(l)?'香港':/CN/i.test(l)?'中國':l;
+function pickVoice(){try{voices=speechSynthesis.getVoices().filter(v=>/^(zh|cmn|yue)/i.test(v.lang));voice=voices.find(v=>v.voiceURI===S.voice)||voices.find(v=>/zh[-_]TW/i.test(v.lang))||voices[0]||null;fillVoices()}catch(e){}}
+function fillVoices(){$('#vsel').innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}"${voice&&v.voiceURI===voice.voiceURI?' selected':''}>${esc(v.name)}（${esc(langName(v.lang))}）</option>`).join(''):'<option value="">裝置預設</option>'}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+let curU=null;
+function speak(t,done){if(!S.sound)return;try{VOL.hush();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'zh-TW';if(voice)u.voice=voice;u.rate=.85;u.pitch=S.pitch;curU=u;u.onend=()=>{if(curU===u&&done)done()};VOL.say(u)}catch(e){}}
+function setupSettings(sample){
+  const paint=()=>{$('#pitchBtn').textContent='音調：'+(S.pitch>1?'可愛（高）':S.pitch<1?'低沉':'自然');$('#voiceBtn').textContent='說話：'+(S.sound?'開':'關');$('#sfxBtn').textContent='音效：'+(S.sfx?'開':'關')};
+  $('#vsel').onchange=e=>{S.voice=e.target.value;pickVoice();save();speak(sample)};
+  $('#pitchBtn').onclick=()=>{S.pitch=S.pitch<1?1:S.pitch>1?.7:1.25;save();paint();speak(sample)};
+  $('#voiceBtn').onclick=()=>{S.sound=!S.sound;save();paint();VOL.hush();speak(sample)};
+  $('#sfxBtn').onclick=()=>{S.sfx=!S.sfx;save();paint();pop()};
+  paint();fillVoices();
+}
+let G=null,line='';
+function say(t,done){line=t;$('#cap').textContent=t;speak(t,done)}
+/* 說完才做下一步；語音關閉或裝置沒有回報說完時，用估計時間保底。孩子中途有動作（turn 改變）就取消 */
+function sayThen(t,fn){
+  const g=G,turn=g.turn,t0=Date.now();let did=false;
+  const go=()=>{if(did||G!==g||g.turn!==turn)return;did=true;fn()};
+  say(t,()=>setTimeout(go,Math.max(300,1300-(Date.now()-t0))));
+  setTimeout(go,S.sound?2000+t.length*400:2600);
+}
+/* 依序唸出 [文字, 要亮起來的東西] */
+const clearNow=()=>$$('.now').forEach(e=>e.classList.remove('now'));
+function read(list){
+  G.turn++;
+  const go=i=>{clearNow();if(i>=list.length)return;const [t,el]=list[i];if(el)el.classList.add('now');sayThen(t,()=>go(i+1))};
+  go(0);
+}
+const touch=()=>{G.turn++;clearNow()};
+const clearHint=()=>$$('.hint').forEach(e=>e.classList.remove('hint'));
+function glow(e){clearHint();if(e){void e.offsetWidth;e.classList.add('hint')}}
+function shake(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+
+/* 把 n 個格子排進 el，每格寬高比 ratio（寬÷高），盡量大 */
+function fit(el,ratio=1,max=340,gap=14){
+  const n=el.children.length,W=el.clientWidth-1,H=el.clientHeight;if(!n||!W)return;let best=0,cols=1;
+  for(let c=1;c<=n;c++){const rows=Math.ceil(n/c),w=Math.min((W-gap*(c-1))/c,(H-gap*(rows-1))/rows*ratio,max);if(w>best+1){best=w;cols=c}}
+  best=Math.floor(best);el.style.cssText=`display:flex;flex-wrap:wrap;gap:${gap}px;justify-content:center;align-content:center;padding:0 ${Math.max(0,Math.floor((W-cols*best-(cols-1)*gap)/2)-1)}px;--w:${best}px;--h:${Math.floor(best/ratio)}px`;
+}
+function fly(a,b,html,done){
+  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),d=document.createElement('div');
+  d.className='flyer';d.innerHTML=html;Object.assign(d.style,{left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',height:ra.height+'px'});
+  document.body.appendChild(d);
+  if(!d.animate||reduce){d.remove();done();return}
+  const dx=rb.left+rb.width/2-ra.left-ra.width/2,dy=rb.top+rb.height/2-ra.top-ra.height/2,s=Math.max(.3,Math.min(1.3,rb.width/ra.width));
+  d.animate([{transform:'none'},{transform:`translate(${dx*.5}px,${dy*.5-60}px) scale(${(1+s)/2})`},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:400,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(()=>{d.remove();done()},410);
+}
+
+/* 臉：喜怒哀樂，畫在 (cx,cy) 附近 */
+const EYE=(x,y)=>`<g class="eye"><circle cx="${x}" cy="${y}" r="5.5" fill="#22223a"/><circle cx="${x+1.7}" cy="${y-2}" r="1.9" fill="#fff"/></g>`;
+const LN=(d,w=3.6,c='#22223a')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+function face(m,x,y){ // y 是眼睛的高度
+  const L=x-16,R=x+16,cheek=c=>`<g fill="${c}"><ellipse cx="${x-27}" cy="${y+13}" rx="6.5" ry="4.5"/><ellipse cx="${x+27}" cy="${y+13}" rx="6.5" ry="4.5"/></g>`;
+  if(m==='happy')return cheek('#ff9aa8')+LN(`M${L-7} ${y+2}Q${L} ${y-9} ${L+7} ${y+2}M${R-7} ${y+2}Q${R} ${y-9} ${R+7} ${y+2}`,4.2)+`<path d="M${x-12} ${y+21}H${x+12}Q${x+10} ${y+36} ${x} ${y+36}Q${x-10} ${y+36} ${x-12} ${y+21}Z" fill="#a8283c" stroke="#22223a" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="${x}" cy="${y+32}" rx="6" ry="3.4" fill="#ff8d9c"/>`;
+  if(m==='sad')return EYE(L,y+2)+EYE(R,y+2)+LN(`M${L-8} ${y-8}L${L+6} ${y-14}M${R+8} ${y-8}L${R-6} ${y-14}`,3.4)+LN(`M${x-10} ${y+31}Q${x} ${y+20} ${x+10} ${y+31}`)+`<path d="M${L-4} ${y+9}q-6 9 0 12q6 -3 0 -12zM${R+4} ${y+9}q6 9 0 12q-6 -3 0 -12z" fill="#49b2ff"/>`;
+  if(m==='angry')return cheek('#ff5a4d')+EYE(L,y+2)+EYE(R,y+2)+LN(`M${L-9} ${y-13}L${L+8} ${y-5}M${R+9} ${y-13}L${R-8} ${y-5}`,5)+`<path d="M${x-12} ${y+31}Q${x} ${y+17} ${x+12} ${y+31}Z" fill="#fff" stroke="#22223a" stroke-width="3" stroke-linejoin="round"/>`+LN(`M${x-3.5} ${y+25}V${y+30}M${x+3.5} ${y+25}V${y+30}`,2);
+  if(m==='scared')return`<g fill="#fff" stroke="#22223a" stroke-width="2.6"><circle cx="${L}" cy="${y}" r="10"/><circle cx="${R}" cy="${y}" r="10"/></g><circle cx="${L}" cy="${y}" r="3.2" fill="#22223a"/><circle cx="${R}" cy="${y}" r="3.2" fill="#22223a"/>`+LN(`M${L-7} ${y-15}L${L+6} ${y-19}M${R+7} ${y-15}L${R-6} ${y-19}`,3)+LN(`M${x-13} ${y+28}q3.3 -6 6.5 0t6.5 0t6.5 0t6.5 0`,3.2)+`<path d="M${x+36} ${y-14}q-7 10 0 14q7 -4 0 -14z" fill="#49b2ff"/>`;
+  if(m==='sleep')return cheek('#ff9aa8')+LN(`M${L-7} ${y}Q${L} ${y+7} ${L+7} ${y}M${R-7} ${y}Q${R} ${y+7} ${R+7} ${y}`)+LN(`M${x-6} ${y+25}Q${x} ${y+30} ${x+6} ${y+25}`);
+  return cheek('#ff9aa8')+EYE(L,y)+EYE(R,y)+LN(`M${x-9} ${y+22}Q${x-4} ${y+29} ${x} ${y+22}Q${x+4} ${y+29} ${x+9} ${y+22}`,3.2);
+}
+const at=(s,x,y,k=1,flip)=>`<g transform="translate(${x} ${y}) scale(${flip?-k:k} ${k})">${s}</g>`;
+const svg=(vb,s,cls='')=>`<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${s}</svg>`;
+const STICKER_RING='#2f7ff0';
+const LV=[{n:'幼幼班',a:'2–3 歲',d:'今天要帶什麼？',c:'#e8751a',tip:'出門前先一起看窗外：「有沒有下雨？太陽大不大？」再請孩子去拿雨傘或帽子。說出天氣、拿對東西，就很棒了。'},
+          {n:'小班',a:'3–4 歲',d:'看天氣穿衣服',c:'#2a9a55',tip:'早上選兩件衣服讓孩子自己挑，問問看：「今天好冷，要穿哪一件？」會說「因為很冷」，就是在練習想原因。'},
+          {n:'中班',a:'4–5 歲',d:'先穿什麼？要去哪裡？',c:'#2f6fe0',tip:'把上衣、褲子、襪子、鞋子排在床上，請孩子自己決定順序，穿錯了也沒關係，發現襪子穿不進去就會懂了。出門前也可以請他幫忙想要帶什麼。'}];
+
+/* ---------- 狗狗和衣服，都畫在同一個座標上（身體中線 x=70），所以卡片上的衣服就是穿上去的樣子 ----------
+   n 名稱、q 量詞、u 用途、z 前後順序、vb 卡片上要露出的範圍、d 圖、back 畫在身體後面的部分、front 蓋在頭上的部分、
+   icon 卡片上另外畫的圖（100×100）、lining 只有卡片上才看得到的裡面 */
+const stroke=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const sleeves=(c,w=23,k=1)=>stroke(`M50 106L${50-22*k} ${106+28*k}M90 106L${90+22*k} ${106+28*k}`,c,w);
+const both=s=>s+`<g transform="translate(140 0) scale(-1 1)">${s}</g>`;
+const TH={
+ tee:{n:'短袖上衣',q:'一件',u:'涼涼的，天氣熱的時候穿',z:4,vb:'18 84 104 78',d:sleeves('#ffc21f',24,.45)+'<path d="M46 95Q70 104 94 95L96 154H44Z" fill="#ffc21f"/><path d="M56 97Q70 112 84 97" stroke="#e09c00" stroke-width="4" fill="none"/><path d="M70 118l4 8.400 9 1.200-6.600 6.300 1.600 9L70 138.600l-8 4.300 1.600-9-6.600-6.300 9-1.200z" fill="#fff"/>'},
+ long:{n:'長袖上衣',q:'一件',u:'長長的袖子，手臂會暖暖的',z:4,vb:'6 84 128 78',d:sleeves('#34b36b')+'<path d="M46 95Q70 104 94 95L96 154H44Z" fill="#34b36b"/><path d="M56 97Q70 112 84 97" stroke="#1f8a4c" stroke-width="4" fill="none"/><path d="M45 120H95M45 134H96" stroke="#fff" stroke-width="6"/>'},
+ shorts:{n:'短褲',q:'一條',u:'涼涼的，天氣熱的時候穿',z:3,vb:'32 134 76 38',d:'<path d="M44 140H96L99 167H73L70 157L67 167H41Z" fill="#2f7ff0" stroke="#2f7ff0" stroke-width="3" stroke-linejoin="round"/><path d="M44 143H96" stroke="#1c5cb8" stroke-width="6"/><path d="M42 163H66M74 163H98" stroke="#1c5cb8" stroke-width="3"/>'},
+ pants:{n:'長褲',q:'一條',u:'長長的，腿會暖暖的',z:3,vb:'0 0 100 100',icon:'<path d="M22 8H78L86 94H58L50 40L42 94H14Z" fill="#5a62b8" stroke="#5a62b8" stroke-width="4" stroke-linejoin="round"/><path d="M22 14H78" stroke="#3f4690" stroke-width="9"/><path d="M15 88H42M58 88H85" stroke="#3f4690" stroke-width="7"/>',d:'<path d="M44 140H96L97 180H74L70 158L66 180H43Z" fill="#5a62b8" stroke="#5a62b8" stroke-width="3" stroke-linejoin="round"/><path d="M44 143H96" stroke="#3f4690" stroke-width="6"/><path d="M43 177H66M74 177H97" stroke="#3f4690" stroke-width="5"/>'},
+ socks:{n:'襪子',q:'一雙',u:'穿在腳上，外面再穿鞋子',z:2,vb:'30 156 80 42',d:both('<path d="M46 162H66V184Q66 194 54 194Q40 194 40 185Q40 179 46 178Z" fill="#fff" stroke="#c4ccd8" stroke-width="2.500"/><path d="M46 166H67M46 173H67" stroke="#ff5a5f" stroke-width="4"/>')},
+ shoes:{n:'鞋子',q:'一雙',u:'出門走路穿的',z:5,vb:'0 0 100 100',icon:'<g transform="translate(20 -14)"><path d="M8 28H36V44Q48 58 66 60Q80 63 78 76H8Z" fill="#ff5a5f" stroke="#c92c3e" stroke-width="3" stroke-linejoin="round"/><rect x="5" y="75" width="76" height="11" rx="5" fill="#fff" stroke="#c9cdd8" stroke-width="2.500"/><path d="M36 54L46 46M46 62L56 53" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g><path d="M8 28H36V44Q48 58 66 60Q80 63 78 76H8Z" fill="#ff5a5f" stroke="#c92c3e" stroke-width="3" stroke-linejoin="round"/><rect x="5" y="75" width="76" height="11" rx="5" fill="#fff" stroke="#c9cdd8" stroke-width="2.500"/><path d="M36 54L46 46M46 62L56 53" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',d:both('<path d="M45 174H67V194H36Q36 182 45 180Z" fill="#ff5a5f" stroke="#c92c3e" stroke-width="3" stroke-linejoin="round"/><path d="M34 195H69" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M34 198.500H69" stroke="#c9cdd8" stroke-width="2" stroke-linecap="round"/><path d="M45 182L52 187M50 178L58 183" stroke="#fff" stroke-width="3" stroke-linecap="round"/>')},
+ boots:{n:'雨鞋',q:'一雙',u:'下雨的時候穿，腳才不會濕',z:5,vb:'0 0 100 100',icon:'<g transform="translate(28 -6)"><path d="M10 8H40V56Q42 62 56 64Q70 67 68 82H10Z" fill="#22a6a0" stroke="#137a75" stroke-width="3" stroke-linejoin="round"/><path d="M10 14H40" stroke="#137a75" stroke-width="7"/><rect x="7" y="80" width="64" height="10" rx="4" fill="#137a75"/><path d="M19 30V54" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/></g><path d="M10 8H40V56Q42 62 56 64Q70 67 68 82H10Z" fill="#22a6a0" stroke="#137a75" stroke-width="3" stroke-linejoin="round"/><path d="M10 14H40" stroke="#137a75" stroke-width="7"/><rect x="7" y="80" width="64" height="10" rx="4" fill="#137a75"/><path d="M19 30V54" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>',d:both('<path d="M44 156H67V196H35Q34 182 44 180Z" fill="#22a6a0" stroke="#137a75" stroke-width="3" stroke-linejoin="round"/><path d="M44 158H67" stroke="#137a75" stroke-width="6" stroke-linecap="round"/><path d="M35 196H67" stroke="#137a75" stroke-width="5" stroke-linecap="round"/>')},
+ coat:{n:'厚外套',q:'一件',u:'天氣冷的時候穿，好溫暖',z:6,vb:'2 80 136 92',d:sleeves('#e8454f',30)+'<path d="M42 95Q70 104 98 95L102 164H38Z" fill="#e8454f" stroke="#e8454f" stroke-width="4" stroke-linejoin="round"/><path d="M42 118H98M40 140H100" stroke="#b82833" stroke-width="3.500"/><path d="M70 100V164" stroke="#fff" stroke-width="4"/><path d="M48 98Q70 110 92 98" stroke="#ffd9b8" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M21 138L33 146M119 138L107 146" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/>'},
+ raincoat:{n:'雨衣',q:'一件',u:'下雨的時候穿，身體才不會濕',z:6,vb:'-4 -4 148 178',lining:'<ellipse cx="70" cy="58" rx="44" ry="46" fill="#f0b800"/>',front:stroke('M22 76Q12 8 70 7Q128 8 118 76','#ffcf26',17)+stroke('M31 74Q26 17 70 16Q114 17 109 74','#e0a800',3),d:sleeves('#ffcf26',30)+'<path d="M42 95Q70 104 98 95L106 168H34Z" fill="#ffcf26" stroke="#ffcf26" stroke-width="4" stroke-linejoin="round"/><path d="M70 101V168" stroke="#e0a800" stroke-width="4"/><g fill="#2f7ff0"><circle cx="61" cy="116" r="4.500"/><circle cx="61" cy="134" r="4.500"/><circle cx="61" cy="152" r="4.500"/></g><path d="M78 142H97" stroke="#e0a800" stroke-width="5" stroke-linecap="round"/>'},
+ scarf:{n:'圍巾',q:'一條',u:'天氣冷的時候圍，脖子好溫暖',z:8,vb:'34 82 72 62',d:'<path d="M82 98L92 138H74L70 102Z" fill="#a878ec" stroke="#a878ec" stroke-width="3" stroke-linejoin="round"/><path d="M73 128H91M72 118H88" stroke="#fff" stroke-width="5"/>'+stroke('M46 95Q70 109 94 95','#a878ec',17)+stroke('M54 94L57 104M70 97V108M85 95L83 105','#fff',5)},
+ gloves:{n:'手套',q:'一雙',u:'天氣冷的時候戴，手好溫暖',z:12,vb:'0 0 100 100',icon:'<g transform="rotate(-12 26 50)"><path d="M8 40Q8 16 25 16Q42 16 42 40V72H8Z" fill="#ff7a3d"/><path d="M40 62Q58 52 54 40Q48 34 40 44Z" fill="#ff7a3d"/><rect x="5" y="68" width="40" height="17" rx="7" fill="#ffe0c2"/></g><g transform="translate(100 0) scale(-1 1) rotate(-12 26 50)"><path d="M8 40Q8 16 25 16Q42 16 42 40V72H8Z" fill="#ff7a3d"/><path d="M40 62Q50 54 48 44Q44 38 40 46Z" fill="#e85f22"/><rect x="5" y="68" width="40" height="17" rx="7" fill="#ffe0c2"/></g>',d:both('<g transform="rotate(38 27 138)"><rect x="17" y="128" width="21" height="25" rx="10" fill="#ff7a3d"/><rect x="33" y="134" width="12" height="9" rx="4.500" fill="#ff7a3d"/><rect x="16" y="123" width="23" height="9" rx="4" fill="#ffe0c2"/></g>')},
+ woolhat:{n:'毛帽',q:'一頂',u:'天氣冷的時候戴，頭好溫暖',z:11,vb:'18 -26 104 66',d:'<circle cx="70" cy="-12" r="11" fill="#fff" stroke="#d5dbe6" stroke-width="2"/><path d="M32 30Q30 -6 70 -6Q110 -6 108 30Z" fill="#2f7ff0"/><path d="M42 10L50 18L58 10L66 18L74 10L82 18L90 10L98 18" stroke="#fff" stroke-width="4.500" fill="none" stroke-linejoin="round"/><rect x="26" y="22" width="88" height="15" rx="7.500" fill="#fff" stroke="#d5dbe6" stroke-width="2"/>'},
+ sunhat:{n:'遮陽帽',q:'一頂',u:'太陽大的時候戴，臉才不會曬傷',z:11,vb:'8 -20 124 58',d:'<path d="M38 24Q36 -14 70 -14Q104 -14 102 24Z" fill="#ffe09a"/><path d="M38 12Q70 22 102 12L102 24H38Z" fill="#ff6b8a"/><ellipse cx="70" cy="26" rx="58" ry="10" fill="#ffe09a" stroke="#e6bb58" stroke-width="2.500"/>'},
+ umbrella:{n:'雨傘',q:'一把',u:'下雨的時候撐，才不會淋濕',z:13,vb:'0 0 100 100',icon:stroke('M50 10V82Q50 94 40 92Q34 90 35 82','#6b5a4e',6)+'<path d="M4 52Q8 8 50 6Q92 8 96 52Q84 42 73 52Q61 42 50 52Q39 42 27 52Q16 42 4 52Z" fill="#ff5a8a"/><path d="M50 6Q30 20 27 52M50 6Q70 20 73 52" stroke="#fff" stroke-width="4" fill="none"/>',d:stroke('M122 -34V140Q122 150 113 148','#6b5a4e',5)+'<path d="M66 -12Q70 -56 122 -58Q174 -56 178 -12Q164 -22 150 -12Q136 -22 122 -12Q108 -22 94 -12Q80 -22 66 -12Z" fill="#ff5a8a"/><path d="M122 -58Q98 -44 94 -12M122 -58Q146 -44 150 -12" stroke="#fff" stroke-width="4" fill="none"/>'},
+ bottle:{n:'水壺',q:'一個',u:'裝水用的，口渴的時候可以喝',z:9,vb:'0 0 100 100',icon:stroke('M36 30Q6 40 14 78Q20 94 34 88','#33415e',5)+'<rect x="34" y="28" width="38" height="66" rx="13" fill="#38c0e8"/><rect x="40" y="8" width="26" height="20" rx="5" fill="#33415e"/><path d="M34 52H72V68H34Z" fill="#fff"/><path d="M53 54Q45 63 53 66Q61 63 53 54Z" fill="#38c0e8"/>',d:stroke('M50 98L104 138','#33415e',5)+'<rect x="94" y="134" width="24" height="36" rx="8" fill="#38c0e8"/><rect x="98" y="126" width="16" height="11" rx="3" fill="#33415e"/><path d="M94 150H118" stroke="#fff" stroke-width="5"/>'},
+ bag:{n:'背包',q:'一個',u:'背在背上，可以裝東西',z:9,vb:'0 0 100 100',icon:'<path d="M36 18Q36 4 50 4Q64 4 64 18" stroke="#8a4a1c" stroke-width="7" fill="none"/><rect x="14" y="16" width="72" height="78" rx="22" fill="#f28a2e"/><rect x="26" y="54" width="48" height="32" rx="9" fill="#ffb566"/><path d="M26 66H74" stroke="#c4651a" stroke-width="4"/><path d="M16 40H84" stroke="#c4651a" stroke-width="4"/><rect x="44" y="34" width="12" height="14" rx="4" fill="#ffe27a"/>',back:'<rect x="28" y="90" width="84" height="66" rx="20" fill="#f28a2e" stroke="#c4651a" stroke-width="3"/>',d:stroke('M55 98Q48 118 54 140M85 98Q92 118 86 140','#c4651a',8)},
+ trunks:{n:'泳褲',q:'一條',u:'游泳的時候穿',z:3,vb:'32 132 76 36',d:'<path d="M44 138H96L98 161H73L70 153L67 161H42Z" fill="#14a3c7" stroke="#14a3c7" stroke-width="3" stroke-linejoin="round"/><path d="M43 150q4.500 -7 9 0t9 0t9 0t9 0t9 0t9 0" stroke="#fff" stroke-width="4" fill="none"/>'},
+ cap:{n:'泳帽',q:'一頂',u:'游泳的時候戴在頭上',z:11,vb:'20 0 100 46',d:'<path d="M26 40Q24 6 70 6Q116 6 114 40Q70 26 26 40Z" fill="#ff5a5f"/><path d="M32 24Q70 8 108 24" stroke="#fff" stroke-width="6" fill="none"/>'},
+ goggles:{n:'蛙鏡',q:'一副',u:'游泳的時候戴，眼睛才不會進水',z:10,vb:'18 34 104 36',d:stroke('M26 50H40M100 50H114','#33415e',6)+'<g fill="#7fe0ff" fill-opacity=".55" stroke="#2f55c4" stroke-width="5"><rect x="39" y="40" width="28" height="23" rx="10"/><rect x="73" y="40" width="28" height="23" rx="10"/></g><path d="M67 50H73" stroke="#2f55c4" stroke-width="5"/>'},
+ ring:{n:'游泳圈',q:'一個',u:'玩水的時候套在身上',z:7,vb:'0 0 100 100',icon:'<circle cx="50" cy="50" r="32" fill="none" stroke="#ff5a5f" stroke-width="27"/><circle cx="50" cy="50" r="32" fill="none" stroke="#fff" stroke-width="27" stroke-dasharray="17 33.260"/><circle cx="50" cy="50" r="45.500" fill="none" stroke="#c92c3e" stroke-width="2.500"/><circle cx="50" cy="50" r="18.500" fill="none" stroke="#c92c3e" stroke-width="2.500"/>',d:'<path d="M20 138A50 16 0 0 0 120 138A50 13 0 0 1 20 138Z" fill="#ff5a5f"/>'+stroke('M24 134Q30 152 70 153Q110 152 116 134','#ff5a5f',17)+stroke('M38 146L42 147M66 153H74M98 147L102 146','#fff',17).replaceAll('stroke-linecap="round"','')}};
+const DOGHEAD=m=>`<ellipse cx="70" cy="56" rx="45" ry="40" fill="#e9b878"/><path d="M84 20Q112 26 113 58Q98 66 86 50Q78 34 84 20Z" fill="#c98b4b"/><g fill="#8a5a2b"><ellipse cx="25" cy="60" rx="12.500" ry="28" transform="rotate(14 25 60)"/><ellipse cx="115" cy="60" rx="12.500" ry="28" transform="rotate(-14 115 60)"/></g><ellipse cx="70" cy="76" rx="24" ry="17" fill="#fff3e0"/>${face(m,70,51)}<ellipse cx="70" cy="66" rx="7.500" ry="5.500" fill="#33261f"/>`;
+const BODY=`<path d="M92 142Q118 140 118 116" stroke="#c98b4b" stroke-width="11" fill="none" stroke-linecap="round"/>`;
+const TORSO=stroke('M50 106L28 134M90 106L112 134','#e9b878',19)+'<g fill="#e9b878"><rect x="47" y="144" width="19" height="42" rx="8"/><rect x="74" y="144" width="19" height="42" rx="8"/><ellipse cx="54" cy="186" rx="14" ry="8.500"/><ellipse cx="86" cy="186" rx="14" ry="8.500"/><rect x="45" y="88" width="50" height="68" rx="22"/></g><ellipse cx="70" cy="126" rx="15" ry="22" fill="#fff3e0"/>';
+function dog(wear,m='calm'){
+  const w=wear.map(k=>TH[k]).sort((a,b)=>a.z-b.z),part=(lo,hi)=>w.filter(t=>t.z>=lo&&t.z<=hi).map(t=>t.d).join('');
+  return BODY+w.map(t=>t.back||'').join('')+TORSO+part(1,9)+DOGHEAD(m)+part(10,11)+w.map(t=>t.front||'').join('')+part(12,13);
+}
+const alone=t=>t.icon||(t.lining||'')+t.d+(t.front||''),icon=k=>svg(TH[k].vb,alone(TH[k]));
+
+/* ---------- 天氣 ---------- */
+const WX={
+ rain:{t:'外面下雨了！',s:'在下雨',sky:['#8fa9c4','#b9cadb'],g:'#7fae7a'},
+ sun:{t:'今天太陽好大，好熱！',s:'好熱',sky:['#7fd0ff','#ffeeb0'],g:'#8fd06a'},
+ cold:{t:'寒流來了，今天好冷！',s:'好冷',sky:['#b4cfe8','#e4eef8'],g:'#a9b88c'},
+ room:{sky:['#ffe3c2','#ffe3c2'],g:'#d9ab74'},
+ pool:{sky:['#9fe0ff','#e2f7ff'],g:'#f3dfb0'}};
+const cloud=(x,y,k,c)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><ellipse cx="0" cy="0" rx="42" ry="17"/><circle cx="-14" cy="-11" r="17"/><circle cx="13" cy="-15" r="21"/></g>`;
+function wx(k){
+  const w=WX[k];let s=`<rect x="-500" y="-400" width="1200" height="900" fill="${w.sky[0]}"/><rect x="-500" y="60" width="1200" height="500" fill="${w.sky[1]}"/><rect x="-500" y="180" width="1200" height="400" fill="${w.g}"/>`;
+  if(k==='rain')s+=cloud(-34,-44,1.1,'#6d8199')+cloud(60,-60,1.3,'#7d91a8')+cloud(176,-46,1.1,'#6d8199')+`<g class="drop" stroke="#eaf4ff" stroke-width="4" stroke-linecap="round">${[...Array(60)].map((_,i)=>{const x=-190+(i*67)%520,y=-60+(i*43)%290;return`<path d="M${x} ${y}l-3 14"/>`}).join('')}</g><g fill="#9fc3df"><ellipse cx="-10" cy="204" rx="26" ry="6"/><ellipse cx="160" cy="198" rx="22" ry="5"/></g>`;
+  if(k==='sun')s+=`<g class="rays" stroke="#ff9f1c" stroke-width="7" stroke-linecap="round">${[...Array(12)].map((_,i)=>`<path d="M-24 -66V-78" transform="rotate(${i*30} -24 -30)"/>`).join('')}</g><circle cx="-24" cy="-30" r="27" fill="#ffb400"/>`;
+  if(k==='cold')s+=cloud(-30,-50,1,'#fff')+cloud(160,-54,1.1,'#fff')+`<g class="wind" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"><path d="M-70 40H-20Q0 40 -4 26Q-12 16 -20 26"/><path d="M-60 66H-30"/><path d="M130 10H176Q198 10 193 -6Q184 -16 176 -5"/><path d="M146 34H190"/></g><g stroke="#8a6a50" stroke-width="7" stroke-linecap="round" fill="none"><path d="M176 186V110M176 146L196 124M176 132L158 108"/></g>`;
+  if(k==='pool')s+=`<rect x="-500" y="176" width="1200" height="400" fill="#f3dfb0"/><rect x="-500" y="120" width="1200" height="50" fill="#38b6e8"/><path d="M-120 134q10 -8 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0" stroke="#fff" stroke-width="4" fill="none"/>`;
+  if(k==='room')s+='<rect x="-60" y="-50" width="66" height="70" rx="8" fill="#aee3ff" stroke="#fff" stroke-width="8"/><path d="M-27 -50V20M-60 -15H6" stroke="#fff" stroke-width="6"/><rect x="128" y="20" width="62" height="162" rx="5" fill="#b9773f"/><rect x="135" y="28" width="48" height="154" fill="#d6955a"/><circle cx="143" cy="112" r="5" fill="#ffe27a"/>';
+  return s;
+}
+
+/* ---------- 出題 ----------
+   good 這種天氣用得到的；bad 一定不適合的，才拿來當別的選項（像下雨也能穿短袖，就不放） */
+const FOR={
+ rain:{good:['umbrella','raincoat','boots'],bad:['sunhat','goggles','ring','trunks'],on:['tee','shorts']},
+ sun:{good:['sunhat','tee','shorts','bottle'],bad:['coat','scarf','woolhat','gloves','boots'],on:[]},
+ cold:{good:['coat','woolhat','scarf','gloves'],bad:['tee','shorts','sunhat','ring'],on:['long','pants','socks','shoes']}};
+/* 中班：要去的地方。t 開場、s 答錯時說的理由 */
+const GO=[
+ {bg:'pool',t:'今天要去游泳！',q:'要帶哪些東西呢？找出三樣。',s:'我們要去游泳',good:['trunks','cap','goggles'],bad:['scarf','boots','gloves'],on:[]},
+ {bg:'rain',t:'要去上學，可是外面下雨了！',q:'要帶哪些東西呢？找出三樣。',s:'下雨天要去上學',good:['bag','raincoat','boots'],bad:['ring','sunhat','goggles'],on:['tee','shorts']},
+ {bg:'sun',t:'太陽好大，我們要去爬山！',q:'要帶哪些東西呢？找出三樣。',s:'我們要去爬山，太陽好大',good:['sunhat','bottle','bag'],bad:['ring','goggles','scarf'],on:['tee','shorts','socks','shoes']}];
+/* 穿的順序：要先穿好哪些才能穿這件，沒有穿就說 why */
+const NEED={shoes:[['socks','鞋子先穿好，襪子就穿不進去囉！'],['pants','鞋子先穿好，褲子就不好穿囉！']],coat:[['long','厚外套要穿在最外面喔！']]};
+function makeRounds(lv){
+  const ws=shuffle(['rain','sun','cold']);
+  if(!lv){
+    const used={},one=(w,n)=>{const F=FOR[w],g=pick(F.good.filter(k=>used[w]!==k&&!['tee','shorts','bottle'].includes(k)))||'tee';used[w]=g;
+      return{type:'pick',bg:w,t:WX[w].t,q:'狗狗要用哪一個？',s:'今天'+WX[w].s,good:[g],cards:shuffle([g,...shuffle([...F.bad]).slice(0,n-1)]),on:(w==='sun'?['tee','shorts','socks','shoes']:F.on).filter(k=>k!==g)}};
+    return[one(ws[0],2),one(ws[1],2),one(ws[2],3),one(ws[0],3)];
+  }
+  if(lv===1)return ws.map((w,i)=>{const F=FOR[w],good=shuffle([...F.good]).slice(0,3);
+    return{type:'pick',bg:w,t:WX[w].t,q:'狗狗要出門，找出三樣用得到的東西。',s:'今天'+WX[w].s,good,cards:shuffle([...good,...shuffle([...F.bad]).slice(0,i?3:2)]),on:w==='sun'?[...['tee','shorts'].filter(k=>!good.includes(k)),...(good.includes('shorts')?[]:['socks','shoes'])]:F.on}});
+  const ord=(items,t,on)=>({type:'order',bg:'room',t,q:'先穿什麼呢？',good:items,cards:shuffle([...items]),on});
+  const go=shuffle([...GO]).slice(0,2).map(g=>({type:'pick',...g,cards:shuffle([...g.good,...g.bad])}));
+  return[ord(['pants','socks','shoes'],'早安！狗狗要自己穿衣服。',['tee']),go[0],ord(['long','pants','coat','socks','shoes'],'今天好冷，狗狗要自己穿衣服。',[]),go[1]];
+}
+
+/* ---------- 畫面 ---------- */
+const left=p=>p.good.filter(k=>!p.wear.includes(k));
+function paint(m){const p=G.p;$('#win').innerHTML=svg('-52 -72 244 280',wx(p.bg)+'<ellipse cx="70" cy="196" rx="52" ry="8" fill="rgba(0,0,0,.14)"/>'+`<g class="star-here">${dog([...p.on,...p.wear],m||(left(p).length?'calm':'happy'))}</g>`)}
+function render(p){
+  p.wear=[];
+  $('#stage').innerHTML=`<div class="win" id="win"></div><div class="cards" id="cards">${p.cards.map(k=>`<button class="ch" data-k="${k}">${icon(k)}<b>${TH[k].n}</b></button>`).join('')}</div>`;
+  $('#cards').onclick=e=>{const c=e.target.closest('.ch');if(c&&G&&!G.busy)tap(c.dataset.k,c)};
+  paint();layout();
+}
+function layout(){fit($('#cards'),.95,320)}
+const card=k=>$(`.ch[data-k="${k}"]`);
+function intro(){
+  const p=G.p;
+  if(p.type==='order'&&p.wear.length)return say('再來要穿什麼呢？');
+  if(p.wear.length)return say(`${p.t}還有${left(p).length===1?'一':'兩'}樣，找找看！`);
+  if(!G.lv)return read([[p.t+p.q,null],...p.cards.map(k=>[TH[k].n+'？',card(k)])]);
+  say(p.t+p.q);
+}
+function tap(k,c){
+  touch();const p=G.p,T=TH[k],g=G;
+  const early=p.type==='order'&&(NEED[k]||[]).find(([n])=>left(p).includes(n));
+  if(!p.good.includes(k)||early){
+    G.miss++;boo();shake(c);
+    const why=early?`這是${T.n}。${early[1]}`:`這是${T.n}，${T.u}。${p.s}，`;
+    if(G.miss>1){glow(card(left(p).find(x=>!(p.type==='order'&&(NEED[x]||[]).some(([n])=>left(p).includes(n))))));return say(why+'看看亮亮的地方！')}
+    return say(why+(early?'要先穿什麼呢？':'再想想看！'));
+  }
+  G.busy=true;G.miss=0;clearHint();pop();c.classList.add('gone');
+  fly(c,$('#win'),icon(k),()=>{
+    if(G!==g)return;
+    p.wear.push(k);paint();ding();
+    const n=left(p).length;
+    if(!n)return win(p.type==='order'?'全部穿好了！狗狗自己穿衣服，好棒！':p.good.length===1?`對了，是${T.n}！${T.u}。`:p.bg==='pool'?'泳褲、泳帽、蛙鏡都有了，可以去游泳囉！':'都準備好了，可以出門囉！');
+    g.busy=false;
+    say(p.type==='order'?`穿好${T.n}了！再來呢？`:`對了，是${T.n}！${T.u}。還有${n===1?'一':'兩'}樣。`);
+  });
+}
+const HERO=svg('-4 -66 188 268',dog(['tee','shorts','boots','umbrella'],'happy'))+['sunhat','scarf','raincoat'].map(k=>icon(k).replace('<svg','<svg style="height:54%"')).join('');
+const inBox=k=>{const [x,y,w,h]=TH[k].vb.split(' ').map(Number),s=96/Math.max(w,h);return`<g transform="translate(${50-(x+w/2)*s} ${50-(y+h/2)*s}) scale(${s})">${alone(TH[k])}</g>`};
+const STICKERS={dog:at(DOGHEAD('happy'),-6,2,.8),dog2:at(dog(['woolhat','scarf','coat','pants'],'happy'),18,12,.44),...Object.fromEntries(['umbrella','boots','sunhat','raincoat','bag','ring','goggles'].map(k=>[k,inBox(k)]))};
+const END={h:'狗狗出門玩囉！',say:'謝謝你幫狗狗準備好！狗狗好喜歡，送你一張貼紙！'};
+const HELLO='汪汪，你好，我是狗狗！陪我出門去玩吧。';
+
+/* screens */
+function show(id){$('#home').hidden=id!=='home';$('#game').hidden=id!=='game'}
+const sticker=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="${STICKER_RING}" stroke-width="6" stroke-dasharray="6 5"/><g transform="translate(20 20) scale(.6)">${STICKERS[k]}</g></svg>`;
+function renderHome(){
+  $('#hero').innerHTML=HERO;
+  $('#lvls').innerHTML=LV.map((l,i)=>`<button class="lv" data-l="${i}" style="--c:${l.c}"><div class="pips">${'<i></i>'.repeat(i+1)}</div><b>${l.n}</b><span>${l.a}</span><small>${l.d}</small></button>`).join('');
+  const st=S.stickers.filter(k=>STICKERS[k]).slice(-30).reverse();
+  $('#stk').innerHTML=st.length?st.map(k=>sticker(k)).join(''):'<span style="color:var(--sub);font-weight:600">完成一輪就能拿到貼紙！</span>';
+}
+function start(lv){G={lv,round:0,rounds:makeRounds(lv),turn:0};$('#dots').innerHTML='<i></i>'.repeat(G.rounds.length);show('game');next()}
+function next(){
+  if(G.round>=G.rounds.length)return finish();
+  G.p=G.rounds[G.round];G.busy=true;G.miss=0;G.turn++;
+  render(G.p);
+  const g=G;setTimeout(()=>{if(G!==g)return;g.busy=false;intro()},450);
+}
+/* 這一題完成：點點亮、灑星星、說完話再換下一題 */
+function win(text){
+  const g=G;g.busy=true;touch();clearHint();g.round++;$('#dots').children[g.round-1].classList.add('on');yay();
+  $$('.star-here').forEach(e=>{e.classList.remove('yay');void e.offsetWidth;e.classList.add('yay')});
+  const f=$('#stage').getBoundingClientRect();
+  if(!reduce)for(let k=0;k<7;k++)setTimeout(()=>{if(G!==g)return;const s=document.createElement('div');s.className='spark';s.textContent='★';s.style.left=f.left+f.width*(.05+Math.random()*.85)+'px';s.style.top=f.top+f.height*(.15+Math.random()*.6)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1300)},k*160);
+  sayThen(text,next);
+}
+function finish(){
+  const k=pick(Object.keys(STICKERS));S.stickers.push(k);save();yay();G.busy=true;
+  $('#card').innerHTML=`<h2>${END.h}</h2><div>你得到一張貼紙！</div>${sticker(k,'big')}<p class="tip"><b>爸媽可以這樣陪玩：</b>${LV[G.lv].tip}</p><div class="row"><button class="pill go" id="playAgain">再玩一次</button><button class="pill" id="toHome">回首頁</button></div>`;
+  $('#veil').hidden=false;say(END.say);
+  $('#playAgain').onclick=()=>{$('#veil').hidden=true;start(G.lv)};
+  $('#toHome').onclick=()=>{$('#veil').hidden=true;$('#homeBtn').click()};
+}
+$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(b){pop();start(+b.dataset.l)}};
+$('#homeBtn').onclick=()=>{VOL.hush();G=null;$$('.flyer,.spark').forEach(x=>x.remove());renderHome();show('home')};
+$('#again').onclick=()=>{if(!G)return;if(G.busy)speak(line);else intro()};
+new ResizeObserver(()=>{if(G&&G.p)layout()}).observe($('#stage'));
+renderHome();setupSettings(HELLO);
+}
+</script>
+<a class="site" id="site" href="../index.html" draggable="false" aria-label="回到所有遊戲"><svg viewBox="0 0 46 28" aria-hidden="true"><path d="M1 28V15a7 7 0 0 1 14 0v13z" fill="#ff6b4a"/><path d="M31 28V15a7 7 0 0 1 14 0v13z" fill="#2f9bf5"/><path d="M14 28V10a9 9 0 0 1 18 0v18z" fill="#ffc928"/><path d="M23 9l2 4 4.3 .6-3.1 3 .7 4.3-3.9-2-3.9 2 .7-4.3-3.1-3 4.3-.6z" fill="#fff"/></svg>所有遊戲</a>
+<script>
+/* 所有遊戲：剛換畫面時先不收點擊，孩子連點房子才不會直接離開遊戲 */
+{
+  const site=document.getElementById('site');let t=-1e4;
+  const seen=new MutationObserver(()=>{t=performance.now()}); // 換畫面或跳出結束卡片的時間
+  for(const e of document.querySelectorAll('#game,#veil'))seen.observe(e,{attributes:true,attributeFilter:['hidden']});
+  site.onclick=e=>{const n=performance.now();if(n-t<700){t=n;e.preventDefault()}else VOL.hush()}; // 一直連點就一直不收，停手才算
+  addEventListener('pagehide',()=>VOL.hush());
+}
+</script>
+</body>
+</html>
