@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-Hant" data-kit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>字母小火車站</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--ink:#33261f;--sub:#6b5a4e;--go:#2fae5a;--goD:#1d7d3d;--zh:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;--num:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:600 18px/1.45 var(--zh);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+svg{display:block}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.home{align-items:center;justify-content:center;gap:1.8vh;text-align:center}
+.home h1{margin:0;font:900 clamp(36px,6vw,64px)/1.05 var(--zh);color:var(--main)}
+.hero{height:min(21vh,190px);display:flex;align-items:flex-end;justify-content:center;gap:1.4vw;max-width:100%}
+.hero svg{height:100%;width:auto;overflow:visible}
+.lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(100%,900px)}
+.lv{border-radius:28px;background:#fff;padding:14px 10px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:4px;border:5px solid var(--c)}
+.lv:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.lv b{font:900 clamp(22px,3vw,30px) var(--zh);color:var(--c)}
+.lv span{font:700 16px var(--zh);color:var(--sub)}
+.lv small{font:700 15px var(--zh);color:var(--sub)}
+.lv .pips{display:flex;gap:6px}
+.lv .pips i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:min(100%,900px)}
+.sl{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);border-radius:99px;padding:4px 6px 4px 14px;font:700 15px var(--zh)}
+.sl select{font:700 16px var(--zh);color:var(--ink);border:2px solid #e4dccf;border-radius:99px;padding:6px 10px;max-width:40vw;background:#fff;min-height:44px}
+.sb{background:rgba(255,255,255,.92);border-radius:99px;padding:0 16px;min-height:44px;font:700 15px var(--zh)}
+.book{background:rgba(255,255,255,.92);border-radius:24px;padding:10px 16px;width:min(100%,900px);display:flex;align-items:center;gap:12px}
+.book>b{white-space:nowrap}
+.stk{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px}
+.stk svg{width:44px;height:44px;flex:none}
+.tip{font:600 15px/1.45 var(--zh);color:var(--sub);max-width:900px;margin:0}
+.home .tip{padding:8px 18px;border-radius:18px;background:rgba(255,255,255,.85)}
+.bar{display:flex;align-items:center;gap:12px}
+.rbtn{width:92px;height:92px;border-radius:50%;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.14);display:grid;place-items:center;flex:none;color:var(--main)}
+.rbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.rbtn svg{width:46px;height:46px}
+.cap{flex:1;background:rgba(255,255,255,.95);border-radius:24px;padding:8px 18px;font:800 clamp(17px,2.2vw,22px)/1.35 var(--zh);min-height:92px;display:flex;align-items:center}
+.dots{display:flex;gap:6px;flex:none}
+.dots i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.75)}
+.dots i.on{background:#ffc21f;box-shadow:0 0 0 3px #fff}
+.stage{flex:1;min-height:0;padding-top:16px;display:flex;gap:16px}
+.hint{box-shadow:0 0 0 5px #fff,0 0 0 12px #ff4f9a!important;animation:hint .6s 4 alternate}
+@keyframes hint{to{transform:translateY(-8px)}}
+.now{box-shadow:0 0 0 7px var(--main)!important}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.yay{animation:yay .4s 3}
+@keyframes yay{50%{transform:translateY(-14px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.spark{position:fixed;z-index:15;font:900 40px var(--num);color:#ffb400;pointer-events:none;animation:spark 1.3s forwards}
+@keyframes spark{from{transform:scale(0)}40%{transform:scale(1.2) rotate(20deg)}to{transform:translateY(-50px) scale(.6);opacity:0}}
+.flyer{position:fixed;z-index:20;pointer-events:none}
+.flyer svg{width:100%;height:100%;overflow:visible}
+.veil{position:fixed;inset:0;background:rgba(40,30,30,.45);display:grid;place-items:center;padding:16px;z-index:30}
+.card{background:#fff;border-radius:34px;padding:26px;width:min(100%,560px);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.card h2{margin:0 0 6px;font:900 32px var(--zh)}
+.card .big{width:170px;height:170px;margin:8px auto 14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.card .tip{text-align:left;margin:0 0 16px;font-size:16px}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.pill{border-radius:99px;min-height:92px;min-width:200px;padding:0 28px;font:900 26px var(--zh);background:#f6ecd0;box-shadow:0 5px 0 #e3d3a8}
+.pill.go{background:var(--go);color:#fff;box-shadow:0 5px 0 var(--goD)}
+.pill:active{transform:translateY(3px)}
+/* 左邊一個大畫面、右邊圖卡 */
+.pic{flex:0 0 44%;border-radius:36px;overflow:hidden;border:8px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.1);padding:0;background:var(--pic)}
+.pic svg{width:100%;height:100%;display:block}
+.cards{flex:1;min-height:0}
+.ch{width:var(--w);height:var(--h);padding:12px;border-radius:30px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.13);display:flex;flex-direction:column;align-items:center;gap:4px}
+.ch svg{flex:1;min-height:0;width:100%}
+.ch b{font:800 clamp(18px,2.1vw,22px)/1.2 var(--zh)}
+.ch:active{transform:translateY(3px)}
+.ch.done{box-shadow:0 0 0 6px var(--go)}
+.ch.gone{visibility:hidden}
+.cap{gap:0 .5em;flex-wrap:wrap;align-content:center;justify-content:center;text-align:center}
+.cap em{font:900 clamp(24px,2.8vw,34px)/1.1 var(--num);color:var(--main)}
+.warn{margin:0;padding:8px 18px;border-radius:18px;background:#fff;font-size:15px;color:#a8283c}
+@media(orientation:landscape){.dots{gap:4px}.screen .dots i{width:16px;height:16px}.card .big{width:116px;height:116px}}
+@media(orientation:portrait){.stage{flex-direction:column}.pic{flex-basis:46%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 上面是鐵軌和火車，下面是車廂 */
+:root{--main:#1f5fa8;--pic:#d3eefc}
+body{background:linear-gradient(#cfeefc 0 52%,#b9dc8a 52%)}
+.yard{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px}
+.rail{flex:0 0 48%;border-radius:36px;overflow:hidden;border:8px solid #fff;background:var(--pic);position:relative}
+.rail svg{width:100%;height:100%;display:block}
+.engine{transition:transform .7s ease-in-out}
+.go .engine{animation:gone 2.6s .3s ease-in forwards}
+@keyframes gone{to{transform:translateX(-1500px)}}
+.puff{animation:puff 1.6s infinite ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes puff{from{opacity:.9}to{opacity:0;transform:translateY(-34px) scale(1.7)}}
+.ch{padding:6px}
+@media(orientation:portrait){.rail{flex-basis:38%}}
+</style>
+<style>
+/* 音量按鈕（每個遊戲都一樣，改一個就要全部一起改；tests/volume.mjs 會檢查）：右上角小聲、靜音、大聲 */
+:root{--volH:60px;--volW:270px}
+.vol{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:var(--volW);height:var(--volH);display:flex;background:#fff;border-radius:30px;box-shadow:0 4px 0 rgba(0,0,0,.14);color:#2b2f45}
+.vol button{position:relative;border:0;color:inherit;flex:1;padding:0;background:none;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 13px/1.1 var(--zh);touch-action:manipulation}
+.vol button::after{content:"";position:absolute;inset:min(-12px,calc((var(--volH) - 90px)/2.5)) 0 calc((var(--volH) - 90px)*.6)} /* 看起來小，按得到的範圍至少 90px */
+.vol button:active{background:#eef0f7}
+.vol svg{width:34px;height:26px;display:block}
+.vol .lv5{display:flex;gap:3px;margin:1px 0 3px}
+.vol .lv5 i{width:8px;height:5px;border-radius:3px;background:#d5d8e4}
+.vol .lv5 i.on{background:#22a45a}
+.vol .end{opacity:.35}
+.vol .off{background:#e23d4e;color:#fff}
+.vol .off .lv5{visibility:hidden}
+.screen .bar{padding-right:calc(var(--volW) + 24px)} /* 離「再聽一次」遠一點，才不會按錯 */
+@media(orientation:landscape){.screen .cap{font-size:18px;line-height:1.35;padding:4px 14px}.screen .dots i{width:20px;height:20px}}
+@media(orientation:portrait){.screen .bar{flex-wrap:wrap}.screen .dots,.screen #stats{margin-left:auto}.screen .cap{order:9;flex:1 0 calc(100% + var(--volW) + 24px);margin-right:calc(-24px - var(--volW))}}
+</style>
+<style>
+:root{--volH:92px}
+</style>
+<style>
+/* 所有遊戲按鈕（每個遊戲都一樣，改一個就要全部一起改；tests/site-home.mjs 會檢查）：左上角，回到網站首頁。
+   玩到一半時不出現，那時左上角是回這個遊戲首頁的房子 */
+.site{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));width:100px;height:var(--volH);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff;border-radius:30px;box-shadow:0 4px 0 rgba(0,0,0,.14);color:#2b2f45;font:800 14px/1.1 var(--zh);text-decoration:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.site::after{content:"";position:absolute;inset:min(-12px,calc((var(--volH) - 90px)/2.5)) 0 calc((var(--volH) - 90px)*.6)} /* 看起來小，按得到的範圍至少 90px */
+.site:active{background:#eef0f7}
+.site svg{width:46px;height:28px;display:block}
+#game:not([hidden])~.veil[hidden]~.site{display:none}
+</style>
+</head>
+<body>
+<section class="screen home" id="home">
+  <h1>字母小火車站</h1>
+  <div class="hero" id="hero"></div>
+  <div class="lvls" id="lvls"></div>
+  <p class="warn" id="warn" hidden>這台裝置找不到英文語音，單字可能唸不準。請到裝置的「設定」裡，在文字轉語音加裝英文（美國）。</p>
+  <div class="set"><label class="sl">說話的聲音<select id="vsel"></select></label><label class="sl">英文的聲音<select id="esel"></select></label><button class="sb" id="pitchBtn"></button><button class="sb" id="voiceBtn"></button><button class="sb" id="sfxBtn"></button></div>
+  <div class="book"><b>我的貼紙</b><div class="stk" id="stk"></div></div>
+  <p class="tip">玩法：火車頭上有一個字母，找到對的車廂，點一下就會接上去。字母的英文名字會唸給孩子聽。不用識字，也不用會英文。</p>
+</section>
+
+<section class="screen" id="game" hidden>
+  <div class="bar">
+    <button class="rbtn" id="homeBtn" aria-label="回首頁"><svg viewBox="0 0 24 24"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></button>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="dots" id="dots"></div>
+    <button class="rbtn" id="again" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="stage" id="stage"></div>
+</section>
+
+<div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
+
+<script>
+/* ---------- 音量（每個遊戲都一樣，改一個就要全部一起改） ----------
+   說話用 VOL.say(u)／VOL.hush()，音效接到 VOL.out(ac)，不要直接用 speechSynthesis.speak 或 ac.destination。
+   靜音時不出聲，但照樣等一段說話的時間再回報「說完了」，遊戲才會繼續往下走。 */
+const VOL={
+  GAIN:[0,.15,.3,.5,.75,1],level:4,muted:false,ac:null,node:null,fake:0,store:null,save:null,onchange:null,
+  init(store,save){ // store() 回傳遊戲的設定物件
+    const s=store();this.store=store;this.save=save;
+    if(s.vol>=1&&s.vol<=5)this.level=Math.round(s.vol);this.muted=!!s.mute;
+    const spk='<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>',ln=d=>`<path d="${d}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,ic=p=>`<svg viewBox="0 0 30 24" aria-hidden="true">${p}</svg>`;
+    this.ic={down:ic(spk+ln('M18 12h8')),up:ic(spk+ln('M18 12h8M22 8v8')),on:ic(spk+ln('M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12')),off:ic(spk+ln('M18 9l7 7M25 9l-7 7'))};
+    const el=this.el=document.createElement('div');el.className='vol';el.setAttribute('role','group');el.setAttribute('aria-label','音量');
+    el.innerHTML=`<button id="volDown">${this.ic.down}小聲</button><button id="volMute"></button><button id="volUp">${this.ic.up}大聲</button>`;
+    document.body.append(el);
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='volMute')this.set(this.level,!this.muted);else this.set(this.level+(b.id==='volUp'?1:-1),false)};
+    this.paint();
+  },
+  set(level,muted){
+    const was=this.muted;this.level=Math.max(1,Math.min(5,level));this.muted=muted;
+    const s=this.store();s.vol=this.level;s.mute=muted;this.save();this.apply();this.paint();
+    if(muted){if(!was)try{speechSynthesis.cancel()}catch(e){}}else this.ding();
+    if(this.onchange&&this.onchange())return; // 遊戲自己處理好了就回傳 true
+    const again=document.getElementById('again'),veil=document.getElementById('veil');
+    if(was&&!muted&&again&&again.offsetParent&&(!veil||veil.hidden))again.click(); // 打開聲音就把題目再說一次
+  },
+  paint(){
+    const m=this.el.querySelector('#volMute'),n=this.muted?0:this.level;
+    m.className=this.muted?'off':'';m.setAttribute('aria-label',this.muted?'打開聲音':'靜音');
+    m.innerHTML=(this.muted?this.ic.off:this.ic.on)+`<span class="lv5">${[1,2,3,4,5].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>${this.muted?'開聲音':'靜音'}`;
+    this.el.querySelector('#volDown').classList.toggle('end',n===1);this.el.querySelector('#volUp').classList.toggle('end',n===5);
+  },
+  gain(){return this.muted?0:this.GAIN[this.level]},
+  apply(){if(this.node)this.node.gain.setValueAtTime(this.gain(),this.ac.currentTime)},
+  out(ac){if(this.ac!==ac){this.ac=ac;this.node=ac.createGain();this.node.connect(ac.destination);this.apply()}return this.node},
+  /* 調音量時的試聽聲，讓大人知道現在多大聲，所以「音效」關掉時也會響 */
+  ding(){try{const ac=this.ac||new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;if(ac.state==='suspended')ac.resume();o.frequency.value=660;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0005,t+.25);o.connect(g);g.connect(this.out(ac));o.start(t);o.stop(t+.27)}catch(e){}},
+  hush(){clearTimeout(this.fake);try{speechSynthesis.cancel()}catch(e){}},
+  say(u){
+    clearTimeout(this.fake);
+    if(this.muted){this.fake=setTimeout(()=>{if(u.onend)u.onend()},400+u.text.length*(/^en/i.test(u.lang)?80:200));return}
+    u.volume=this.gain();speechSynthesis.speak(u);
+  }
+};
+
+{
+const KEY='letter-train-v1',EN=true; // EN：有沒有英文語音
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[r(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const some=(a,n)=>shuffle(a).slice(0,n);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 儲存、音效、語音 ---------- */
+let S={stickers:[],sound:true,sfx:true,pitch:1,voice:'',enVoice:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+VOL.init(()=>S,save);
+let ac=null;
+function notes(fs,d=.18,type='sine',vol=.05,gap=.11){if(!S.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{if(!f)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(VOL.out(ac));o.start(t);o.stop(t+d+.02)})}catch(e){}}
+const pop=()=>notes([784],.12),ding=()=>notes([659,880],.2,'sine',.05,.1),yay=()=>notes([523,659,784,1047],.32,'sine',.05,.12),boo=()=>notes([392,330],.22,'triangle',.04,.14);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PLACE={TW:'台灣',HK:'香港',CN:'中國',US:'美國',GB:'英國',AU:'澳洲',CA:'加拿大',IN:'印度',IE:'愛爾蘭',ZA:'南非',NZ:'紐西蘭'};
+const langName=l=>PLACE[(String(l).match(/[-_]([A-Z]{2})\b/i)||[])[1]?.toUpperCase()]||l;
+let zhVoice=null,enVoice=null,zhList=[],enList=[];
+/* 蘋果裝置的英文語音裡混了很多搞笑音效，孩子聽不清楚，不列出來 */
+const JOKE=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+const CLEAR=/samantha|ava|allison|susan|joelle|zoe|nicky|aria|jenny|zira|google us|en-us-x/i,ROBOT=/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+const score=v=>(/en[-_]US/i.test(v.lang)?8:0)+(v.localService?4:0)+(CLEAR.test(v.name)?2:0)-(ROBOT.test(v.name)?3:0);
+function pickVoice(){try{
+  const all=speechSynthesis.getVoices();
+  zhList=all.filter(v=>/^(zh|cmn|yue)/i.test(v.lang));
+  zhVoice=zhList.find(v=>v.voiceURI===S.voice)||zhList.find(v=>/zh[-_]TW/i.test(v.lang))||zhList[0]||null;
+  fill('#vsel',zhList,zhVoice);
+  if(!EN)return;
+  enList=all.filter(v=>/^en\b/i.test(v.lang.replace('_','-'))&&!JOKE.test(v.name)).sort((a,b)=>score(b)-score(a));
+  enVoice=enList.find(v=>v.voiceURI===S.enVoice)||enList[0]||null;
+  $('#warn').hidden=!(all.length&&!enList.length);
+  fill('#esel',enList,enVoice);
+}catch(e){}}
+function fill(sel,list,cur){$(sel).innerHTML=list.length?list.map(v=>`<option value="${esc(v.voiceURI)}"${v===cur?' selected':''}>${esc(v.name)}（${esc(langName(v.lang))}）</option>`).join(''):'<option value="">裝置預設</option>'}
+
+/* 依序說：'中文'、{en:'英文'}、數字是停頓毫秒、函式是輪到時要做的事；全部說完才做 done。
+   說到一半有新的動作，舊的就作廢（turn 會改變）。英文是題目，關掉「說話」時還是會唸。
+   text 是字幕，不寫就把說的話排在一起。 */
+let G=null,turn=0,curU=null,last=null;
+const E=t=>({en:t});
+const clearNow=()=>$$('.now').forEach(e=>e.classList.remove('now'));
+function hush(){turn++;VOL.hush();clearNow()}
+function caption(){
+  if(!last)return;const {parts,text}=last;
+  const list=text?[].concat(text):parts,html=list.map(p=>typeof p==='string'?`<span>${p}</span>`:p&&p.en?`<em lang="en">${p.en}</em>`:'').join('');
+  $('#cap').innerHTML=html+(VOL.muted&&list.some(p=>p&&p.en)?'<span>（靜音中，請爸媽唸）</span>':'');
+}
+VOL.onchange=()=>{if(G)caption()};
+function talk(parts,done,text){
+  hush();parts=[].concat(parts);last={parts,done,text};if(G)caption();
+  const my=turn,g=G;let i=0;
+  const step=()=>{
+    if(turn!==my||G!==g)return;
+    if(i>=parts.length){clearNow();if(done)done();return}
+    const p=parts[i++];
+    if(typeof p==='number'){setTimeout(step,p);return}
+    if(typeof p==='function'){p();step();return}
+    const en=p.en,t=en||p.zh||p;
+    if(!en&&!S.sound){setTimeout(step,500+t.length*90);return}
+    let did=false;const go=()=>{if(did)return;did=true;step()};
+    try{
+      const u=curU=new SpeechSynthesisUtterance(t),v=en?enVoice:zhVoice;
+      u.lang=v?v.lang:en?'en-US':'zh-TW';if(v)u.voice=v;u.rate=p.rate||(en?.8:.85);u.pitch=S.pitch;
+      u.onend=go;u.onerror=()=>setTimeout(go,900);
+      VOL.say(u);
+    }catch(e){}
+    setTimeout(go,2000+t.length*(en?170:300)); // 裝置沒有回報說完時也會繼續
+  };
+  step();
+}
+/* 過一下再做；已經離開這一局就不做 */
+const later=(fn,ms)=>{const g=G;setTimeout(()=>{if(g&&G===g)fn()},ms)};
+function setupSettings(){
+  const sample=()=>talk(EN?[HELLO,E("Hello! Let's play!")]:HELLO);
+  const paint=()=>{$('#pitchBtn').textContent='音調：'+(S.pitch>1?'可愛（高）':S.pitch<1?'低沉':'自然');$('#voiceBtn').textContent='說話：'+(S.sound?'開':EN?'關（只唸英文）':'關');$('#sfxBtn').textContent='音效：'+(S.sfx?'開':'關')};
+  $('#vsel').onchange=e=>{S.voice=e.target.value;pickVoice();save();sample()};
+  if(EN)$('#esel').onchange=e=>{S.enVoice=e.target.value;pickVoice();save();sample()};
+  $('#pitchBtn').onclick=()=>{S.pitch=S.pitch<1?1:S.pitch>1?.7:1.25;save();paint();sample()};
+  $('#voiceBtn').onclick=()=>{S.sound=!S.sound;save();paint();sample()};
+  $('#sfxBtn').onclick=()=>{S.sfx=!S.sfx;save();paint();pop()};
+  paint();pickVoice();
+  try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+}
+
+/* ---------- 畫面小工具 ---------- */
+const stroke=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const at=(s,x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const svg=(vb,s,cls='')=>`<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${s}</svg>`;
+const clearHint=()=>$$('.hint').forEach(e=>e.classList.remove('hint'));
+function glow(e){clearHint();if(e){void e.offsetWidth;e.classList.add('hint')}}
+function shake(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+function hop(e){if(e){e.classList.remove('yay');void e.offsetWidth;e.classList.add('yay')}}
+/* 把裡面的格子排好，每格寬高比 ratio（寬÷高），盡量大 */
+function fit(el,ratio=1,max=340,gap=16){
+  if(!el)return;const n=el.children.length,W=el.clientWidth-1,H=el.clientHeight;if(!n||!W)return;let best=0,cols=1;
+  for(let c=1;c<=n;c++){const rows=Math.ceil(n/c),w=Math.min((W-gap*(c-1))/c,(H-gap*(rows-1))/rows*ratio,max);if(w>best+1){best=w;cols=c}}
+  best=Math.floor(best);el.style.cssText=`display:flex;flex-wrap:wrap;gap:${gap}px;justify-content:center;align-content:center;padding:0 ${Math.max(0,Math.floor((W-cols*best-(cols-1)*gap)/2)-1)}px;--w:${best}px;--h:${Math.floor(best/ratio)}px`;
+}
+/* html 從 a 飛到 b；done 只在還是同一局時執行 */
+function fly(a,b,html,done){
+  const g=G,ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),d=document.createElement('div'),end=()=>{d.remove();if(G===g)done()};
+  d.className='flyer';d.innerHTML=html;Object.assign(d.style,{left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',height:ra.height+'px'});
+  document.body.appendChild(d);
+  if(!d.animate||reduce)return end();
+  const dx=rb.left+rb.width/2-ra.left-ra.width/2,dy=rb.top+rb.height/2-ra.top-ra.height/2,s=Math.max(.3,Math.min(1.3,rb.width/ra.width));
+  d.animate([{transform:'none'},{transform:`translate(${dx*.5}px,${dy*.5-50}px) scale(${(1+s)/2})`},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:380,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(end,390);
+}
+/* 手指連點同一個地方，只算答錯一次，才不會馬上亮出答案 */
+function again(el){const t=Date.now(),same=G.bad===el&&t-G.badAt<600;if(!same){G.bad=el;G.badAt=t}return same}
+
+/* ---------- 內容 ---------- */
+const RING='#1f5fa8';
+const LV=[{n:'幼幼班',a:'2–3 歲',d:'找一樣的字母',c:'#e8751a',tip:'先認識孩子名字的第一個英文字母就好。出門時在招牌上找一找：「哪裡也有這個字母？」'},
+          {n:'小班',a:'3–4 歲',d:'聽字母找車廂',c:'#1f7a45',tip:'一次玩三到五個字母，唱 ABC 歌時指著字母唱，孩子會慢慢把聲音和樣子連起來。'},
+          {n:'中班',a:'4–5 歲',d:'大寫配小寫',c:'#2f6fe0',tip:'把大寫和小寫寫在紙片上玩配對。長得像的先教，例如 O 和 o、S 和 s，b 和 d 晚一點再教。'}];
+/* 字母用線條畫，a、g、t 跟幼兒園寫的一樣。100×140，基準線在 100 */
+const ABC={A:'M18 100L50 20L82 100M30 72H70',B:'M24 20V100H54Q80 100 80 78T54 57H24M24 20H50Q74 20 74 38.500T50 57',C:'M80 34Q70 20 52 20Q18 20 18 60T52 100Q70 100 80 86',D:'M24 20V100H46Q82 100 82 60T46 20Z',E:'M74 20H26V100H74M26 58H66',F:'M74 20H26V100M26 58H66',G:'M80 34Q70 20 52 20Q18 20 18 60T52 100Q82 100 82 64H56',H:'M22 20V100M78 20V100M22 59H78',I:'M50 20V100M32 20H68M32 100H68',J:'M66 20V74Q66 100 44 100Q22 100 22 78',K:'M24 20V100M76 20L24 66M42 52L78 100',L:'M28 20V100H74',M:'M16 100V20L50 74L84 20V100',N:'M22 100V20L78 100V20',O:'M50 20Q84 20 84 60T50 100T16 60T50 20Z',P:'M24 100V20H52Q78 20 78 42T52 64H24',Q:'M50 20Q84 20 84 60T50 100T16 60T50 20ZM58 78L84 104',R:'M24 100V20H52Q78 20 78 42T52 64H24M50 64L78 100',S:'M76 32Q68 20 50 20Q24 20 24 40Q24 56 50 59Q78 62 78 80Q78 100 50 100Q30 100 22 86',T:'M18 20H82M50 20V100',U:'M22 20V70Q22 100 50 100T78 70V20',V:'M18 20L50 100L82 20',W:'M12 20L32 100L50 40L68 100L88 20',X:'M20 20L80 100M80 20L20 100',Y:'M18 20L50 60L82 20M50 60V100',Z:'M22 20H78L22 100H78',
+a:'M73 75A25 25 0 1 1 23 75A25 25 0 1 1 73 75M73 50V100',b:'M27 20V100M77 75A25 25 0 1 1 27 75A25 25 0 1 1 77 75',c:'M72 58Q62 50 50 50Q25 50 25 75T50 100Q64 100 73 90',d:'M73 75A25 25 0 1 1 23 75A25 25 0 1 1 73 75M73 20V100',e:'M25 75H75Q75 50 50 50T25 75T50 100Q66 100 73 89',f:'M70 24Q48 14 48 42V100M30 52H66',g:'M73 75A25 25 0 1 1 23 75A25 25 0 1 1 73 75M73 50V108Q73 132 48 132Q34 132 27 122',h:'M27 20V100M27 72Q30 50 50 50T72 72V100',i:'M50 50V100M50 27V28',j:'M56 50V112Q56 132 36 130M56 27V28',k:'M28 20V100M68 50L28 80M44 70L70 100',l:'M50 20V100',m:'M16 50V100M16 70Q18 50 33 50T50 70V100M50 70Q52 50 67 50T84 70V100',n:'M27 50V100M27 72Q30 50 50 50T72 72V100',o:'M75 75A25 25 0 1 1 25 75A25 25 0 1 1 75 75',p:'M27 50V132M77 75A25 25 0 1 1 27 75A25 25 0 1 1 77 75',q:'M73 75A25 25 0 1 1 23 75A25 25 0 1 1 73 75M73 50V132',r:'M34 50V100M34 72Q38 50 66 52',s:'M70 58Q62 50 50 50Q30 50 30 62Q30 73 50 75Q72 77 72 88Q72 100 50 100Q34 100 27 91',t:'M48 28V82Q48 100 68 98M30 50H68',u:'M27 50V78Q27 100 50 100Q70 100 73 78M73 50V100',v:'M26 50L50 100L74 50',w:'M14 50L32 100L50 56L68 100L86 50',x:'M28 50L72 100M72 50L28 100',y:'M26 50L50 100M74 50L42 132',z:'M28 50H72L28 100H72'};
+const glyph=(k,c='#2b2b4a',w=13)=>stroke(ABC[k],c,w);
+const COL=['#e8483e','#f2a01e','#2fa866','#8a5fd6','#ef6fa5'];
+/* 長得像或唸起來像的，不放在同一題 */
+const LOOK=['CGOQDU','EFLTHI','MNWVAKXYZ','BPRDS','IJLT','UVJ'],SOUND=['BCDEGPTVZ','AHJK','FSXMN','IYR','QUW','OL','GJ'],LOW=['abdpqgo','nmhur','iljtf','vwyxkz','ceos'];
+const clash=(a,b,sets)=>sets.some(s=>s.includes(a)&&s.includes(b));
+const wheel=(x,y,q=24)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#3a3a4e"/><circle cx="${x}" cy="${y}" r="${q*.42}" fill="#c9ced8"/>`;
+/* 車廂 200×200，字母在白牌子上 */
+const wagon=(k,c)=>`<path d="M8 34H192V44H8Z" fill="#3a3a4e"/><rect x="14" y="22" width="172" height="138" rx="16" fill="${c}"/><rect x="34" y="32" width="132" height="116" rx="14" fill="#fff"/>${at(glyph(k),46,/[gjpqy]/.test(k)?22:32,k>='a'&&/[gjpqy]/.test(k)?.9:1.02)}${wheel(52,166)}${wheel(148,166)}<path d="M-14 134H14M186 134H214" stroke="#3a3a4e" stroke-width="9"/>`;
+const PUFF='<g fill="#fff"><circle class="puff" cx="58" cy="-4" r="17"/><circle class="puff" cx="82" cy="-18" r="13" style="animation-delay:.6s"/></g>';
+/* 火車頭 300×200，車頭朝左 */
+const loco=k=>PUFF+`<rect x="40" y="16" width="34" height="50" rx="6" fill="#3a3a4e"/><rect x="32" y="8" width="50" height="16" rx="8" fill="#f2b01e"/><rect x="22" y="60" width="160" height="96" rx="36" fill="#2f7fd8"/><rect x="146" y="6" width="142" height="150" rx="14" fill="#2f7fd8"/><rect x="138" y="-4" width="158" height="20" rx="10" fill="#1d5fae"/><rect x="158" y="24" width="118" height="116" rx="12" fill="#fff"/>${k?at(glyph(k),169,20,.96):stroke('M192 70Q204 56 216 70M222 70Q234 56 246 70M200 92Q218 114 238 92','#2b2b4a',6)}<circle cx="22" cy="108" r="13" fill="#ffd84a"/><path d="M4 156H44L20 178H0Z" fill="#e8483e"/>${wheel(66,166)}${wheel(124,166)}${wheel(222,162,30)}<path d="M286 134H314" stroke="#3a3a4e" stroke-width="9"/>`;
+const SKY='<rect x="-1500" y="196" width="4000" height="16" fill="#8a8f9c"/><g fill="#a8794a">'+Array.from({length:60},(_,i)=>`<rect x="${-1500+i*66}" y="212" width="36" height="12"/>`).join('')+'</g><rect x="-1500" y="224" width="4000" height="700" fill="#b9dc8a"/><g fill="#fff" opacity=".85"><ellipse cx="560" cy="-40" rx="70" ry="22"/><ellipse cx="600" cy="-58" rx="40" ry="24"/><ellipse cx="180" cy="-70" rx="60" ry="18"/></g>';
+
+/* ---------- 出題：小班先認識四個字母，再聽字母找車廂；其他是一局五節車廂 ---------- */
+const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+function makeRounds(lv){
+  if(lv===1){
+    const w=[];for(const x of shuffle(AZ))if(w.length<4&&!w.some(y=>clash(x,y,[...LOOK,...SOUND])))w.push(x);
+    if(w.length<4)return makeRounds(lv);
+    return[{meet:w},...shuffle(w).map(k=>({k,opts:shuffle([k,...some(w.filter(x=>x!==k),2)])}))];
+  }
+  const L=shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')).filter(x=>lv<2||!'CIOPSVWXZ'.includes(x)).slice(0,5);
+  return L.map((k,i)=>{
+    const sets=lv===0?LOOK:LOW.map(s=>s.toUpperCase()),n=lv||i>1?2:1,o=[k];
+    for(const x of shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')))if(o.length<=n&&!o.some(y=>x===y||clash(x,y,sets)))o.push(x);
+    return{k,opts:shuffle(o)};
+  });
+}
+const say=k=>E(`Letter ${k}!`),face=k=>G.lv===2?k.toLowerCase():k;
+
+/* ---------- 遊戲 ---------- */
+/* 已經接好的車廂排在火車頭後面 */
+function paint(){
+  const p=G.p,n=G.train.length,all=loco(G.lv===1&&!p.ok?'':p.k)+G.train.map((t,i)=>at(wagon(t.f,t.c),312+i*212,0)).join('');
+  const w=Math.max(760,320+n*212+190);
+  $('#rail').innerHTML=svg(`-20 -60 ${w} 310`,SKY+`<g class="engine">${all}</g>`);
+}
+function render(p){
+  if(!G.train)G.train=[];p.ok=false;p.heard=new Set();
+  $('#stage').innerHTML=`<div class="yard"><div class="rail star-here" id="rail"></div><div class="cards" id="cards">${(p.meet||p.opts).map((k,i)=>`<button class="ch" data-k="${k}" aria-label="${face(k)}">${svg('-4 14 208 180',wagon(face(k),COL[(G.round+i)%5]))}</button>`).join('')}</div></div>`;
+  $('#stage').onclick=e=>{const c=e.target.closest('.ch');if(c&&G&&!G.busy)p.meet?hear(p,c.dataset.k,c):choose(p,c.dataset.k,c)};
+  paint();layout();
+}
+function layout(){fit($('#cards'),1.12,320)}
+function intro(){
+  const p=G.p,q=E(`Find the letter ${p.k}!`);
+  if(p.meet)return talk('先點點看每一節車廂，聽聽看是什麼字母。');
+  if(G.lv===1)return talk([...(G.round>1?[]:['聽聽看是哪個字母，把那節車廂接上來！']),q],null,q);
+  if(G.lv===2)return talk([G.round?'它的小寫是哪一個？':'火車頭上是大寫字母。它的小寫是哪一個呢？',say(p.k)],null,[`${G.round?'':'火車頭上是大寫。'}小寫是哪一個？`,say(p.k)]);
+  talk([G.round?'哪一節車廂跟火車頭一樣？':'看看火車頭上的字母。哪一節車廂跟它一樣？',say(p.k)],null,['哪一節跟火車頭一樣？',say(p.k)]);
+}
+function hear(p,k,c){
+  p.heard.add(k);G.busy=true;pop();c.classList.add('done');
+  const all=p.heard.size===p.meet.length;
+  talk([say(k),()=>{G.busy=all},300],()=>{if(all)win('換你找車廂囉！')});
+}
+function choose(p,k,c){
+  if(k!==p.k){
+    if(again(c))return;
+    G.miss++;boo();shake(c);
+    const t=G.lv===2?'這是小寫的':'這是',w=G.miss>1?'看看亮亮的車廂。':G.lv===1?'再聽一次！':'再找找看！';
+    if(G.miss>1)glow($(`.ch[data-k="${p.k}"]`));
+    return talk([t,say(k),'我們要找',say(p.k),w],null,[t,E(face(k)),w]);
+  }
+  G.busy=true;pop();clearHint();c.classList.add('gone');
+  const f=face(k),color=COL[(G.round+p.opts.indexOf(k))%5];
+  fly(c,$('#rail'),svg('-4 14 208 180',wagon(f,color)),()=>{
+    p.ok=true;G.train.push({f,c:color});paint();notes([330,440],.12,'square',.03,.1);
+    win(G.lv===2?[say(k),'大寫和小寫，是同一個字母！']:[E(`Yes! Letter ${k}!`),'接上去了！'],G.lv===2?[E(k+' '+f),'大寫和小寫，是同一個字母！']:undefined);
+  });
+}
+/* 火車開走，把這一局的字母再唸一次 */
+function ending(){
+  G.busy=true;$('#cards').innerHTML='';
+  notes([392,392,0,392,392],.3,'square',.03,.2);
+  talk(['火車要出發囉！',...G.rounds.filter(p=>p.k).flatMap(p=>[E(p.k+'!'),120]),()=>$('#rail').classList.add('go'),()=>notes([523,659,784,0,523,659,784],.2,'triangle',.05,.16),'嘟嘟！',2300],finish,['火車出發囉！',E(G.rounds.filter(p=>p.k).map(p=>p.k).join(' '))]);
+}
+const HERO=svg('-10 -40 330 240',loco('A'))+svg('-16 -40 232 240',wagon('b','#e8483e'))+svg('-16 -40 232 240',wagon('C','#2fa866'));
+const STICKERS={loco:at(loco(''),2,26,.32),a:at(wagon('A','#e8483e'),2,4,.48),b:at(wagon('B','#2fa866'),2,4,.48),g:at(wagon('g','#8a5fd6'),2,4,.48)};
+const END={h:'火車開走了！',say:['字母都上車了！送你一張貼紙。',E('Great job!')]};
+const HELLO='歡迎來到字母小火車站！';
+
+/* ---------- 共用流程 ---------- */
+function show(id){$('#home').hidden=id!=='home';$('#game').hidden=id!=='game'}
+const sticker=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="${RING}" stroke-width="6" stroke-dasharray="6 5"/><g transform="translate(20 20) scale(.6)">${STICKERS[k]}</g></svg>`;
+function renderHome(){
+  $('#hero').innerHTML=HERO;
+  $('#lvls').innerHTML=LV.map((l,i)=>`<button class="lv" data-l="${i}" style="--c:${l.c}"><div class="pips">${'<i></i>'.repeat(i+1)}</div><b>${l.n}</b><span>${l.a}</span><small>${l.d}</small></button>`).join('');
+  const st=S.stickers.filter(k=>STICKERS[k]).slice(-30).reverse();
+  $('#stk').innerHTML=st.length?st.map(k=>sticker(k)).join(''):'<span style="color:var(--sub);font-weight:600">完成一輪就能拿到貼紙！</span>';
+}
+function start(lv){hush();G={lv,round:0,miss:0,busy:true};G.rounds=makeRounds(lv);last=null;$('#cap').innerHTML='';$('#dots').innerHTML='<i></i>'.repeat(G.rounds.length);show('game');next()}
+function next(){
+  if(G.round>=G.rounds.length)return ending();
+  G.p=G.rounds[G.round];G.busy=true;G.miss=0;clearHint();render(G.p);
+  later(()=>{G.busy=false;intro()},450);
+}
+/* 這一題完成：點點亮、灑星星、說完話再換下一題 */
+function win(parts,text){
+  const g=G;g.busy=true;clearHint();g.round++;$('#dots').children[g.round-1].classList.add('on');yay();
+  $$('.star-here').forEach(hop);
+  const f=$('#stage').getBoundingClientRect();
+  if(!reduce)for(let k=0;k<7;k++)later(()=>{const s=document.createElement('div');s.className='spark';s.textContent='★';s.style.left=f.left+f.width*(.05+Math.random()*.85)+'px';s.style.top=f.top+f.height*(.15+Math.random()*.6)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1300)},k*160);
+  talk([].concat(parts,500),next,text);
+}
+function finish(){
+  const k=pick(Object.keys(STICKERS)),lv=G.lv,t0=performance.now(),ready=fn=>()=>{if(performance.now()-t0>800)fn()}; // 卡片剛跳出來時不收連點
+  S.stickers.push(k);S.stickers=S.stickers.slice(-60);save();yay();G.busy=true;
+  $('#card').innerHTML=`<h2>${END.h}</h2><div>你得到一張貼紙！</div>${sticker(k,'big')}<p class="tip"><b>爸媽可以這樣陪玩：</b>${LV[lv].tip}</p><div class="row"><button class="pill go" id="playAgain">再玩一次</button><button class="pill" id="toHome">回首頁</button></div>`;
+  $('#veil').hidden=false;talk(END.say);
+  $('#playAgain').onclick=ready(()=>{$('#veil').hidden=true;start(lv)});
+  $('#toHome').onclick=ready(goHome);
+}
+function goHome(){G=null;hush();$('#veil').hidden=true;$$('.flyer,.spark').forEach(x=>x.remove());renderHome();show('home')}
+$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(b){pop();start(+b.dataset.l)}};
+$('#homeBtn').onclick=goHome;
+$('#again').onclick=()=>{if(!G)return;if(G.busy){if(last)talk(last.parts,last.done,last.text)}else intro()};
+new ResizeObserver(()=>{if(G&&G.p)layout()}).observe($('#stage'));
+addEventListener('pageshow',e=>{if(e.persisted)goHome()}); // 從瀏覽器「上一頁」回來時，語音已經停了，從首頁重新開始
+renderHome();setupSettings();
+}
+</script>
+<a class="site" id="site" href="../index.html" draggable="false" aria-label="回到所有遊戲"><svg viewBox="0 0 46 28" aria-hidden="true"><path d="M1 28V15a7 7 0 0 1 14 0v13z" fill="#ff6b4a"/><path d="M31 28V15a7 7 0 0 1 14 0v13z" fill="#2f9bf5"/><path d="M14 28V10a9 9 0 0 1 18 0v18z" fill="#ffc928"/><path d="M23 9l2 4 4.3 .6-3.1 3 .7 4.3-3.9-2-3.9 2 .7-4.3-3.1-3 4.3-.6z" fill="#fff"/></svg>所有遊戲</a>
+<script>
+/* 所有遊戲：剛換畫面時先不收點擊，孩子連點房子才不會直接離開遊戲 */
+{
+  const site=document.getElementById('site');let t=-1e4;
+  const seen=new MutationObserver(()=>{t=performance.now()}); // 換畫面或跳出結束卡片的時間
+  for(const e of document.querySelectorAll('#game,#veil'))seen.observe(e,{attributes:true,attributeFilter:['hidden']});
+  site.onclick=e=>{const n=performance.now();if(n-t<700){t=n;e.preventDefault()}else VOL.hush()}; // 一直連點就一直不收，停手才算
+  addEventListener('pagehide',()=>VOL.hush());
+}
+</script>
+</body>
+</html>
