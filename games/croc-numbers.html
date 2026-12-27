@@ -1,256 +1,308 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>鱷魚比大小</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: a bright toy for a five-year-old
-   IDEA every digit lives in its own coloured house (千位 百位 十位 個位); a hungry crocodile guides and eats the bigger number
-   PICTURE the row of digit houses drawn large, under the crocodile and its speech bubble
-   COLOUR sunny yellow ground, pond teal band, one colour per place: 千 purple, 百 blue, 十 green, 個 orange
-   TYPE Baloo 2 for numerals + Noto Sans TC for words
-   LAYOUT pond band with title, levels and four mode tabs; croc + bubble; the mode's houses; place-value strip at the bottom */
-:root{color-scheme:light;--bg:#ffe35c;--ink:#1d1b3a;--pond:#14a28f;--pond2:#0e8576;--th:#8a4fff;--hu:#2f7ff0;--te:#1fa84a;--un:#ff7a1a;--plain:#8f8cab;--num:'Baloo 2',ui-rounded,system-ui,sans-serif;--zh:'Noto Sans TC',system-ui,sans-serif}
+/* VOICE occasion: a bright number toy for children of about five, played on a tablet
+   IDEA every digit lives in its own coloured house (千位 百位 十位 個位); a hungry crocodile eats the bigger number
+   PICTURE the row of digit houses drawn large, with the crocodile beside or above them
+   COLOUR sunny yellow sky over pond teal, one colour per place: 千 purple, 百 blue, 十 green, 個 orange
+   TYPE system rounded sans for numerals + system TC sans (offline, no web fonts)
+   LAYOUT top bar, crocodile + houses in the middle, one row of buttons at the bottom; one screen, no scroll */
+:root{color-scheme:light;--ink:#1d1b3a;--sub:#5f5a48;--pond:#0e8576;--go:#2fae5a;--goD:#1d7d3d;--th:#8a4fff;--hu:#2f7ff0;--te:#1fa84a;--un:#ff7a1a;--plain:#8f8cab;--zh:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;--num:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{background:var(--bg)}
-body{color:var(--ink);font:500 17px/1.5 var(--zh);overflow-x:clip;margin:0}
-button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-.pond{background:var(--pond);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:16px;background-image:radial-gradient(circle at 12% 120%,#1bb9a3 0 60px,transparent 61px),radial-gradient(circle at 88% -30%,#1bb9a3 0 80px,transparent 81px)}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
-h1{margin:0;font:900 clamp(28px,6vw,44px)/1.05 var(--zh);letter-spacing:-.02em}
-.stars{display:flex;align-items:center;gap:6px;background:#fff;color:var(--ink);border-radius:99px;padding:4px 14px 4px 8px;font:800 24px/1 var(--num)}
-.stars svg{width:28px;height:28px}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.lv,.tab,.snd{border:0;border-radius:99px;padding:8px 16px;min-height:44px;background:var(--pond2);color:#fff;font-weight:700}
-.lv b{font:800 18px var(--num);margin-left:4px}
-.lv[aria-pressed=true]{background:#fff;color:var(--ink)}
-.tab{background:rgba(255,255,255,.18);font-size:18px;padding:8px 18px}
-.tab[aria-pressed=true]{background:var(--bg);color:var(--ink)}
-.snd{margin-left:auto;background:rgba(255,255,255,.18);display:flex;align-items:center;gap:6px}
-.snd svg{width:22px;height:22px}
-.stage{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 16px;padding-block:18px 8px}
-.croc{width:clamp(120px,24vw,210px);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
-.croc.left{transform:scaleX(-1) translateX(14px)}
-.croc.right{transform:translateX(14px)}
-#jaw{transform-box:fill-box;transform-origin:0% 100%;transform:rotate(-16deg)}
-.croc.chomp #jaw{animation:chomp .5s 2}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:600 18px/1.45 var(--zh);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse 120px 36px at 14% 14%,#fff6c9 98%,transparent),radial-gradient(ellipse 150px 40px at 84% 18%,#fff6c9 98%,transparent),linear-gradient(#ffe35c 0 76%,#1bb9a3 76% 78%,#14a28f 78%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+/* home */
+.home{align-items:center;justify-content:center;gap:1.8vh;text-align:center}
+.home h1{margin:0;font:900 clamp(36px,6vw,64px)/1.05 var(--zh);letter-spacing:-.02em;color:var(--pond)}
+.hero{height:min(15vh,150px)}
+.hero svg{height:100%;width:auto;overflow:visible}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(100%,860px)}
+.md{border-radius:24px;min-height:96px;padding:10px 8px;background:rgba(255,255,255,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:900 clamp(18px,2.4vw,24px)/1.2 var(--zh)}
+.md i{font:900 26px/1.2 var(--num);color:var(--pond)}
+.md[aria-pressed=true]{background:var(--ink);color:#fff}
+.md[aria-pressed=true] i{color:#ffe35c}
+.lvls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(100%,860px)}
+.lv{border-radius:28px;background:#fff;padding:12px 10px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:4px;border:5px solid var(--c)}
+.lv:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.lv b{font:900 clamp(22px,3vw,30px)/1.3 var(--zh);color:var(--c)}
+.lv span{font:700 16px/1.3 var(--zh);color:var(--sub)}
+.lv .pips{display:flex;gap:6px}
+.lv .pips i{width:18px;height:18px;border-radius:5px;background:var(--c)}
+.set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:min(100%,860px)}
+.sl{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.9);border-radius:99px;padding:4px 6px 4px 14px;font:700 15px var(--zh)}
+.sl select{font:700 16px var(--zh);color:var(--ink);border:2px solid #e5e0cc;border-radius:99px;padding:6px 10px;max-width:44vw;background:#fff;min-height:44px}
+.sb{background:rgba(255,255,255,.9);border-radius:99px;padding:0 16px;min-height:44px;font:700 15px var(--zh)}
+.book{background:rgba(255,255,255,.9);border-radius:24px;padding:10px 16px;width:min(100%,860px);display:flex;align-items:center;gap:12px}
+.book>b{white-space:nowrap}
+.stk{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px}
+.stk svg{width:44px;height:44px;flex:none}
+.tip{font:600 15px/1.45 var(--zh);color:var(--sub);max-width:860px;margin:0}
+.home>.tip{background:rgba(255,255,255,.9);border-radius:20px;padding:8px 16px}
+/* game */
+.bar{display:flex;align-items:center;gap:12px}
+.rbtn{width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.14);display:grid;place-items:center;flex:none}
+.rbtn svg{width:30px;height:30px}
+.cap{flex:1;background:rgba(255,255,255,.95);border-radius:20px;padding:8px 16px;font:800 clamp(17px,2.2vw,22px)/1.35 var(--zh);min-height:60px;display:flex;align-items:center}
+.dots{display:flex;gap:6px;flex:none}
+.dots i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.75)}
+.dots i.on{background:#ff9a1f;box-shadow:0 0 0 3px #fff}
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:clamp(150px,19vw,230px) minmax(0,1fr);align-items:center;gap:16px;padding:12px 0}
+.crocBox svg{width:100%;height:auto;display:block;overflow:visible}
+.croc{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.croc.left{transform:scaleX(-1) translateX(30%)}
+.croc.right{transform:translateX(30%)}
+.jaw{transform-box:fill-box;transform-origin:0% 100%;transform:rotate(-16deg)}
+.croc.chomp .jaw{animation:chomp .5s 2}
 @keyframes chomp{50%{transform:rotate(2deg)}}
-.bubble{position:relative;background:#fff;border-radius:22px;padding:14px 18px;font:700 clamp(18px,3.6vw,24px)/1.45 var(--zh);box-shadow:0 3px 0 rgba(0,0,0,.12)}
-.bubble::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid #fff;border-left:0}
-.n{font:800 1.15em var(--num)}
-.panel{background:#fff;border-radius:26px;padding:22px 14px;box-shadow:0 5px 0 rgba(0,0,0,.13);display:flex;flex-direction:column;align-items:center;gap:18px}
-.houses{display:flex;gap:6px;justify-content:center}
-.h{display:flex;flex-direction:column;align-items:center;border-radius:14px;padding-top:2px;width:var(--hw,60px);background:var(--c);color:#fff;transition:box-shadow .2s,transform .15s;user-select:none}
-.h small{font:700 var(--ls,14px)/1.45 var(--zh);white-space:nowrap}
-.h span{background:#fff;color:var(--c);width:calc(100% - 6px);margin-bottom:3px;border-radius:11px;text-align:center;font:800 var(--fs,50px)/1.15 var(--num);min-height:1.15em}
-.h.empty{background:transparent;border:3px dashed #cfcce0;color:#b3b0c8}
+.panel{background:#fff;border-radius:30px;padding:18px 14px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:16px}
+.houses{display:flex;gap:var(--hg,14px);justify-content:center}
+.h{display:flex;flex-direction:column;align-items:center;border-radius:18px;padding:2px 0 4px;width:var(--hw);background:var(--c);color:#fff;transition:box-shadow .2s}
+.h small{font:700 var(--ls)/1.5 var(--zh);white-space:nowrap}
+.h span{background:#fff;color:var(--c);width:calc(100% - 8px);border-radius:14px;text-align:center;font:900 var(--fs)/1.2 var(--num);min-height:1.2em}
+.h.empty{background:transparent;box-shadow:inset 0 0 0 3px #cfcce0;color:#8f8cab}
 .h.empty span{background:transparent}
-.h.hi{box-shadow:0 0 0 4px var(--ink)}
-.h.tap{cursor:pointer}
-.h.tap:hover{transform:translateY(-3px)}
-.xl{--hw:clamp(62px,18vw,104px);--fs:clamp(46px,13vw,84px);--ls:clamp(14px,3.4vw,18px);gap:clamp(6px,2vw,14px)}
-.col{display:flex;flex-direction:column;align-items:center;gap:6px}
-.arr{border:0;width:44px;height:40px;border-radius:12px;background:#f1effa;font:800 20px var(--num)}
-.arr:active{background:#e1def2}
-.say{font:700 clamp(20px,4vw,28px)/1.4 var(--zh);text-align:center;margin:0}
-.parts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font:800 22px var(--num)}
-.chip{background:var(--c);color:#fff;border-radius:12px;padding:4px 12px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
-.chip small{font:700 13px var(--zh)}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,2.5vw,24px)}
-.card{background:#fff;border:4px solid transparent;border-radius:24px;padding:22px 8px;display:flex;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.13);transition:transform .15s,border-color .2s;--hw:clamp(30px,8vw,72px);--fs:clamp(26px,7vw,60px);--ls:13px}
-.card .houses{gap:4px}
-.card:hover{transform:translateY(-3px)}
-.card.win{border-color:var(--te);background:#eaffef}
-.card.eaten{opacity:.5}
+.h.hi{box-shadow:0 0 0 6px var(--ink)}
+.xl{--hw:clamp(100px,14vw,150px);--fs:clamp(76px,10vw,112px);--ls:20px}
+#exH{--hw:clamp(104px,12vw,136px);--fs:clamp(72px,8vw,92px)}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.arr{width:var(--hw);height:90px;border-radius:20px;background:#f1effa;display:grid;place-items:center}
+.arr svg{width:38px;height:38px}
+.arr:active{background:#dcd8f0}
+.say{font:800 clamp(20px,2.6vw,26px)/1.35 var(--zh);text-align:center;margin:0}
+.say .n{font:900 1.2em/1 var(--num)}
+.parts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font:900 22px/1.15 var(--num);min-height:52px}
+.chip{background:var(--c);color:#fff;border-radius:12px;padding:4px 12px;display:flex;flex-direction:column;align-items:center}
+.chip small{font:700 14px/1.3 var(--zh)}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;max-width:660px}
+.opt{border-radius:24px;min-height:100px;background:#f1effa;font:900 22px var(--zh);box-shadow:0 5px 0 #d9d5ec}
+.opt b{font:900 38px var(--num);margin-right:4px}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 #d9d5ec}
+.opt.ok{background:var(--go);color:#fff;box-shadow:0 5px 0 var(--goD)}
+.opt.no{opacity:.45}
+.legend{--hg:6px;--hw:64px;--ls:16px}
+.legend .h{padding:2px 0;border-radius:10px}
+.legend .h span{display:none}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3vw,36px)}
+.num{background:#fff;border:6px solid transparent;border-radius:30px;padding:clamp(20px,4vh,44px) 8px;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.12);--hg:6px;--hw:clamp(78px,9.6vw,118px);--fs:clamp(62px,8vw,100px);--ls:18px}
+.num:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.num.win{transform:scale(1.03);border-color:var(--go);background:#eaffef}
+.num.eaten{opacity:.65}
+.stage.cmp{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:3vh}
+.stage.cmp .crocBox{width:clamp(210px,24vw,300px);justify-self:center}
+.ctrl{display:flex;justify-content:center;gap:16px;min-height:90px}
+.pill{border-radius:99px;min-height:64px;padding:0 28px;font:900 22px var(--zh);background:#f3efdc;box-shadow:0 5px 0 #dcd5b8}
+.pill.go{background:var(--go);color:#fff;box-shadow:0 5px 0 var(--goD)}
+.pill:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ctrl .pill{min-height:90px;min-width:130px;font-size:clamp(22px,2.6vw,28px)}
+#next{animation:pulse .9s infinite alternate}
+@keyframes pulse{to{transform:scale(1.05)}}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:640px}
-.opt{border:0;border-radius:18px;min-height:64px;background:#f1effa;font:900 20px var(--zh);box-shadow:0 4px 0 #d9d5ec}
-.opt b{font:800 28px var(--num);margin-right:2px}
-.opt.ok{background:var(--te);color:#fff;box-shadow:0 4px 0 #137a33}
-.opt.no{opacity:.4}
-.ctrl{display:flex;justify-content:center;gap:12px;padding-block:18px 28px;flex-wrap:wrap}
-.big{border:0;border-radius:99px;padding:12px 26px;min-height:52px;font:900 20px var(--zh);background:var(--ink);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-.big.soft{background:#fff;color:var(--ink)}
-.ref{background:#fff;border-radius:22px;padding:16px;margin-bottom:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 22px;align-items:center;--hw:clamp(48px,11vw,64px);--fs:30px;--ls:14px}
-.ref h2{grid-column:1/-1;margin:0;font:900 22px var(--zh)}
-.ref .way{font:700 15px/1.4 var(--zh);color:#4a4766;margin-top:6px;text-align:center}
-.ref p{margin:0;font-size:15px;color:#4a4766}
-@media(max-width:640px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.ref{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:96px minmax(0,1fr)}.croc{width:96px}.bubble{font-size:17px;padding:10px 14px}}
+/* overlay */
+.veil{position:fixed;inset:0;background:rgba(20,40,40,.45);display:grid;place-items:center;padding:16px;z-index:30}
+.card{background:#fff;border-radius:34px;padding:26px;width:min(100%,520px);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.card h2{margin:0 0 6px;font:900 32px var(--zh)}
+.card .big{width:170px;height:170px;margin:8px auto 14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@media(orientation:portrait){
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:3vh}
+  .crocBox,.stage.cmp .crocBox{width:min(40vw,340px);justify-self:center}
+  .xl{--hw:clamp(100px,17vw,150px);--fs:clamp(76px,13vw,112px)}
+  #exH{--hw:clamp(104px,17vw,140px);--fs:clamp(72px,12vw,100px)}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+</head>
+<body>
+<section class="screen home" id="home">
+  <h1>鱷魚比大小</h1>
+  <div class="hero" id="hero"></div>
+  <div class="modes" id="modes"></div>
+  <div class="lvls" id="lvls"></div>
+  <div class="set"><label class="sl">說話的聲音<select id="vsel"></select></label><button class="sb" id="pitchBtn"></button><button class="sb" id="voiceBtn"></button><button class="sb" id="sfxBtn"></button></div>
+  <div class="book"><b>我的貼紙</b><div class="stk" id="stk"></div></div>
+  <p class="tip">玩法：先選要玩什麼，再點一關開始。鱷魚肚子餓了，最喜歡吃大的數字！全程有語音，不用識字。</p>
+</section>
 
-<div class="pond">
-  <div class="wrap">
-    <div class="top">
-      <h1>鱷魚比大小</h1>
-      <div class="stars" aria-label="星星"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffc400" stroke="#d99a00" stroke-width="1.2" stroke-linejoin="round"/></svg><span id="starN">0</span></div>
-    </div>
-    <div class="row" id="levels"></div>
-    <div class="row" id="tabs">
-      <button class="tab" data-m="ex">認識位數</button>
-      <button class="tab" data-m="cnt">幾位數？</button>
-      <button class="tab" data-m="find">找一找</button>
-      <button class="tab" data-m="cmp">比大小</button>
-      <button class="snd" id="snd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg><span id="sndT">聲音開</span></button>
-    </div>
+<section class="screen" id="game" hidden>
+  <div class="bar">
+    <button class="rbtn" id="homeBtn" aria-label="回首頁"><svg viewBox="0 0 24 24"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="#0e8576"/></svg></button>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="dots" id="dots"></div>
+    <button class="rbtn" id="again" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#0e8576"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#0e8576" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
   </div>
-</div>
-
-<div class="wrap">
-  <div class="stage">
-    <svg class="croc" id="croc" viewBox="0 0 240 130" aria-hidden="true">
-      <path d="M30 86 Q4 84 2 60 Q20 78 44 74Z" fill="#2f9a3c"/>
-      <ellipse cx="92" cy="82" rx="68" ry="30" fill="#3db84a"/>
-      <ellipse cx="96" cy="94" rx="54" ry="15" fill="#b9ec8f"/>
-      <g fill="#2f9a3c"><circle cx="60" cy="56" r="7"/><circle cx="80" cy="52" r="7"/><circle cx="100" cy="52" r="7"/><circle cx="120" cy="55" r="7"/></g>
-      <rect x="54" y="100" width="16" height="20" rx="7" fill="#2f9a3c"/><rect x="112" y="100" width="16" height="20" rx="7" fill="#2f9a3c"/>
-      <path d="M138 80 L228 88 Q232 98 220 100 L140 104Z" fill="#3db84a"/>
-      <path d="M150 86 l6 -7 l6 7 M172 88 l6 -7 l6 7 M194 90 l6 -7 l6 7" fill="#fff" stroke="#fff" stroke-linejoin="round"/>
-      <g id="jaw"><path d="M136 80 Q140 54 160 52 L226 64 Q236 70 228 80Z" fill="#45c652"/>
-        <path d="M156 80 l6 8 l6 -8 M178 80 l6 8 l6 -8 M200 80 l6 8 l6 -8" fill="#fff" stroke="#fff" stroke-linejoin="round"/>
-        <circle cx="220" cy="64" r="2.5" fill="#1f6e2a"/><circle cx="156" cy="44" r="13" fill="#45c652"/><circle cx="158" cy="42" r="9" fill="#fff"/><circle cx="161" cy="42" r="4.5" fill="#1d1b3a"/></g>
-    </svg>
-    <div class="bubble" id="bubble" aria-live="polite">一起來認識數字的家！</div>
+  <div class="stage" id="stage">
+    <div class="crocBox" id="crocBox"></div>
+    <div id="play"></div>
   </div>
+  <div class="ctrl" id="exCtrl"><button class="pill" id="ex0">歸零</button><button class="pill" id="ex10">+10</button><button class="pill go" id="ex1">+1</button><button class="pill" id="exR">換一個</button></div>
+  <div class="ctrl" id="qCtrl"><button class="pill" id="hint">小提示</button><button class="pill go" id="next">下一題</button></div>
+</section>
 
-  <section id="ex" class="mode">
-    <div class="panel">
-      <div class="houses xl" id="exH"></div>
-      <p class="say" id="exSay"></p>
-      <div class="parts" id="exParts"></div>
-    </div>
-    <div class="ctrl"><button class="big soft" id="ex0">歸零</button><button class="big soft" id="ex10">+10</button><button class="big" id="ex1">+1</button><button class="big soft" id="exR">換一個</button></div>
-  </section>
-
-  <section id="cnt" class="mode" hidden>
-    <div class="panel"><div class="houses xl" id="cntH"></div><div class="opts" id="cntO"></div></div>
-  </section>
-
-  <section id="find" class="mode" hidden>
-    <div class="panel"><div class="houses xl" id="findH"></div><p class="say" id="findQ"></p></div>
-  </section>
-
-  <section id="cmp" class="mode" hidden>
-    <div class="pair"><button class="card" id="cA"></button><button class="card" id="cB"></button></div>
-  </section>
-
-  <div class="ctrl" id="qctrl" hidden><button class="big soft" id="hint">小提示</button><button class="big" id="next">下一題</button></div>
-
-  <div class="ref">
-    <h2>數字的家</h2>
-    <div><div class="houses" id="refH"></div><div class="way">← 往左一間，大 10 倍</div></div>
-    <p>從<b>最右邊</b>開始數：第 1 間是個位，第 2 間是十位，第 3 間是百位，第 4 間是千位。數字有幾個，就是幾位數：7 是一位數，45 是兩位數，308 是三位數。比大小時先比位數，位數一樣多，就從最左邊那一位開始比。</p>
-  </div>
-</div>
+<div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
 
 <script>
 {
-const P=[{k:'千',v:1000,c:'var(--th)'},{k:'百',v:100,c:'var(--hu)'},{k:'十',v:10,c:'var(--te)'},{k:'個',v:1,c:'var(--un)'}];
-const LV=[{t:'第1關',r:'1–19',len:2},{t:'第2關',r:'到 99',len:2},{t:'第3關',r:'到 999',len:3},{t:'第4關',r:'到 9999',len:4}];
-const LEN=['','一','兩','三','四'];
-const $=id=>document.getElementById(id);
+const $=s=>document.querySelector(s);
 const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const S=window.claude?.hot?.data??{};
-let st={stars:S.stars||0,level:S.level||0,mode:S.mode||'ex',sound:S.sound!==false,ex:S.ex??345};
-let q=null;
-window.claude?.hot?.snapshot?.(()=>({...st}));
-
+const P=[{k:'千',v:1000,c:'#8a4fff'},{k:'百',v:100,c:'#2f7ff0'},{k:'十',v:10,c:'#1fa84a'},{k:'個',v:1,c:'#ff7a1a'}];
+const LV=[{n:'第1關',a:'1 到 19',len:2,c:'#ff7a1a'},{n:'第2關',a:'到 99',len:2,c:'#1fa84a'},{n:'第3關',a:'到 999',len:3,c:'#2f7ff0'},{n:'第4關',a:'到 9999',len:4,c:'#8a4fff'}];
+const MODES=[
+  {id:'cmp',n:'比大小',i:'5 &lt; 8',d:'比大小！哪一個數字比較大？',tip:'比大小有兩步：先數有幾位數，位數多的比較大；位數一樣多，就從最左邊那一位開始比。可以拿門牌、公車號碼問孩子「哪一個比較大？」'},
+  {id:'ex',n:'認識位數',i:'千百十個',d:'認識位數！每個數字都有自己的家。'},
+  {id:'cnt',n:'幾位數？',i:'4 5 ?',d:'幾位數？數數看有幾個數字。',tip:'數字有幾個，就是幾位數：7 是一位數，45 是兩位數，308 是三位數。出門時可以一起找找看，車牌、價錢、樓層上的數字是幾位數。'},
+  {id:'find',n:'找一找',i:'4 5 6',d:'找一找！個位、十位在哪裡？',tip:'從最右邊開始數：第 1 間是個位，第 2 間是十位，第 3 間是百位，第 4 間是千位，往左一間就大 10 倍。可以用 10 元和 1 元硬幣排排看，3 個十元和 5 個一元就是 35。'}];
+const LEN=['','一','兩','三','四'];
+const ZH='零一二三四五六七八九';
+const qty=n=>n===2?'兩':ZH[n];
 function zh(n){
-  if(!n)return'零';const D='零一二三四五六七八九',U=['千','百','十',''],s=String(n).padStart(4,'0');
+  if(!n)return'零';const U=['千','百','十',''],s=String(n).padStart(4,'0');
   let o='',z=false,go=false;
-  for(let i=0;i<4;i++){const d=+s[i];if(!d){if(go)z=true;continue}if(z){o+='零';z=false}o+=D[d]+U[i];go=true}
+  for(let i=0;i<4;i++){const d=+s[i];if(!d){if(go)z=true;continue}if(z){o+='零';z=false}o+=ZH[d]+U[i];go=true}
   return n>=10&&n<20?o.slice(1):o;
 }
-function speak(t){if(!st.sound)return;try{const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;u.pitch=1.15;s.speak(u)}catch(e){}}
-function say(html,text){$('bubble').innerHTML=html;speak(text??$('bubble').textContent)}
+
+/* storage, sound, voice */
+const KEY='croc-numbers-v1';let S={stickers:[],sound:true,sfx:true,pitch:1,voice:'',mode:'cmp'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let ac=null,voice=null,voices=[];
+function notes(fs,d=.18,type='sine',vol=.05,gap=.11){if(!S.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)})}catch(e){}}
+const pop=()=>notes([784],.12),yay=()=>notes([523,659,784,1047],.32,'sine',.05,.12),boo=()=>notes([392,330],.22,'triangle',.04,.14);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const langName=l=>/TW/i.test(l)?'台灣':/HK/i.test(l)?'香港':/CN/i.test(l)?'中國':l;
+function pickVoice(){try{voices=speechSynthesis.getVoices().filter(v=>/^(zh|cmn|yue)/i.test(v.lang));voice=voices.find(v=>v.voiceURI===S.voice)||voices.find(v=>/zh[-_]TW/i.test(v.lang))||voices[0]||null;fillVoices()}catch(e){}}
+function fillVoices(){const s=document.getElementById('vsel');if(!s)return;s.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}"${voice&&v.voiceURI===voice.voiceURI?' selected':''}>${esc(v.name)}（${esc(langName(v.lang))}）</option>`).join(''):'<option value="">裝置預設</option>'}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+function speak(t){if(!S.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\d+/g,n=>zh(+n)).replace(/[～]/g,'，'));u.lang=voice?voice.lang:'zh-TW';if(voice)u.voice=voice;u.rate=.85;u.pitch=S.pitch;speechSynthesis.speak(u)}catch(e){}}
+function setupSettings(sample){
+  const paint=()=>{$('#pitchBtn').textContent='音調：'+(S.pitch>1?'可愛（高）':S.pitch<1?'低沉':'自然');$('#voiceBtn').textContent='說話：'+(S.sound?'開':'關');$('#sfxBtn').textContent='音效：'+(S.sfx?'開':'關')};
+  $('#vsel').onchange=e=>{S.voice=e.target.value;pickVoice();save();speak(sample)};
+  $('#pitchBtn').onclick=()=>{S.pitch=S.pitch<1?1:S.pitch>1?.7:1.25;save();paint();speak(sample)};
+  $('#voiceBtn').onclick=()=>{S.sound=!S.sound;save();paint();try{speechSynthesis.cancel()}catch(e){}speak(sample)};
+  $('#sfxBtn').onclick=()=>{S.sfx=!S.sfx;save();paint();pop()};
+  paint();fillVoices();
+}
+let line='';function say(t){line=t;$('#cap').textContent=t;speak(t)}
+
+/* art */
+const crocSVG=()=>`<svg class="croc" viewBox="0 28 240 94" aria-label="鱷魚"><path d="M30 86 Q4 84 2 60 Q20 78 44 74Z" fill="#2f9a3c"/><ellipse cx="92" cy="82" rx="68" ry="30" fill="#3db84a"/><ellipse cx="96" cy="94" rx="54" ry="15" fill="#b9ec8f"/><g fill="#2f9a3c"><circle cx="60" cy="56" r="7"/><circle cx="80" cy="52" r="7"/><circle cx="100" cy="52" r="7"/><circle cx="120" cy="55" r="7"/></g><rect x="54" y="100" width="16" height="20" rx="7" fill="#2f9a3c"/><rect x="112" y="100" width="16" height="20" rx="7" fill="#2f9a3c"/><path d="M138 80 L228 88 Q232 98 220 100 L140 104Z" fill="#3db84a"/><path d="M150 86 l6 -7 l6 7 M172 88 l6 -7 l6 7 M194 90 l6 -7 l6 7" fill="#fff" stroke="#fff" stroke-linejoin="round"/><g class="jaw"><path d="M136 80 Q140 54 160 52 L226 64 Q236 70 228 80Z" fill="#45c652"/><path d="M156 80 l6 8 l6 -8 M178 80 l6 8 l6 -8 M200 80 l6 8 l6 -8" fill="#fff" stroke="#fff" stroke-linejoin="round"/><circle cx="220" cy="64" r="2.5" fill="#1f6e2a"/><circle cx="156" cy="44" r="13" fill="#45c652"/><circle cx="158" cy="42" r="9" fill="#fff"/><circle cx="161" cy="42" r="4.5" fill="#1d1b3a"/></g></svg>`;
+const sticker=(t,cls)=>`<svg class="${cls||''}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="${P[t.p].c}" stroke-width="6" stroke-dasharray="6 5"/><path d="M50 14L82 42H18Z" fill="${P[t.p].c}" stroke="${P[t.p].c}" stroke-width="5" stroke-linejoin="round"/><rect x="26" y="40" width="48" height="40" rx="7" fill="${P[t.p].c}"/><rect x="31" y="43" width="38" height="33" rx="5" fill="#fff"/><text x="50" y="71" text-anchor="middle" font-size="32" font-weight="900" fill="${P[t.p].c}" style="font-family:var(--num)">${t.d}</text></svg>`;
+const arrow=up=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${up?'M12 5L21 19H3Z':'M12 19L21 5H3Z'}" fill="#1d1b3a" stroke="#1d1b3a" stroke-width="2" stroke-linejoin="round"/></svg>`;
 function house(i,d,o={}){
-  if(o.empty)return`<div class="h empty" data-p="${i}"><small>${P[i].k}位</small><span></span></div>`;
-  return`<div class="h${o.tap?' tap':''}" data-p="${i}" style="--c:${o.plain?'var(--plain)':P[i].c}"><small>${o.plain?'?':P[i].k+(o.short?'':'位')}</small><span>${d}</span></div>`;
+  const tag=o.tap?'button':'div';
+  if(o.empty)return`<div class="h empty"><small>${P[i].k}位</small><span></span></div>`;
+  return`<${tag} class="h" data-p="${i}" style="--c:${o.plain?'var(--plain)':P[i].c}"><small>${o.plain?'？':P[i].k+'位'}</small><span>${d}</span></${tag}>`;
 }
-function houses(n,o={}){const s=String(n),off=4-s.length;return s.split('').map((d,j)=>house(off+j,d,o)).join('')}
-function star(){st.stars++;$('starN').textContent=st.stars}
-function chomp(dir){const c=$('croc');c.className.baseVal='croc'+(dir?' '+dir:'');requestAnimationFrame(()=>c.classList.add('chomp'))}
+function houses(n,o){const s=String(n),off=4-s.length;return s.split('').map((d,j)=>house(off+j,d,o)).join('')}
+function crocDo(dir){const c=$('#crocBox .croc');c.setAttribute('class','croc'+(dir?' '+dir:''));void c.getBoundingClientRect();c.classList.add('chomp')}
 function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+
+/* screens */
+function show(id){$('#home').hidden=id!=='home';$('#game').hidden=id!=='game'}
+function paintModes(){document.querySelectorAll('.md').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode))}
+function renderHome(){
+  const st=S.stickers.slice(-30).reverse();
+  $('#stk').innerHTML=st.length?st.map(t=>sticker(t)).join(''):'<span style="color:var(--sub);font-weight:600">完成一輪就能拿到貼紙！</span>';
+}
+$('#hero').innerHTML=crocSVG();$('#crocBox').innerHTML=crocSVG();
+if(!MODES.some(m=>m.id===S.mode))S.mode='cmp';
+$('#modes').innerHTML=MODES.map(m=>`<button class="md" data-m="${m.id}"><i>${m.i}</i>${m.n}</button>`).join('');
+$('#lvls').innerHTML=LV.map((l,i)=>`<button class="lv" data-l="${i}" style="--c:${l.c}"><div class="pips">${'<i></i>'.repeat(i+1)}</div><b>${l.n}</b><span>${l.a}</span></button>`).join('');
+$('#modes').onclick=e=>{const b=e.target.closest('.md');if(!b)return;S.mode=b.dataset.m;save();paintModes();pop();speak(MODES.find(m=>m.id===S.mode).d)};
+$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(b){pop();start(+b.dataset.l)}};
+$('#homeBtn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}G=null;renderHome();show('home')};
+$('#again').onclick=()=>speak(line);
+
+/* game: G = one round (five questions, or free play in 認識位數) */
+let G=null;
 const ofLen=n=>n===1?r(1,9):r(10**(n-1),10**n-1);
-const maxLen=()=>LV[st.level].len;
-function anyNum(){return st.level===0?r(1,19):ofLen(r(1,maxLen()))}
-
-/* ---- level, tabs, sound ---- */
-$('levels').innerHTML=LV.map((l,i)=>`<button class="lv" data-i="${i}">${l.t}<b>${l.r}</b></button>`).join('');
-$('levels').onclick=e=>{const t=e.target.closest('.lv');if(!t)return;st.level=+t.dataset.i;paint();fresh()};
-$('tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;st.mode=t.dataset.m;paint();fresh()};
-$('snd').onclick=()=>{st.sound=!st.sound;try{speechSynthesis.cancel()}catch(e){}paint()};
-function paint(){
-  document.querySelectorAll('.lv').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===st.level));
-  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===st.mode));
-  document.querySelectorAll('.mode').forEach(x=>x.hidden=x.id!==st.mode);
-  $('qctrl').hidden=st.mode==='ex';
-  $('sndT').textContent=st.sound?'聲音開':'聲音關';$('wave').style.opacity=st.sound?1:.2;
-  $('starN').textContent=st.stars;
+const anyNum=lv=>lv===0?r(1,19):ofLen(r(1,LV[lv].len));
+function start(lv){
+  G={lv,mode:S.mode,round:0,q:null};const ex=G.mode==='ex';
+  $('#dots').innerHTML='<i></i>'.repeat(5);$('#dots').hidden=ex;
+  $('#exCtrl').hidden=!ex;$('#qCtrl').hidden=ex;
+  $('#stage').className='stage '+G.mode;show('game');next();
 }
-function fresh(){$('croc').className.baseVal='croc';({ex:showEx,cnt:newCnt,find:newFind,cmp:newCmp})[st.mode]()}
+function next(){
+  if(G.round>=5)return finish();
+  $('#crocBox .croc').setAttribute('class','croc');$('#hint').hidden=false;$('#next').hidden=true;
+  const t={ex:newEx,cnt:newCnt,find:newFind,cmp:newCmp}[G.mode]();
+  const g=G,q=G.q;$('#cap').textContent=line=t;setTimeout(()=>{if(G===g&&G.q===q&&line===t)say(t)},250);
+}
+function right(t,dir){G.q.done=true;G.round++;$('#dots').children[G.round-1].classList.add('on');yay();crocDo(dir);$('#hint').hidden=true;$('#next').hidden=false;say(t)}
+function wrong(el,t){boo();shake(el);say(t)}
+$('#next').onclick=()=>{if(G&&G.q.done){pop();next()}};
+$('#play').onclick=e=>{if(!G)return;({ex:tapEx,cnt:tapCnt,find:tapFind,cmp:tapCmp})[G.mode](e)};
+function mark(p){document.querySelectorAll('#play .hi').forEach(x=>x.classList.remove('hi'));document.querySelectorAll(`#play .h[data-p="${p}"]`).forEach(x=>x.classList.add('hi'))}
 
-/* ---- 認識位數: explorer ---- */
+/* 認識位數: free play */
 const unit=i=>i===3?'一':P[i].k;
+function newEx(){G.q={n:G.lv===0?r(10,19):ofLen(LV[G.lv].len)};drawEx();return`${G.q.n}。點一點每一間房子，聽聽它是哪一位！`}
 function drawEx(){
-  const n=st.ex,s=String(n).padStart(4,'0'),len=String(n).length;
-  $('exH').innerHTML=P.map((p,i)=>`<div class="col"><button class="arr" data-i="${i}" data-d="1" aria-label="${p.k}位加一">▲</button>${i<4-len?house(i,'',{empty:true}):house(i,s[i],{tap:true})}<button class="arr" data-i="${i}" data-d="-1" aria-label="${p.k}位減一">▼</button></div>`).join('');
-  $('exSay').innerHTML=`<span class="n">${n}</span> 讀作「${zh(n)}」，是<b>${LEN[len]}位數</b>`;
-  const parts=P.map((p,i)=>+s[i]?`<span class="chip" style="--c:${p.c}"><small>${s[i]} 個${unit(i)}</small>${+s[i]*p.v}</span>`:'').filter(Boolean);
-  $('exParts').innerHTML=parts.length>1?parts.join('<span>+</span>')+`<span>= ${n}</span>`:parts.join('');
+  const n=G.q.n,s=String(n).padStart(4,'0'),len=String(n).length;
+  const parts=P.map((p,i)=>+s[i]?`<span class="chip" style="--c:${p.c}"><small>${s[i]} 個${unit(i)}</small>${s[i]*p.v}</span>`:'').filter(Boolean);
+  $('#play').innerHTML=`<div class="panel"><div class="houses" id="exH" style="--ls:18px">${P.map((p,i)=>`<div class="col"><button class="arr" data-i="${i}" data-d="1" aria-label="${p.k}位加一">${arrow(true)}</button>${i<4-len?house(i,'',{empty:true}):house(i,s[i],{tap:true})}<button class="arr" data-i="${i}" data-d="-1" aria-label="${p.k}位減一">${arrow(false)}</button></div>`).join('')}</div><p class="say"><span class="n">${n}</span> 讀作「${zh(n)}」，是${LEN[len]}位數</p><div class="parts">${parts.length>1?parts.join('<span>+</span>')+`<span>= ${n}</span>`:parts.join('')}</div></div>`;
 }
-function showEx(){drawEx();say(`<span class="n">${st.ex}</span>，${zh(st.ex)}。點一點每一間房子，聽聽它是哪一位！`)}
-function setEx(n,msg){const old=String(st.ex).length;st.ex=Math.max(0,Math.min(9999,n));drawEx();const len=String(st.ex).length;
-  if(msg)return say(msg);
-  if(len>old)say(`<span class="n">${st.ex}</span>！變成${LEN[len]}位數了，多了一個「${P[4-len].k}位」！`);
-  else if(len<old)say(`<span class="n">${st.ex}</span>，變回${LEN[len]}位數了。`);
-  else say(`<span class="n">${st.ex}</span>，${zh(st.ex)}`,zh(st.ex));}
-$('exH').onclick=e=>{
+function setEx(n,msg){
+  const old=String(G.q.n).length;G.q.n=n;drawEx();pop();const len=String(n).length;
+  say(msg||(len>old?`${n}！變成${LEN[len]}位數了，最左邊是${P[4-len].k}位！`:len<old?`${n}，變回${LEN[len]}位數了。`:`${n}`));
+}
+function tapEx(e){
   const a=e.target.closest('.arr');
-  if(a){const i=+a.dataset.i,s=String(st.ex).padStart(4,'0').split('').map(Number);s[i]=(s[i]+ +a.dataset.d+10)%10;return setEx(+s.join(''))}
-  const h=e.target.closest('.h.tap');if(!h)return;const i=+h.dataset.p,d=String(st.ex).padStart(4,'0')[i];
-  document.querySelectorAll('#exH .hi').forEach(x=>x.classList.remove('hi'));h.classList.add('hi');
-  say(`這是<b>${P[i].k}位</b>，${P[i].k}位是 <span class="n">${d}</span>，就是 ${d} 個${unit(i)}，${i===3?'':`等於 <span class="n">${d*P[i].v}</span>`}`);
-};
-$('ex1').onclick=()=>{const o=st.ex;if(o%10===9&&o<9999)return setEx(o+1,`個位已經 9 了，再加 1 就滿 10！個位變 0，往左邊的十位進 1，變成 <span class="n">${o+1}</span>。`);setEx(o+1)};
-$('ex10').onclick=()=>{const o=st.ex;if(Math.floor(o/10)%10===9&&o<9990)return setEx(o+10,`十位已經 9 了，再加 1 個十就滿了！十位變 0，往左邊的百位進 1，變成 <span class="n">${o+10}</span>。`);setEx(o+10)};
-$('ex0').onclick=()=>setEx(0,'歸零了！只剩下個位的 0。');
-$('exR').onclick=()=>setEx(ofLen(r(1,Math.max(2,maxLen()))));
+  if(a){const i=+a.dataset.i;if(+a.dataset.d>0)return add(P[i].v);
+    if(String(G.q.n).padStart(4,'0')[i]==='0')return say(`${P[i].k}位已經是 0，不能再少了。`);return setEx(G.q.n-P[i].v)}
+  const h=e.target.closest('.h[data-p]');if(!h)return;const i=+h.dataset.p,d=+h.querySelector('span').textContent;
+  mark(i);pop();say(`這是${P[i].k}位，${P[i].k}位是 ${d}，`+(d?`就是${qty(d)}個${unit(i)}${i===3?'':`，等於 ${d*P[i].v}`}。`:`表示沒有${i===3?'零散的一':'單獨的'+unit(i)}。`));
+}
+function add(step){
+  const o=G.q.n,n=o+step;if(n>9999)return say(`${o}，已經很大了！再加就要蓋第五間房子囉。`);
+  // 從加的那一位開始往左，連續有幾個 9 就要進位幾次
+  let i=P.findIndex(p=>p.v===step);const s=String(o).padStart(4,'0'),full=[];while(s[i]==='9')full.push(P[i--].k+'位');
+  setEx(n,full.length?`${full.join('和')}已經是 9，再加 1 就滿十了！變成 0，往左邊的${P[i].k}位進 1，變成 ${n}。`:'');
+}
+$('#ex1').onclick=()=>G&&add(1);$('#ex10').onclick=()=>G&&add(10);
+$('#ex0').onclick=()=>G&&setEx(0,'歸零了！只剩下個位的 0。');
+$('#exR').onclick=()=>G&&setEx(G.lv===0?r(1,19):ofLen(r(1,LV[G.lv].len)));
 
-/* ---- 幾位數 ---- */
+/* 幾位數 */
 function newCnt(){
-  const n=anyNum();q={n,done:false};
-  $('cntH').innerHTML=houses(n,{plain:true});
-  $('cntO').innerHTML=[1,2,3,4].map(k=>`<button class="opt" data-k="${k}"><b>${k}</b> 位數</button>`).join('');
-  say(`<span class="n">${n}</span> 是幾位數？數數看有幾個數字！`,`${n} 是幾位數？數數看有幾個數字！`);
+  const n=anyNum(G.lv);G.q={n};
+  $('#play').innerHTML=`<div class="panel"><div class="houses xl">${houses(n,{plain:true})}</div><div class="opts">${[1,2,3,4].map(k=>`<button class="opt" data-k="${k}"><b>${k}</b>位數</button>`).join('')}</div></div>`;
+  return`${n} 是幾位數？數數看有幾個數字！`;
 }
-$('cntO').onclick=e=>{
-  const b=e.target.closest('.opt');if(!b||q.done)return;const len=String(q.n).length,k=+b.dataset.k;
-  if(k===len){q.done=true;star();b.classList.add('ok');$('cntH').innerHTML=houses(q.n);chomp();
-    say(`答對了！<span class="n">${q.n}</span> 有 ${len} 個數字，是<b>${LEN[len]}位數</b>。${len>1?`最左邊是「${P[4-len].k}位」。`:'只有個位。'}`)}
-  else{b.classList.add('no');shake(b);say(`不是 ${k} 位數喔。一個數字住一間房子，數數看有幾間？`)}
-};
+function tapCnt(e){
+  const b=e.target.closest('.opt'),q=G.q;if(!b||q.done)return;const len=String(q.n).length,k=+b.dataset.k;
+  if(k!==len){b.classList.add('no');return wrong(b,`你點的是${LEN[k]}位數。一個數字住一間房子，再數數看有幾間？`)}
+  b.classList.add('ok');$('#play .houses').innerHTML=houses(q.n);
+  right(`答對了！${q.n} 有${qty(len)}個數字，是${LEN[len]}位數。`+(len>1?`最左邊是${P[4-len].k}位。`:'只有個位。'));
+}
 
-/* ---- 找一找 ---- */
+/* 找一找 */
 function newFind(){
-  const L=st.level,len=L<2?2:r(2,maxLen());let n;do{n=ofLen(len)}while(new Set(String(n)).size<len);
-  const off=4-len,p=r(off,3);q={n,p,done:false};
-  $('findH').innerHTML=houses(n,{plain:true,tap:true});
-  $('findQ').innerHTML=`<span class="n">${n}</span> 的「<b style="color:${P[p].c}">${P[p].k}位</b>」在哪裡？`;
-  say(`<span class="n">${n}</span> 的「${P[p].k}位」在哪一間？點一下！`,`${n} 的${P[p].k}位在哪一間？點一下！`);
+  const lv=G.lv,len=lv<2?2:r(2,LV[lv].len);let n;do{n=lv===0?r(10,19):ofLen(len)}while(new Set(String(n)).size<len);
+  const p=r(4-len,3);G.q={n,p};
+  $('#play').innerHTML=`<div class="panel"><div class="houses xl">${houses(n,{plain:true,tap:true})}</div><p class="say">「<b style="color:${P[p].c}">${P[p].k}位</b>」在哪裡？</p><div class="houses legend">${P.map((x,i)=>house(i,'')).join('')}</div></div>`;
+  return`${n} 的${P[p].k}位在哪一間？點一下！`;
 }
-$('findH').onclick=e=>{
-  const h=e.target.closest('.h');if(!h||q.done)return;const i=+h.dataset.p,d=h.querySelector('span').textContent;
-  if(i===q.p){q.done=true;star();$('findH').innerHTML=houses(q.n);$('findH').querySelector(`[data-p="${i}"]`).classList.add('hi');chomp();
-    say(`找到了！<span class="n">${q.n}</span> 的${P[i].k}位是 <span class="n">${d}</span>，代表 ${d} 個${unit(i)}。`)}
-  else{h.outerHTML=house(i,d,{tap:true});shake($('findH').querySelector(`[data-p="${i}"]`));
-    say(`這間是「${P[i].k}位」喔！記得：最右邊是個位，往左一間是十位，再往左是百位。`)}
-};
+function tapFind(e){
+  const h=e.target.closest('button.h'),q=G.q;if(!h||q.done)return;const i=+h.dataset.p,d=+h.querySelector('span').textContent,box=$('#play .houses.xl');
+  if(i===q.p){box.innerHTML=houses(q.n);mark(i);return right(`找到了！${q.n} 的${P[i].k}位是 ${d}，`+(d?`代表${qty(d)}個${unit(i)}。`:`表示沒有${i===3?'零散的一':'單獨的'+unit(i)}。`))}
+  h.outerHTML=house(i,d,{tap:true});
+  wrong(box.querySelector(`[data-p="${i}"]`),`你點的是${P[i].k}位喔！最右邊是個位，往左是${['十位','百位','千位'].slice(0,Math.max(1,String(q.n).length-1)).join('、')}。`);
+}
 
-/* ---- 比大小 ---- */
-function near(n){const s=String(n).split('');const i=r(1,s.length-1);let d;do{d=r(0,9)}while(d==s[i]);s[i]=d;return +s.join('')}
+/* 比大小 */
+function near(n){const s=String(n).split(''),i=r(1,s.length-1);let d;do{d=r(0,9)}while(d==s[i]);s[i]=d;return +s.join('')}
 function pair(L){
   if(L===0)return[r(1,9),r(10,19)];
   const len=LV[L].len,x=Math.random();
@@ -261,39 +313,44 @@ function pair(L){
   return[ofLen(len),ofLen(len)];
 }
 function newCmp(){
-  let a,c;do{[a,c]=pair(st.level)}while(a===c);
+  let a,c;do{[a,c]=pair(G.lv)}while(a===c);
   if(Math.random()<.5)[a,c]=[c,a];
-  q={n:[a,c],done:false};
-  ['cA','cB'].forEach((id,i)=>{const el=$(id);el.className='card';el.innerHTML=`<div class="houses">${houses(q.n[i],{short:true})}</div>`;el.setAttribute('aria-label',String(q.n[i]))});
-  say(`<span class="n">${a}</span> 和 <span class="n">${c}</span>，哪一個比較大？`,`${a} 和 ${c}，哪一個比較大？`);
+  G.q={n:[a,c]};
+  $('#play').innerHTML=`<div class="pair">${G.q.n.map((n,i)=>`<button class="num" data-i="${i}" aria-label="${n}"><div class="houses">${houses(n)}</div></button>`).join('')}</div>`;
+  return`${a} 和 ${c}，哪一個比較大？`;
 }
+// 要看哪一位：位數不同看最左邊多出來的那一位，位數相同看第一個不一樣的數字
+function where(){const[A,B]=G.q.n.map(String);if(A.length!==B.length)return{p:4-Math.max(A.length,B.length)};let i=0;while(A[i]===B[i])i++;return{p:4-A.length+i,same:true,i}}
 function why(){
-  const big=Math.max(...q.n),sm=Math.min(...q.n),A=String(big),B=String(sm);
-  if(A.length!==B.length){const p=4-A.length;return{p,html:`<span class="n">${big}</span> 是${LEN[A.length]}位數，<span class="n">${sm}</span> 只是${LEN[B.length]}位數。<br>位數多的比較大！`}}
-  let i=0;while(A[i]===B[i])i++;const p=4-A.length+i;
-  return{p,html:`都是${LEN[A.length]}位數，${i?'前面一樣，再看下一位。':'從最左邊比。'}「${P[p].k}位」<span class="n">${A[i]}</span> 比 <span class="n">${B[i]}</span> 大，<br>所以 <span class="n">${big}</span> 比較大！`};
+  const big=Math.max(...G.q.n),sm=Math.min(...G.q.n),A=String(big),B=String(sm),w=where();
+  if(!w.same)return`${big} 是${LEN[A.length]}位數，${sm} 只有${LEN[B.length]}位數，位數多的比較大！`;
+  return`${w.i?'前面都一樣，':''}${P[w.p].k}位 ${A[w.i]} 比 ${B[w.i]} 大，所以 ${big} 比較大！`;
 }
-function mark(p){document.querySelectorAll('#cmp .hi').forEach(x=>x.classList.remove('hi'));document.querySelectorAll(`#cmp [data-p="${p}"]`).forEach(x=>x.classList.add('hi'))}
-function pick(i){
-  if(!q||q.done)return;
-  const el=[$('cA'),$('cB')][i],w=why();mark(w.p);
-  if(q.n[i]>q.n[1-i]){q.done=true;star();el.classList.add('win');[$('cA'),$('cB')][1-i].classList.add('eaten');chomp(i?'right':'left');say(`答對了！啊嗚～ ${w.html}`)}
-  else{shake(el);say(`再想想看喔～ ${w.html}`)}
+// 位數不同時不標房子：只有正確答案有那一間，標了等於直接說答案
+function cmpHint(){const w=where();mark(w.same?w.p:-1);return w.same?`位數一樣多，從最左邊開始比。${w.i?'前面都一樣，':''}看看${P[w.p].k}位，哪一個比較大？`:'先數一數，哪一個數字的房子比較多？'}
+function tapCmp(e){
+  const b=e.target.closest('.num'),q=G.q;if(!b||q.done)return;const i=+b.dataset.i;
+  if(q.n[i]<q.n[1-i])return wrong(b,`你點的是 ${q.n[i]}。${cmpHint()}`);
+  mark(where().p);b.classList.add('win');document.querySelector(`.num[data-i="${1-i}"]`).classList.add('eaten');
+  right(`答對了！啊嗚～${why()}`,i?'right':'left');
 }
-$('cA').onclick=()=>pick(0);$('cB').onclick=()=>pick(1);
 
-/* ---- shared quiz controls ---- */
-$('next').onclick=fresh;
-$('hint').onclick=()=>{
-  if(!q)return;
-  if(st.mode==='cnt')return say('一個數字住一間房子。用手指一間一間數，有幾間就是幾位數！');
-  if(st.mode==='find'){const h=$('findH').querySelector('[data-p="3"]');h.classList.add('hi');return say('看！最右邊這間是<b>個位</b>。從它開始往左數：個、十、百、千。')}
-  const[a,c]=q.n.map(String);
-  if(a.length!==c.length){mark(4-Math.max(a.length,c.length));say('先數一數：哪一個數字的房子比較多？位數多的比較大喔！')}
-  else{let i=0;while(a[i]===c[i])i++;mark(4-a.length+i);say(`位數一樣多，從最左邊開始比。看看「${P[4-a.length+i].k}位」！`)}
+$('#hint').onclick=()=>{
+  if(!G||!G.q||G.q.done)return;pop();
+  if(G.mode==='cnt')return say('一個數字住一間房子。用手指一間一間數，有幾間就是幾位數！');
+  if(G.mode==='find'){if(G.q.p===3)return say('從最右邊開始數，第一間就是個位。');mark(3);return say('看！最右邊這間是個位。從它開始往左數：個、十、百、千。')}
+  say(cmpHint());
 };
-
-$('refH').innerHTML=P.map((p,i)=>house(i,'',{})).join('');
-paint();fresh();
+function finish(){
+  const t={d:r(0,9),p:r(0,3)};S.stickers.push(t);save();yay();
+  $('#card').innerHTML=`<h2>好棒！鱷魚吃飽了</h2><div>你得到一張貼紙！</div>${sticker(t,'big')}<p class="tip" style="text-align:left;margin:0 0 16px"><b>爸媽可以這樣陪玩：</b>${MODES.find(m=>m.id===G.mode).tip}</p><div class="row"><button class="pill go" id="playAgain">再玩一次</button><button class="pill" id="toHome">回首頁</button></div>`;
+  $('#veil').hidden=false;say('五題都完成了！鱷魚吃得好飽，送你一張貼紙！');
+  $('#playAgain').onclick=()=>{$('#veil').hidden=true;start(G.lv)};
+  $('#toHome').onclick=()=>{$('#veil').hidden=true;$('#homeBtn').click()};
+}
+paintModes();renderHome();show('home');setupSettings('你好，我是鱷魚！我最喜歡吃大的數字。');
+window.claude?.hot?.snapshot?.(()=>({}));
 }
 </script>
+</body>
+</html>
