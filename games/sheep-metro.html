@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-Hant" data-kit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小羊搭捷運</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--ink:#33261f;--sub:#6b5a4e;--go:#2fae5a;--goD:#1d7d3d;--zh:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;--num:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:600 18px/1.45 var(--zh);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+svg{display:block}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.home{align-items:center;justify-content:center;gap:1.8vh;text-align:center}
+.home h1{margin:0;font:900 clamp(36px,6vw,64px)/1.05 var(--zh);color:var(--main)}
+.hero{height:min(21vh,190px);display:flex;align-items:flex-end;justify-content:center;gap:1.4vw;max-width:100%}
+.hero svg{height:100%;width:auto;overflow:visible}
+.lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(100%,900px)}
+.lv{border-radius:28px;background:#fff;padding:14px 10px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:4px;border:5px solid var(--c)}
+.lv:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.lv b{font:900 clamp(22px,3vw,30px) var(--zh);color:var(--c)}
+.lv span{font:700 16px var(--zh);color:var(--sub)}
+.lv small{font:700 15px var(--zh);color:var(--sub)}
+.lv .pips{display:flex;gap:6px}
+.lv .pips i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:min(100%,900px)}
+.sl{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);border-radius:99px;padding:4px 6px 4px 14px;font:700 15px var(--zh)}
+.sl select{font:700 16px var(--zh);color:var(--ink);border:2px solid #e4dccf;border-radius:99px;padding:6px 10px;max-width:40vw;background:#fff;min-height:44px}
+.sb{background:rgba(255,255,255,.92);border-radius:99px;padding:0 16px;min-height:44px;font:700 15px var(--zh)}
+.book{background:rgba(255,255,255,.92);border-radius:24px;padding:10px 16px;width:min(100%,900px);display:flex;align-items:center;gap:12px}
+.book>b{white-space:nowrap}
+.stk{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px}
+.stk svg{width:44px;height:44px;flex:none}
+.tip{font:600 15px/1.45 var(--zh);color:var(--sub);max-width:900px;margin:0}
+.home .tip{padding:8px 18px;border-radius:18px;background:rgba(255,255,255,.85)}
+.bar{display:flex;align-items:center;gap:12px}
+.rbtn{width:92px;height:92px;border-radius:50%;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.14);display:grid;place-items:center;flex:none;color:var(--main)}
+.rbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.rbtn svg{width:46px;height:46px}
+.cap{flex:1;background:rgba(255,255,255,.95);border-radius:24px;padding:8px 18px;font:800 clamp(17px,2.2vw,22px)/1.35 var(--zh);min-height:92px;display:flex;align-items:center}
+.dots{display:flex;gap:6px;flex:none}
+.dots i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.75)}
+.dots i.on{background:#ffc21f;box-shadow:0 0 0 3px #fff}
+.stage{flex:1;min-height:0;padding-top:16px;display:flex;gap:16px}
+.hint{box-shadow:0 0 0 5px #fff,0 0 0 12px #ff4f9a!important;animation:hint .6s 4 alternate}
+@keyframes hint{to{transform:translateY(-8px)}}
+.now{box-shadow:0 0 0 7px var(--main)!important}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.yay{animation:yay .4s 3}
+@keyframes yay{50%{transform:translateY(-14px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.spark{position:fixed;z-index:15;font:900 40px var(--num);color:#ffb400;pointer-events:none;animation:spark 1.3s forwards}
+@keyframes spark{from{transform:scale(0)}40%{transform:scale(1.2) rotate(20deg)}to{transform:translateY(-50px) scale(.6);opacity:0}}
+.flyer{position:fixed;z-index:20;pointer-events:none}
+.flyer svg{width:100%;height:100%;overflow:visible}
+.veil{position:fixed;inset:0;background:rgba(40,30,30,.45);display:grid;place-items:center;padding:16px;z-index:30}
+.card{background:#fff;border-radius:34px;padding:26px;width:min(100%,560px);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.card h2{margin:0 0 6px;font:900 32px var(--zh)}
+.card .big{width:170px;height:170px;margin:8px auto 14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.card .tip{text-align:left;margin:0 0 16px;font-size:16px}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.pill{border-radius:99px;min-height:92px;min-width:200px;padding:0 28px;font:900 26px var(--zh);background:#f6ecd0;box-shadow:0 5px 0 #e3d3a8}
+.pill.go{background:var(--go);color:#fff;box-shadow:0 5px 0 var(--goD)}
+.pill:active{transform:translateY(3px)}
+/* 左邊一個大畫面、右邊圖卡 */
+.pic{flex:0 0 44%;border-radius:36px;overflow:hidden;border:8px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.1);padding:0;background:var(--pic)}
+.pic svg{width:100%;height:100%;display:block}
+.cards{flex:1;min-height:0}
+.ch{width:var(--w);height:var(--h);padding:12px;border-radius:30px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.13);display:flex;flex-direction:column;align-items:center;gap:4px}
+.ch svg{flex:1;min-height:0;width:100%}
+.ch b{font:800 clamp(18px,2.1vw,22px)/1.2 var(--zh)}
+.ch:active{transform:translateY(3px)}
+.ch.done{box-shadow:0 0 0 6px var(--go)}
+.ch.gone{visibility:hidden}
+.cap{gap:0 .5em;flex-wrap:wrap;align-content:center;justify-content:center;text-align:center}
+.cap em{font:900 clamp(24px,2.8vw,34px)/1.1 var(--num);color:var(--main)}
+.warn{margin:0;padding:8px 18px;border-radius:18px;background:#fff;font-size:15px;color:#a8283c}
+@media(orientation:landscape){.dots{gap:4px}.screen .dots i{width:16px;height:16px}.card .big{width:116px;height:116px}}
+@media(orientation:portrait){.stage{flex-direction:column}.pic{flex-basis:46%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 上面是空格，下面是圖卡，照順序點上去 */
+.yard{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px}
+.slots{flex:0 0 43%;min-height:0}
+.box{width:var(--w);height:var(--h);border-radius:26px;border:5px dashed var(--main);background:rgba(255,255,255,.6);display:grid;place-items:center;font:900 60px var(--num);color:var(--main);overflow:hidden;padding:6px}
+.box svg{width:100%;height:100%}
+.box.full{border-style:solid;background:#fff}
+@media(orientation:portrait){.slots{flex-basis:36%}}
+/* 捷運站 */
+:root{--main:#1d5fa8;--pic:#e3f0fa}
+body{background:linear-gradient(#e3f0fa 0 66%,#c4ced9 66%)}
+.ch{padding:7px;overflow:hidden;--r:18px}
+.ch svg,.box svg{border-radius:18px}
+.ch b{padding:2px 0 4px}
+.metro{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px}
+.view{flex:1;min-height:0;border-radius:36px;border:8px solid #fff;overflow:hidden;background:#dcebf7}
+.view svg{width:100%;height:100%}
+.line{flex:0 0 46%;min-height:0;position:relative;display:flex;align-items:center;background:#fff;border-radius:36px;padding:0 6px}
+.line::before{content:"";position:absolute;left:6%;right:6%;top:calc(50% + 34px);height:16px;border-radius:9px;background:#e8483e}
+.stn{position:relative;flex:1;min-width:90px;height:92%;background:none;padding:0;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.stn svg{width:min(88%,110px);height:auto;aspect-ratio:1}
+.stn i{width:42px;height:42px;border-radius:50%;background:#fff;border:9px solid #e8483e;flex:none}
+.stn.here i{background:#e8483e}
+.stn.ok i{background:var(--go);border-color:var(--go)}
+.cart{position:absolute;top:2px;width:78px;margin-left:-39px;transition:left .6s ease-in-out;z-index:2;pointer-events:none}
+.cart svg{width:100%;height:auto;aspect-ratio:1.4}
+.pic{flex-basis:36%}
+@media(orientation:portrait){.line{flex-basis:32%}.pic{flex-basis:40%}}
+</style>
+<style>
+/* 音量按鈕（每個遊戲都一樣，改一個就要全部一起改；tests/volume.mjs 會檢查）：右上角小聲、靜音、大聲 */
+:root{--volH:60px;--volW:270px}
+.vol{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:var(--volW);height:var(--volH);display:flex;background:#fff;border-radius:30px;box-shadow:0 4px 0 rgba(0,0,0,.14);color:#2b2f45}
+.vol button{position:relative;border:0;color:inherit;flex:1;padding:0;background:none;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 13px/1.1 var(--zh);touch-action:manipulation}
+.vol button::after{content:"";position:absolute;inset:min(-12px,calc((var(--volH) - 90px)/2.5)) 0 calc((var(--volH) - 90px)*.6)} /* 看起來小，按得到的範圍至少 90px */
+.vol button:active{background:#eef0f7}
+.vol svg{width:34px;height:26px;display:block}
+.vol .lv5{display:flex;gap:3px;margin:1px 0 3px}
+.vol .lv5 i{width:8px;height:5px;border-radius:3px;background:#d5d8e4}
+.vol .lv5 i.on{background:#22a45a}
+.vol .end{opacity:.35}
+.vol .off{background:#e23d4e;color:#fff}
+.vol .off .lv5{visibility:hidden}
+.screen .bar{padding-right:calc(var(--volW) + 24px)} /* 離「再聽一次」遠一點，才不會按錯 */
+@media(orientation:landscape){.screen .cap{font-size:18px;line-height:1.35;padding:4px 14px}.screen .dots i{width:20px;height:20px}}
+@media(orientation:portrait){.screen .bar{flex-wrap:wrap}.screen .dots,.screen #stats{margin-left:auto}.screen .cap{order:9;flex:1 0 calc(100% + var(--volW) + 24px);margin-right:calc(-24px - var(--volW))}}
+</style>
+<style>
+:root{--volH:92px}
+</style>
+<style>
+/* 所有遊戲按鈕（每個遊戲都一樣，改一個就要全部一起改；tests/site-home.mjs 會檢查）：左上角，回到網站首頁。
+   玩到一半時不出現，那時左上角是回這個遊戲首頁的房子 */
+.site{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));width:100px;height:var(--volH);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff;border-radius:30px;box-shadow:0 4px 0 rgba(0,0,0,.14);color:#2b2f45;font:800 14px/1.1 var(--zh);text-decoration:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.site::after{content:"";position:absolute;inset:min(-12px,calc((var(--volH) - 90px)/2.5)) 0 calc((var(--volH) - 90px)*.6)} /* 看起來小，按得到的範圍至少 90px */
+.site:active{background:#eef0f7}
+.site svg{width:46px;height:28px;display:block}
+#game:not([hidden])~.veil[hidden]~.site{display:none}
+</style>
+</head>
+<body>
+<section class="screen home" id="home">
+  <h1>小羊搭捷運</h1>
+  <div class="hero" id="hero"></div>
+  <div class="lvls" id="lvls"></div>
+  <div class="set"><label class="sl">說話的聲音<select id="vsel"></select></label><button class="sb" id="pitchBtn"></button><button class="sb" id="voiceBtn"></button><button class="sb" id="sfxBtn"></button></div>
+  <div class="book"><b>我的貼紙</b><div class="stk" id="stk"></div></div>
+  <p class="tip">玩法：跟小羊一起搭捷運。幼幼班選對的做法，小班排出搭車的順序，中班看路線圖數站下車，還有讓座。每張圖都會唸出來，不用識字。</p>
+</section>
+
+<section class="screen" id="game" hidden>
+  <div class="bar">
+    <button class="rbtn" id="homeBtn" aria-label="回首頁"><svg viewBox="0 0 24 24"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></button>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="dots" id="dots"></div>
+    <button class="rbtn" id="again" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="stage" id="stage"></div>
+</section>
+
+<div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
+
+<script>
+/* ---------- 音量（每個遊戲都一樣，改一個就要全部一起改） ----------
+   說話用 VOL.say(u)／VOL.hush()，音效接到 VOL.out(ac)，不要直接用 speechSynthesis.speak 或 ac.destination。
+   靜音時不出聲，但照樣等一段說話的時間再回報「說完了」，遊戲才會繼續往下走。 */
+const VOL={
+  GAIN:[0,.15,.3,.5,.75,1],level:4,muted:false,ac:null,node:null,fake:0,store:null,save:null,onchange:null,
+  init(store,save){ // store() 回傳遊戲的設定物件
+    const s=store();this.store=store;this.save=save;
+    if(s.vol>=1&&s.vol<=5)this.level=Math.round(s.vol);this.muted=!!s.mute;
+    const spk='<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>',ln=d=>`<path d="${d}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,ic=p=>`<svg viewBox="0 0 30 24" aria-hidden="true">${p}</svg>`;
+    this.ic={down:ic(spk+ln('M18 12h8')),up:ic(spk+ln('M18 12h8M22 8v8')),on:ic(spk+ln('M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12')),off:ic(spk+ln('M18 9l7 7M25 9l-7 7'))};
+    const el=this.el=document.createElement('div');el.className='vol';el.setAttribute('role','group');el.setAttribute('aria-label','音量');
+    el.innerHTML=`<button id="volDown">${this.ic.down}小聲</button><button id="volMute"></button><button id="volUp">${this.ic.up}大聲</button>`;
+    document.body.append(el);
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='volMute')this.set(this.level,!this.muted);else this.set(this.level+(b.id==='volUp'?1:-1),false)};
+    this.paint();
+  },
+  set(level,muted){
+    const was=this.muted;this.level=Math.max(1,Math.min(5,level));this.muted=muted;
+    const s=this.store();s.vol=this.level;s.mute=muted;this.save();this.apply();this.paint();
+    if(muted){if(!was)try{speechSynthesis.cancel()}catch(e){}}else this.ding();
+    if(this.onchange&&this.onchange())return; // 遊戲自己處理好了就回傳 true
+    const again=document.getElementById('again'),veil=document.getElementById('veil');
+    if(was&&!muted&&again&&again.offsetParent&&(!veil||veil.hidden))again.click(); // 打開聲音就把題目再說一次
+  },
+  paint(){
+    const m=this.el.querySelector('#volMute'),n=this.muted?0:this.level;
+    m.className=this.muted?'off':'';m.setAttribute('aria-label',this.muted?'打開聲音':'靜音');
+    m.innerHTML=(this.muted?this.ic.off:this.ic.on)+`<span class="lv5">${[1,2,3,4,5].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>${this.muted?'開聲音':'靜音'}`;
+    this.el.querySelector('#volDown').classList.toggle('end',n===1);this.el.querySelector('#volUp').classList.toggle('end',n===5);
+  },
+  gain(){return this.muted?0:this.GAIN[this.level]},
+  apply(){if(this.node)this.node.gain.setValueAtTime(this.gain(),this.ac.currentTime)},
+  out(ac){if(this.ac!==ac){this.ac=ac;this.node=ac.createGain();this.node.connect(ac.destination);this.apply()}return this.node},
+  /* 調音量時的試聽聲，讓大人知道現在多大聲，所以「音效」關掉時也會響 */
+  ding(){try{const ac=this.ac||new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;if(ac.state==='suspended')ac.resume();o.frequency.value=660;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0005,t+.25);o.connect(g);g.connect(this.out(ac));o.start(t);o.stop(t+.27)}catch(e){}},
+  hush(){clearTimeout(this.fake);try{speechSynthesis.cancel()}catch(e){}},
+  say(u){
+    clearTimeout(this.fake);
+    if(this.muted){this.fake=setTimeout(()=>{if(u.onend)u.onend()},400+u.text.length*(/^en/i.test(u.lang)?80:200));return}
+    u.volume=this.gain();speechSynthesis.speak(u);
+  }
+};
+
+{
+const KEY='sheep-metro-v1',EN=false; // EN：有沒有英文語音
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[r(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const some=(a,n)=>shuffle(a).slice(0,n);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 儲存、音效、語音 ---------- */
+let S={stickers:[],sound:true,sfx:true,pitch:1,voice:'',enVoice:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+VOL.init(()=>S,save);
+let ac=null;
+function notes(fs,d=.18,type='sine',vol=.05,gap=.11){if(!S.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{if(!f)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(VOL.out(ac));o.start(t);o.stop(t+d+.02)})}catch(e){}}
+const pop=()=>notes([784],.12),ding=()=>notes([659,880],.2,'sine',.05,.1),yay=()=>notes([523,659,784,1047],.32,'sine',.05,.12),boo=()=>notes([392,330],.22,'triangle',.04,.14);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PLACE={TW:'台灣',HK:'香港',CN:'中國',US:'美國',GB:'英國',AU:'澳洲',CA:'加拿大',IN:'印度',IE:'愛爾蘭',ZA:'南非',NZ:'紐西蘭'};
+const langName=l=>PLACE[(String(l).match(/[-_]([A-Z]{2})\b/i)||[])[1]?.toUpperCase()]||l;
+let zhVoice=null,enVoice=null,zhList=[],enList=[];
+/* 蘋果裝置的英文語音裡混了很多搞笑音效，孩子聽不清楚，不列出來 */
+const JOKE=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+const CLEAR=/samantha|ava|allison|susan|joelle|zoe|nicky|aria|jenny|zira|google us|en-us-x/i,ROBOT=/^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+const score=v=>(/en[-_]US/i.test(v.lang)?8:0)+(v.localService?4:0)+(CLEAR.test(v.name)?2:0)-(ROBOT.test(v.name)?3:0);
+function pickVoice(){try{
+  const all=speechSynthesis.getVoices();
+  zhList=all.filter(v=>/^(zh|cmn|yue)/i.test(v.lang));
+  zhVoice=zhList.find(v=>v.voiceURI===S.voice)||zhList.find(v=>/zh[-_]TW/i.test(v.lang))||zhList[0]||null;
+  fill('#vsel',zhList,zhVoice);
+  if(!EN)return;
+  enList=all.filter(v=>/^en\b/i.test(v.lang.replace('_','-'))&&!JOKE.test(v.name)).sort((a,b)=>score(b)-score(a));
+  enVoice=enList.find(v=>v.voiceURI===S.enVoice)||enList[0]||null;
+  $('#warn').hidden=!(all.length&&!enList.length);
+  fill('#esel',enList,enVoice);
+}catch(e){}}
+function fill(sel,list,cur){$(sel).innerHTML=list.length?list.map(v=>`<option value="${esc(v.voiceURI)}"${v===cur?' selected':''}>${esc(v.name)}（${esc(langName(v.lang))}）</option>`).join(''):'<option value="">裝置預設</option>'}
+
+/* 依序說：'中文'、{en:'英文'}、數字是停頓毫秒、函式是輪到時要做的事；全部說完才做 done。
+   說到一半有新的動作，舊的就作廢（turn 會改變）。英文是題目，關掉「說話」時還是會唸。
+   text 是字幕，不寫就把說的話排在一起。 */
+let G=null,turn=0,curU=null,last=null;
+const E=t=>({en:t});
+const clearNow=()=>$$('.now').forEach(e=>e.classList.remove('now'));
+function hush(){turn++;VOL.hush();clearNow()}
+function caption(){
+  if(!last)return;const {parts,text}=last;
+  const list=text?[].concat(text):parts,html=list.map(p=>typeof p==='string'?`<span>${p}</span>`:p&&p.en?`<em lang="en">${p.en}</em>`:'').join('');
+  $('#cap').innerHTML=html+(VOL.muted&&list.some(p=>p&&p.en)?'<span>（靜音中，請爸媽唸）</span>':'');
+}
+VOL.onchange=()=>{if(G)caption()};
+function talk(parts,done,text){
+  hush();parts=[].concat(parts);last={parts,done,text};if(G)caption();
+  const my=turn,g=G;let i=0;
+  const step=()=>{
+    if(turn!==my||G!==g)return;
+    if(i>=parts.length){clearNow();if(done)done();return}
+    const p=parts[i++];
+    if(typeof p==='number'){setTimeout(step,p);return}
+    if(typeof p==='function'){p();step();return}
+    const en=p.en,t=en||p.zh||p;
+    if(!en&&!S.sound){setTimeout(step,500+t.length*90);return}
+    let did=false;const go=()=>{if(did)return;did=true;step()};
+    try{
+      const u=curU=new SpeechSynthesisUtterance(t),v=en?enVoice:zhVoice;
+      u.lang=v?v.lang:en?'en-US':'zh-TW';if(v)u.voice=v;u.rate=p.rate||(en?.8:.85);u.pitch=S.pitch;
+      u.onend=go;u.onerror=()=>setTimeout(go,900);
+      VOL.say(u);
+    }catch(e){}
+    setTimeout(go,2000+t.length*(en?170:300)); // 裝置沒有回報說完時也會繼續
+  };
+  step();
+}
+/* 過一下再做；已經離開這一局就不做 */
+const later=(fn,ms)=>{const g=G;setTimeout(()=>{if(g&&G===g)fn()},ms)};
+function setupSettings(){
+  const sample=()=>talk(EN?[HELLO,E("Hello! Let's play!")]:HELLO);
+  const paint=()=>{$('#pitchBtn').textContent='音調：'+(S.pitch>1?'可愛（高）':S.pitch<1?'低沉':'自然');$('#voiceBtn').textContent='說話：'+(S.sound?'開':EN?'關（只唸英文）':'關');$('#sfxBtn').textContent='音效：'+(S.sfx?'開':'關')};
+  $('#vsel').onchange=e=>{S.voice=e.target.value;pickVoice();save();sample()};
+  if(EN)$('#esel').onchange=e=>{S.enVoice=e.target.value;pickVoice();save();sample()};
+  $('#pitchBtn').onclick=()=>{S.pitch=S.pitch<1?1:S.pitch>1?.7:1.25;save();paint();sample()};
+  $('#voiceBtn').onclick=()=>{S.sound=!S.sound;save();paint();sample()};
+  $('#sfxBtn').onclick=()=>{S.sfx=!S.sfx;save();paint();pop()};
+  paint();pickVoice();
+  try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+}
+
+/* ---------- 畫面小工具 ---------- */
+const stroke=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const at=(s,x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const svg=(vb,s,cls='')=>`<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${s}</svg>`;
+const clearHint=()=>$$('.hint').forEach(e=>e.classList.remove('hint'));
+function glow(e){clearHint();if(e){void e.offsetWidth;e.classList.add('hint')}}
+function shake(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+function hop(e){if(e){e.classList.remove('yay');void e.offsetWidth;e.classList.add('yay')}}
+/* 把裡面的格子排好，每格寬高比 ratio（寬÷高），盡量大 */
+function fit(el,ratio=1,max=340,gap=16){
+  if(!el)return;const n=el.children.length,W=el.clientWidth-1,H=el.clientHeight;if(!n||!W)return;let best=0,cols=1;
+  for(let c=1;c<=n;c++){const rows=Math.ceil(n/c),w=Math.min((W-gap*(c-1))/c,(H-gap*(rows-1))/rows*ratio,max);if(w>best+1){best=w;cols=c}}
+  best=Math.floor(best);el.style.cssText=`display:flex;flex-wrap:wrap;gap:${gap}px;justify-content:center;align-content:center;padding:0 ${Math.max(0,Math.floor((W-cols*best-(cols-1)*gap)/2)-1)}px;--w:${best}px;--h:${Math.floor(best/ratio)}px`;
+}
+/* html 從 a 飛到 b；done 只在還是同一局時執行 */
+function fly(a,b,html,done){
+  const g=G,ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),d=document.createElement('div'),end=()=>{d.remove();if(G===g)done()};
+  d.className='flyer';d.innerHTML=html;Object.assign(d.style,{left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',height:ra.height+'px'});
+  document.body.appendChild(d);
+  if(!d.animate||reduce)return end();
+  const dx=rb.left+rb.width/2-ra.left-ra.width/2,dy=rb.top+rb.height/2-ra.top-ra.height/2,s=Math.max(.3,Math.min(1.3,rb.width/ra.width));
+  d.animate([{transform:'none'},{transform:`translate(${dx*.5}px,${dy*.5-50}px) scale(${(1+s)/2})`},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:380,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(end,390);
+}
+/* 手指連點同一個地方，只算答錯一次，才不會馬上亮出答案 */
+function again(el){const t=Date.now(),same=G.bad===el&&t-G.badAt<600;if(!same){G.bad=el;G.badAt=t}return same}
+
+/* ---------- 內容 ---------- */
+const RING='#1d5fa8';
+const LV=[{n:'幼幼班',a:'2–3 歲',d:'哪一個做對了？',c:'#c25f12',tip:'搭車前先說好三件事：牽好手、站在黃線後面、上車坐好。到了現場再提醒一次，做到了就大大稱讚。'},
+          {n:'小班',a:'3–4 歲',d:'排出搭車的順序',c:'#1f7a45',tip:'帶孩子搭捷運時邊走邊說：「先刷卡，再排隊等車，讓裡面的人先下車，我們再上車。」'},
+          {n:'中班',a:'4–5 歲',d:'數站下車、讓座',c:'#2f6fe0',tip:'上車後一起看車門上方的路線圖，數數看還要坐幾站。每到一站就少一站，孩子會很期待。'}];
+const CN=['零','一','兩','三','四','五'],K='#2b2b33';
+/* 小羊，腳底在 0,0，大約 80×130 */
+const lamb=(m='',c='#ffb52e')=>`<g>${stroke('M-14 -22V-4M14 -22V-4','#5a4a4a',11)}<ellipse cx="0" cy="-42" rx="32" ry="27" fill="${c}"/><g fill="#fff" stroke="#dfe3e8" stroke-width="2"><circle cx="-24" cy="-96" r="15"/><circle cx="24" cy="-96" r="15"/><circle cx="-12" cy="-112" r="16"/><circle cx="12" cy="-112" r="16"/><circle cx="0" cy="-102" r="20"/></g><path d="M-26 -84Q-50 -90 -46 -72Q-34 -66 -24 -76ZM26 -84Q50 -90 46 -72Q34 -66 24 -76Z" fill="#f2c9a8"/><ellipse cx="0" cy="-78" rx="27" ry="24" fill="#ffe2c8"/><path d="M-22 -92Q0 -108 22 -92Q10 -86 0 -92Q-10 -86 -22 -92Z" fill="#fff"/>${m==='sad'?stroke('M-14 -82Q-10 -78 -6 -82M6 -82Q10 -78 14 -82',K,3.5)+stroke('M-6 -64Q0 -69 6 -64',K,3.5):m==='happy'?stroke('M-15 -79Q-10 -86 -5 -79M5 -79Q10 -86 15 -79',K,3.5)+stroke('M-7 -68Q0 -61 7 -68',K,3.5):`<circle cx="-10" cy="-81" r="3.800" fill="${K}"/><circle cx="10" cy="-81" r="3.800" fill="${K}"/>`+stroke('M-6 -68Q0 -63 6 -68',K,3.5)}<ellipse cx="0" cy="-74" rx="4" ry="3" fill="#e08a8a"/></g>`;
+/* 人：t 種類 */
+const HAIR={mom:'#4a2f20',man:'#2b2b33',gran:'#d5d9df',kid:'#7a4a24'};
+const person=(t,s)=>`<g>${stroke('M-11 -34V-4M11 -34V-4',t==='kid'?'#ffd9b3':'#4a5568',12)}${t==='mom'||t==='gran'?`<path d="M-24 -30L-16 -84H16L24 -30Z" fill="${s}"/>`:`<rect x="-20" y="-86" width="40" height="56" rx="12" fill="${s}"/>`}${t==='mom'?`<path d="M-26 -88Q-30 -142 0 -142Q30 -142 26 -88Z" fill="${HAIR.mom}"/>`:''}<circle cx="0" cy="-110" r="23" fill="#ffd9b3"/><path d="M-24 -110Q-28 -138 0 -138Q28 -138 24 -110Q14 -126 0 -124Q-14 -126 -24 -110Z" fill="${HAIR[t]}"/>${t==='gran'?'<circle cx="0" cy="-142" r="11" fill="#d5d9df"/><g fill="none" stroke="#7a8794" stroke-width="2.500"><circle cx="-9" cy="-108" r="7"/><circle cx="9" cy="-108" r="7"/></g>':''}<circle cx="-9" cy="-108" r="3" fill="${K}"/><circle cx="9" cy="-108" r="3" fill="${K}"/>${stroke('M-6 -98Q0 -93 6 -98',K,3)}</g>`;
+const TRAIN=(open,x=0)=>`<g transform="translate(${x} 0)"><rect x="-60" y="26" width="400" height="128" rx="14" fill="#f4f7fa" stroke="#aebccb" stroke-width="4"/><rect x="-60" y="118" width="400" height="14" fill="#2f7fd8"/><rect x="-44" y="44" width="70" height="46" rx="6" fill="#9fd4f0"/><rect x="174" y="44" width="70" height="46" rx="6" fill="#9fd4f0"/>${open?'<rect x="50" y="36" width="100" height="118" fill="#fff6da" stroke="#7d8fa3" stroke-width="4"/>':'<rect x="50" y="36" width="50" height="118" fill="#dfe7ef" stroke="#7d8fa3" stroke-width="4"/><rect x="100" y="36" width="50" height="118" fill="#dfe7ef" stroke="#7d8fa3" stroke-width="4"/><rect x="59" y="48" width="32" height="50" rx="4" fill="#9fd4f0"/><rect x="109" y="48" width="32" height="50" rx="4" fill="#9fd4f0"/>'}</g>`;
+const PLAT='<rect width="200" height="200" fill="#e3f0fa"/><rect y="150" width="200" height="50" fill="#c4ced9"/>',YEL='<rect y="154" width="200" height="9" fill="#ffc21f"/>';
+const SEAT='<rect x="-400" y="-400" width="1000" height="1000" fill="#eaf2f8"/><rect x="24" y="22" width="152" height="50" rx="8" fill="#9fd4f0"/><rect x="-400" y="168" width="1000" height="400" fill="#b9c4cf"/><rect x="14" y="84" width="172" height="42" rx="10" fill="#4aa8e8"/><rect x="14" y="122" width="172" height="26" rx="8" fill="#2f86c8"/><path d="M30 148V168M170 148V168" stroke="#7d8fa3" stroke-width="8"/>';
+const GATE='<rect width="200" height="200" fill="#e3f0fa"/><rect y="160" width="200" height="40" fill="#c4ced9"/><rect x="118" y="82" width="60" height="84" rx="10" fill="#dfe7ef" stroke="#7d8fa3" stroke-width="4"/><rect x="128" y="92" width="40" height="22" rx="6" fill="#ffc21f"/><path d="M118 124L92 116V150L118 142Z" fill="#e8483e"/>';
+const CARD='<rect x="0" y="0" width="34" height="23" rx="4" fill="#2fae5a" stroke="#fff" stroke-width="2"/><circle cx="25" cy="8" r="4" fill="#fff"/>';
+const L=(x,y,k,m,c)=>at(lamb(m,c),x,y,k),P=(t,x,y,k,s)=>at(person(t,s),x,y,k);
+/* 背影：走進車廂 */
+const momBack='<g>'+stroke('M-11 -34V-4M11 -34V-4','#4a5568',12)+'<path d="M-24 -30L-16 -84H16L24 -30Z" fill="#8a5fd6"/><path d="M-27 -86Q-32 -142 0 -142Q32 -142 27 -86Q0 -76 -27 -86Z" fill="#4a2f20"/></g>';
+const lambBack='<g>'+stroke('M-14 -22V-4M14 -22V-4','#5a4a4a',11)+'<ellipse cx="0" cy="-42" rx="32" ry="27" fill="#ffb52e"/><circle cx="0" cy="-34" r="9" fill="#fff"/><path d="M-26 -84Q-50 -90 -46 -72Q-34 -66 -24 -76ZM26 -84Q50 -90 46 -72Q34 -66 24 -76Z" fill="#f2c9a8"/><g fill="#fff" stroke="#dfe3e8" stroke-width="2"><circle cx="-22" cy="-94" r="16"/><circle cx="22" cy="-94" r="16"/><circle cx="-14" cy="-74" r="16"/><circle cx="14" cy="-74" r="16"/><circle cx="-10" cy="-110" r="16"/><circle cx="11" cy="-110" r="16"/><circle cx="0" cy="-90" r="21"/></g></g>';
+/* 月臺邊：前面是軌道 */
+const EDGE='<rect width="200" height="200" fill="#e3f0fa"/><rect y="92" width="200" height="76" fill="#c4ced9"/><rect y="146" width="200" height="10" fill="#ffc21f"/><rect y="166" width="200" height="34" fill="#4a5260"/><path d="M20 176V194M60 176V194M100 176V194M140 176V194M180 176V194" stroke="#7a6a58" stroke-width="7"/><path d="M0 184H200" stroke="#9aa6b2" stroke-width="6"/>';
+/* 一張圖 200×200 */
+const ART={
+ line:['排隊等車',PLAT+TRAIN(0)+YEL+P('kid',22,174,.54,'#2fae5a')+P('man',178,174,.5,'#f28a2e')+L(58,199,.56)+L(142,199,.56,'','#8a5fd6')],
+ push:['推來推去',PLAT+TRAIN(0,-20)+YEL+`<g transform="rotate(16 60 190)">${L(66,192,.68)}</g><g transform="rotate(26 120 190)">${L(118,190,.68,'sad','#8a5fd6')}</g>`+stroke('M20 110L8 100M22 126H6M160 92L174 84M164 108H180','#e8483e',5)],
+ behind:['站在黃線後面',EDGE+L(100,136,.8,'happy')],
+ over:['跑到黃線外面',EDGE+`<g transform="rotate(14 104 172)">${L(104,172,.8)}</g>`+stroke('M52 90L38 82M50 108H34','#e8483e',5)],
+ sit:['坐好',SEAT+`<g transform="translate(100 150) scale(.86)">${lamb('happy')}</g>`],
+ climb:['站到椅子上',SEAT+stroke('M89 96V120M111 96V120','#5a4a4a',9)+L(100,104,.8)+stroke('M76 70L60 52M124 70L140 52','#ffb52e',9)+stroke('M54 40L44 32M146 40L156 32','#e8483e',5)],
+ hold:['牽好大人的手',PLAT+P('mom',72,192,.94,'#8a5fd6')+L(136,194,.72,'happy')+stroke('M92 128L112 152','#ffd9b3',9)],
+ run:['在車站裡亂跑',PLAT+`<g transform="rotate(-14 120 190)">${L(124,186,.84)}</g>`+stroke('M58 120H28M54 142H20M60 164H32','#8a9aab',6)],
+ bag:['水和點心先收好',PLAT+L(66,192,.9,'happy')+'<path d="M122 112Q124 84 146 84Q168 84 170 112" stroke="#b9432c" stroke-width="7" fill="none"/><rect x="108" y="108" width="76" height="80" rx="16" fill="#e8483e"/><rect x="120" y="140" width="52" height="34" rx="8" fill="#ff8a7a"/><path d="M108 124H184" stroke="#b9432c" stroke-width="5"/>'],
+ eat:['在車上吃東西',SEAT+`<g transform="translate(88 152) scale(.86)">${lamb()}</g>`+'<path d="M128 104L162 98L150 148Z" fill="#ffd27a" stroke="#d99a2e" stroke-width="3"/><circle cx="144" cy="106" r="6" fill="#e8483e"/><circle cx="148" cy="122" r="5" fill="#e8483e"/><path d="M116 160L122 166M132 162L138 168M150 158L156 164" stroke="#d99a2e" stroke-width="5" stroke-linecap="round"/>'],
+ tap:['大人刷卡進站',GATE+P('mom',66,192,.9,'#8a5fd6')+L(30,196,.5,'happy')+at(CARD,112,76,1)+stroke('M82 124L112 96','#ffd9b3',9)+stroke('M156 74Q164 66 156 58M166 80Q180 66 166 50','#2fae5a',4)],
+ off:['先讓車上的人下車',PLAT+TRAIN(1)+YEL+P('man',84,170,.76,'#2fa866')+P('gran',118,172,.7,'#c9508a')+L(24,196,.52)+L(176,196,.52,'','#8a5fd6')+stroke('M100 178V192M92 186L100 194L108 186','#e8483e',5)],
+ on:['換我們上車',PLAT+TRAIN(1)+YEL+at(momBack,86,172,.84)+at(lambBack,124,176,.64)+stroke('M172 192V166M162 176L172 166L182 176','#2fae5a',6)],
+ ride:['上車坐好',SEAT+`<g transform="translate(66 164) scale(.86)">${person('mom','#8a5fd6')}</g><g transform="translate(130 150) scale(.8)">${lamb('happy')}</g>`],
+ exit:['到站下車',PLAT+TRAIN(1,-62)+YEL+P('mom',92,198,.88,'#8a5fd6')+L(140,199,.7,'happy')+'<rect x="166" y="54" width="8" height="120" fill="#7d8fa3"/><rect x="134" y="14" width="62" height="46" rx="8" fill="#2fae5a"/>'+stroke('M148 37H180M168 25L181 37L168 49','#fff',7)],
+ gran:['拿枴杖的奶奶',PLAT+P('gran',94,194,1.12,'#c9508a')+stroke('M136 196V120Q136 108 148 110','#8a5a34',7)+stroke('M110 116L136 122','#ffd9b3',9)],
+ baby:['抱寶寶的媽媽',PLAT+P('mom',100,194,1.12,'#2f9bbf')+'<circle cx="112" cy="106" r="15" fill="#ffd9b3"/><path d="M88 116Q112 96 134 120Q126 150 102 146Q88 138 88 116Z" fill="#fff3b0" stroke="#e8c85a" stroke-width="3"/><circle cx="108" cy="105" r="2.500" fill="#2b2b33"/><circle cx="117" cy="105" r="2.500" fill="#2b2b33"/>'],
+ cast:['腳受傷的叔叔',PLAT+P('man',98,194,1.12,'#f28a2e')+'<rect x="101" y="152" width="20" height="44" rx="8" fill="#fff" stroke="#c3ccd6" stroke-width="3"/>'+stroke('M58 196L70 108M140 196L128 108','#8a5a34',6)],
+ boy:['背書包的哥哥',PLAT+'<rect x="62" y="104" width="64" height="60" rx="16" fill="#e8483e"/>'+P('kid',94,194,1.05,'#2fae5a')+stroke('M80 106V136M108 106V136','#b9322a',7)],
+ cap:['戴帽子的叔叔',PLAT+P('man',100,194,1.12,'#2f7fd8')+'<path d="M72 62Q72 34 100 34Q128 34 128 62Z" fill="#ffb52e"/><rect x="72" y="58" width="76" height="9" rx="4" fill="#d98a1a"/>']
+};
+const card=k=>svg('0 0 200 200',ART[k][1]),nm=k=>ART[k][0];
+/* 幼幼班：對的、不對的、為什麼 */
+const DO=[['hold','run','車站人很多，亂跑會走丟，也會撞到人。'],['behind','over','黃線外面靠近軌道，很危險！'],['line','push','推來推去會跌倒。'],['sit','climb','車子會搖，站在椅子上會跌倒。'],['bag','eat','刷卡進站以後，就不能吃東西、喝東西喔。']];
+const SAY=['車站人好多，要怎麼走？','等車的時候，要站在哪裡？','好多人要搭車，怎麼辦？','上車了，有位子，要怎麼坐？','肚子餓了，在捷運上可以吃東西嗎？'];
+const GOOD=['牽好大人的手，就不會走丟！','站在黃線後面，很安全！','排隊等車，好有禮貌！','坐好，手扶好，車子要開了！','點心先收好，出站再吃！'];
+/* 路線圖上的站，畫在 100×100 */
+const STN={
+ park:['公園','<rect x="44" y="50" width="12" height="42" fill="#8a5a34"/><circle cx="50" cy="36" r="30" fill="#4fae55"/><circle cx="40" cy="30" r="5" fill="#e8483e"/><circle cx="60" cy="42" r="5" fill="#e8483e"/>'],
+ school:['學校','<rect x="8" y="42" width="84" height="50" fill="#ffd9a0"/><path d="M28 42L50 18L72 42Z" fill="#e8483e"/><path d="M50 18V2L66 8L50 13" stroke="#8a5a34" stroke-width="3" fill="#2f9bf5"/><rect x="42" y="64" width="16" height="28" fill="#8a5a34"/><rect x="16" y="52" width="16" height="16" fill="#7cc8f2"/><rect x="68" y="52" width="16" height="16" fill="#7cc8f2"/>'],
+ zoo:['動物園','<circle cx="50" cy="52" r="42" fill="#d9822b"/><circle cx="50" cy="52" r="29" fill="#ffc870"/><circle cx="40" cy="46" r="4" fill="#2b2b33"/><circle cx="60" cy="46" r="4" fill="#2b2b33"/><path d="M44 56H56L50 63Z" fill="#7a4a24"/><path d="M50 63Q42 72 36 65M50 63Q58 72 64 65" stroke="#7a4a24" stroke-width="3" fill="none"/>'],
+ sea:['海邊','<circle cx="70" cy="26" r="16" fill="#ffc928"/><path d="M0 58Q14 46 28 58T56 58T84 58T112 58V94H0Z" fill="#3fa8e0"/><path d="M26 54L40 18L54 54Z" fill="#fff" stroke="#c3d5e4" stroke-width="2"/><path d="M18 56H62L54 68H26Z" fill="#e8483e"/>'],
+ book:['圖書館','<path d="M6 26Q28 14 50 28Q72 14 94 26V84Q72 74 50 88Q28 74 6 84Z" fill="#8a5fd6"/><path d="M12 22Q32 12 50 26V82Q32 70 12 78Z" fill="#fff"/><path d="M88 22Q68 12 50 26V82Q68 70 88 78Z" fill="#f2ecff"/>'],
+ cake:['蛋糕店','<rect x="12" y="50" width="76" height="40" rx="8" fill="#ffb3c9"/><path d="M12 60Q12 44 28 44H72Q88 44 88 60Q78 72 68 60Q58 72 50 60Q40 72 32 60Q22 72 12 60Z" fill="#fff"/><circle cx="50" cy="32" r="11" fill="#e8364a"/>'],
+ hosp:['醫院','<rect x="14" y="22" width="72" height="70" rx="5" fill="#fff" stroke="#a9c4d8" stroke-width="4"/><path d="M50 30V56M37 43H63" stroke="#2fae5a" stroke-width="11"/><rect x="41" y="66" width="18" height="26" fill="#7cc8f2"/><rect x="21" y="66" width="13" height="13" fill="#7cc8f2"/><rect x="66" y="66" width="13" height="13" fill="#7cc8f2"/>']
+};
+
+/* 還沒輪到後面的圖時說的線索 */
+const YET={tap:'還沒刷卡，進不去喔。',line:'要先排隊等車喔。',off:'裡面的人還沒下車喔。',on:'我們還沒上車喔。',ride:'車子還在開，要先坐好喔。'};
+
+/* ---------- 出題 ---------- */
+const mix=n=>{let a;do a=shuffle(Array.from({length:n},(_,i)=>i));while(a.every((x,i)=>x===i));return a};
+const sq=(s,...k)=>({s,q:1,seq:k.map(x=>({h:card(x),n:nm(x),w:YET[x]})),show:mix(k.length)});
+function makeRounds(lv){
+  if(!lv)return DO.map(([a,b,x],i)=>({i,ok:a,x,opts:shuffle([a,b])}));
+  if(lv===1)return[sq('要進站搭車了。','tap','line','on'),sq('車子來了，門打開了。','off','on','ride'),sq('要去坐捷運了，從進站開始。','tap','line','off','on'),sq('車子來了，要坐到站喔。','off','on','ride','exit')];
+  const S=shuffle(Object.keys(STN)),g=(n,back)=>{const s=shuffle(S).slice(0,6),at0=back?r(n,5):r(0,5-n);return{map:s,at:at0,n,dir:back?-1:1,to:at0+(back?-n:n)}},seat=()=>{const a=need.pop();return{seat:a,ok:a,opts:shuffle([a,...['boy','cap']])}},need=shuffle(['gran','baby','cast']);
+  return[g(1),g(2),seat(),g(3),g(2,true),seat()];
+}
+/* 排順序：p.seq 是照正確順序排好的 {h:圖, n:名字, w:還沒輪到後面的圖時說的線索}；p.q=1 時名字是一句話；p.show 打散的順序；p.i 排到第幾個 */
+function orderUI(p,ratio){
+  p.i=0;p.ratio=ratio;
+  $('#stage').innerHTML=`<div class="yard star-here"><div class="slots" id="slots">${p.seq.map((_,i)=>`<div class="box">${i+1}</div>`).join('')}</div><div class="cards" id="cards">${p.show.map(k=>`<button class="ch" data-k="${k}" aria-label="${p.seq[k].n}">${p.seq[k].h}</button>`).join('')}</div></div>`;
+}
+function orderFit(p){fit($('#slots'),p.ratio,300,14);fit($('#cards'),p.ratio,300,14)}
+/* ask(i) 是第 i 個要說的提示；done 全部排好 */
+function orderTap(p,c,ask,done){
+  const k=+c.dataset.k,o=p.seq[k];
+  if(k!==p.i){
+    if(again(c))return;
+    G.miss++;boo();shake(c);if(G.miss>1)glow($(`.ch[data-k="${p.i}"]`));
+    return talk(`${p.q?`這張是「${o.n}」`:`這是${o.n}`}。${p.seq[p.i].w||''}${G.miss>1?'看看亮亮的這張！':ask(p.i)}`);
+  }
+  G.busy=true;pop();clearHint();G.miss=0;c.classList.add('gone');
+  const b=$$('.box')[k];
+  fly(c,b,o.h,()=>{
+    b.classList.add('full');b.innerHTML=o.h;p.i++;ding();
+    if(p.i===p.seq.length)return done();
+    talk([o.n+'！',()=>{G.busy=false},ask(p.i)]);
+  });
+}
+
+/* ---------- 遊戲 ---------- */
+const VIEW=`<rect x="-900" y="-400" width="2600" height="1000" fill="#dcebf7"/><rect x="-900" y="150" width="2600" height="500" fill="#c4ced9"/><rect x="-900" y="154" width="2600" height="10" fill="#ffc21f"/>`+[-880,-640,-400,-160,80,320,560,800,1040].map(x=>at(TRAIN(0),x,0)).join('');
+function render(p){
+  if(p.seq){orderUI(p,1);$('#stage').onclick=e=>{const c=e.target.closest('.ch');if(c&&G&&!G.busy)orderTap(p,c,ask,()=>win('排好了！這樣搭車又安全、又有禮貌！'))};return layout()}
+  if(p.map){
+    $('#stage').innerHTML=`<div class="metro"><div class="view star-here">${svg('0 0 460 210',VIEW+P('mom',200,204,1,'#8a5fd6')+L(262,206,.86,'happy')).replace('<svg','<svg preserveAspectRatio="xMidYMax slice"')}</div><div class="line" id="line">${p.map.map((k,i)=>`<button class="stn${i===p.at?' here':''}" data-i="${i}" aria-label="${STN[k][0]}站">${svg('0 0 100 100',STN[k][1])}<i></i></button>`).join('')}<div class="cart" id="cart"></div></div></div>`;
+    $('#stage').onclick=e=>{const c=e.target.closest('.stn');if(c&&G&&!G.busy)getOff(p,+c.dataset.i,c)};
+    p.now=p.at;return layout();
+  }
+  const side=p.seat?svg('0 0 200 200',SEAT+`<g transform="translate(100 150) scale(.9)">${lamb('happy')}</g>`):svg('-70 -150 140 170','<rect x="-400" y="-24" width="900" height="400" fill="#c4ced9"/>'+lamb('happy'));
+  $('#stage').innerHTML=`<div class="pic star-here">${side}</div><div class="cards" id="cards">${p.opts.map(k=>`<button class="ch" data-k="${k}" aria-label="${nm(k)}">${card(k)}<b>${nm(k)}</b></button>`).join('')}</div>`;
+  $('#stage').onclick=e=>{const c=e.target.closest('.ch');if(c&&G&&!G.busy)choose(p,c.dataset.k,c)};
+  layout();
+}
+function layout(){
+  const p=G&&G.p;if(p&&p.seq)return orderFit(p);
+  if(p&&p.map){const c=$('#cart');if(c){c.innerHTML=svg('0 0 140 100',`<g transform="${p.dir<0?'':'translate(140 0) scale(-1 1)'}"><rect x="6" y="14" width="128" height="66" rx="16" fill="#2f7fd8"/><path d="M6 40Q6 14 40 14H60V48H6Z" fill="#9fd4f0"/><rect x="72" y="26" width="24" height="24" rx="4" fill="#9fd4f0"/><rect x="102" y="26" width="24" height="24" rx="4" fill="#9fd4f0"/><rect x="6" y="60" width="128" height="8" fill="#ffc21f"/><path d="M22 84H58M82 84H118" stroke="#3a3a4e" stroke-width="9" stroke-linecap="round"/></g>`);move(p.now)}return}
+  fit($('#cards'),.92,330);
+}
+const move=i=>{const e=$$('.stn')[i],c=$('#cart');if(!e||!c)return;G.p.now=i;c.style.left=e.offsetLeft+e.offsetWidth/2+'px'};
+const ask=i=>i?'然後呢？':'先做什麼？';
+const now=k=>()=>{clearNow();$(`.ch[data-k="${k}"]`)?.classList.add('now')};
+const reads=p=>p.opts.flatMap(k=>[now(k),nm(k)+'。',150]);
+function intro(){
+  const p=G.p;
+  if(p.seq)return p.i?talk(ask(p.i)):talk([p.s,150,...p.show.flatMap(k=>[now(k),p.seq[k].n+'。',150]),clearNow,'照順序排排看，先做什麼？'],null,`${p.s}照順序排排看，先做什麼？`);
+  if(p.map)return talk(`${G.round?'':'看路線圖！'}小羊在${STN[p.map[p.at]][0]}站上車，${p.dir<0?'車子往回開，':''}坐${CN[p.n]}站，要在哪裡下車？`);
+  if(p.seat)return talk(['有人上車了，沒有位子。小羊想讓座，誰最需要？',150,...reads(p)],null,'小羊想讓座，誰最需要坐下來？');
+  talk([G.round?'':'我們去搭捷運！',SAY[p.i],150,...reads(p)].filter(Boolean),null,SAY[p.i]);
+}
+function choose(p,k,c){
+  if(k!==p.ok){
+    if(again(c))return;
+    G.miss++;boo();shake(c);if(G.miss>1)glow($(`.ch[data-k="${p.ok}"]`));
+    return talk(`這是${nm(k)}。`+(p.seat?'他可以站穩。':p.x)+(G.miss>1?'看看亮亮的這張！':p.seat?'誰站著會很累、很危險呢？':'哪一個比較好呢？'));
+  }
+  G.busy=true;pop();clearHint();c.classList.add('done');
+  win(p.seat?`對了！把位子讓給${nm(k)}。「請坐！」小羊好貼心！牽好媽媽的手，站穩了。`:GOOD[p.i]);
+}
+function getOff(p,i,c){
+  const s=STN[p.map[i]][0];
+  if(i!==p.to){
+    if(again(c))return;
+    G.miss++;boo();shake(c);if(G.miss>1)glow($$('.stn')[p.to]);
+    return talk(`這是${s}站。`+(i===p.at?'我們現在就在這裡，還沒開車。':(i-p.at)*p.dir<0?'車子是往另一邊開的，看看車頭。':'')+(G.miss>1?'看看亮亮的這一站！':`從下一站開始數，坐${CN[p.n]}站。`));
+  }
+  G.busy=true;pop();clearHint();c.classList.add('ok');
+  win(['車子開了！',...Array.from({length:p.n},(_,j)=>[()=>{move(p.at+p.dir*(j+1));notes([523,659],.15,'sine',.05,.12)},600,`第${['','一','二','三'][j+1]}站，${STN[p.map[p.at+p.dir*(j+1)]][0]}站！`]).flat(),'到了，下車！'],`${s}站到了，下車！`);
+}
+const ending=finish;
+const HERO=svg('-50 -132 100 134',lamb('happy'))+svg('-4 6 148 92','<rect x="6" y="14" width="128" height="66" rx="16" fill="#2f7fd8"/><path d="M6 40Q6 14 40 14H60V48H6Z" fill="#9fd4f0"/><rect x="72" y="26" width="24" height="24" rx="4" fill="#9fd4f0"/><rect x="102" y="26" width="24" height="24" rx="4" fill="#9fd4f0"/><rect x="6" y="60" width="128" height="8" fill="#ffc21f"/><path d="M22 84H58M82 84H118" stroke="#3a3a4e" stroke-width="9" stroke-linecap="round"/>')+svg('-50 -132 100 134',lamb('happy','#8a5fd6'));
+const STICKERS={lamb:at(lamb('happy'),50,96,.72),card:at(CARD,8,20,2.5),...Object.fromEntries(['zoo','park','sea','hosp'].map(k=>[k,STN[k][1]]))};
+const END={h:'平安到站！',say:'你會搭捷運了，好安全、好有禮貌！送你一張貼紙。'};
+const HELLO='咩！我是小羊，一起去搭捷運吧。';
+
+/* ---------- 共用流程 ---------- */
+function show(id){$('#home').hidden=id!=='home';$('#game').hidden=id!=='game'}
+const sticker=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="${RING}" stroke-width="6" stroke-dasharray="6 5"/><g transform="translate(20 20) scale(.6)">${STICKERS[k]}</g></svg>`;
+function renderHome(){
+  $('#hero').innerHTML=HERO;
+  $('#lvls').innerHTML=LV.map((l,i)=>`<button class="lv" data-l="${i}" style="--c:${l.c}"><div class="pips">${'<i></i>'.repeat(i+1)}</div><b>${l.n}</b><span>${l.a}</span><small>${l.d}</small></button>`).join('');
+  const st=S.stickers.filter(k=>STICKERS[k]).slice(-30).reverse();
+  $('#stk').innerHTML=st.length?st.map(k=>sticker(k)).join(''):'<span style="color:var(--sub);font-weight:600">完成一輪就能拿到貼紙！</span>';
+}
+function start(lv){hush();G={lv,round:0,miss:0,busy:true};G.rounds=makeRounds(lv);last=null;$('#cap').innerHTML='';$('#dots').innerHTML='<i></i>'.repeat(G.rounds.length);show('game');next()}
+function next(){
+  if(G.round>=G.rounds.length)return ending();
+  G.p=G.rounds[G.round];G.busy=true;last=null;G.miss=0;clearHint();render(G.p);
+  later(()=>{G.busy=false;intro()},450);
+}
+/* 這一題完成：點點亮、灑星星、說完話再換下一題 */
+function win(parts,text){
+  const g=G;g.busy=true;clearHint();g.round++;$('#dots').children[g.round-1].classList.add('on');yay();
+  $$('.star-here').forEach(hop);
+  const f=$('#stage').getBoundingClientRect();
+  if(!reduce)for(let k=0;k<7;k++)later(()=>{const s=document.createElement('div');s.className='spark';s.textContent='★';s.style.left=f.left+f.width*(.05+Math.random()*.85)+'px';s.style.top=f.top+f.height*(.15+Math.random()*.6)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1300)},k*160);
+  talk([].concat(parts,500),next,text);
+}
+function finish(){
+  const k=pick(Object.keys(STICKERS)),lv=G.lv,t0=performance.now(),ready=fn=>()=>{if(performance.now()-t0>800)fn()}; // 卡片剛跳出來時不收連點
+  S.stickers.push(k);S.stickers=S.stickers.slice(-60);save();yay();G.busy=true;
+  $('#card').innerHTML=`<h2>${END.h}</h2><div>你得到一張貼紙！</div>${sticker(k,'big')}<p class="tip"><b>爸媽可以這樣陪玩：</b>${LV[lv].tip}</p><div class="row"><button class="pill go" id="playAgain">再玩一次</button><button class="pill" id="toHome">回首頁</button></div>`;
+  $('#veil').hidden=false;talk(END.say);
+  $('#playAgain').onclick=ready(()=>{$('#veil').hidden=true;start(lv)});
+  $('#toHome').onclick=ready(goHome);
+}
+function goHome(){G=null;hush();$('#veil').hidden=true;$$('.flyer,.spark').forEach(x=>x.remove());renderHome();show('home')}
+$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(b){pop();start(+b.dataset.l)}};
+$('#homeBtn').onclick=goHome;
+$('#again').onclick=()=>{if(!G)return;if(G.busy){if(last)talk(last.parts,last.done,last.text)}else intro()};
+new ResizeObserver(()=>{if(G&&G.p)layout()}).observe($('#stage'));
+addEventListener('pageshow',e=>{if(e.persisted)goHome()}); // 從瀏覽器「上一頁」回來時，語音已經停了，從首頁重新開始
+renderHome();setupSettings();
+}
+</script>
+<a class="site" id="site" href="../index.html" draggable="false" aria-label="回到所有遊戲"><svg viewBox="0 0 46 28" aria-hidden="true"><path d="M1 28V15a7 7 0 0 1 14 0v13z" fill="#ff6b4a"/><path d="M31 28V15a7 7 0 0 1 14 0v13z" fill="#2f9bf5"/><path d="M14 28V10a9 9 0 0 1 18 0v18z" fill="#ffc928"/><path d="M23 9l2 4 4.3 .6-3.1 3 .7 4.3-3.9-2-3.9 2 .7-4.3-3.1-3 4.3-.6z" fill="#fff"/></svg>所有遊戲</a>
+<script>
+/* 所有遊戲：剛換畫面時先不收點擊，孩子連點房子才不會直接離開遊戲 */
+{
+  const site=document.getElementById('site');let t=-1e4;
+  const seen=new MutationObserver(()=>{t=performance.now()}); // 換畫面或跳出結束卡片的時間
+  for(const e of document.querySelectorAll('#game,#veil'))seen.observe(e,{attributes:true,attributeFilter:['hidden']});
+  site.onclick=e=>{const n=performance.now();if(n-t<700){t=n;e.preventDefault()}else VOL.hush()}; // 一直連點就一直不收，停手才算
+  addEventListener('pagehide',()=>VOL.hush());
+}
+</script>
+</body>
+</html>

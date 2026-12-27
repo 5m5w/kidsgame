@@ -424,7 +424,7 @@ function renderHome(){
 function start(lv){hush();G={lv,round:0,miss:0,busy:true};G.rounds=makeRounds(lv);last=null;$('#cap').innerHTML='';$('#dots').innerHTML='<i></i>'.repeat(G.rounds.length);show('game');next()}
 function next(){
   if(G.round>=G.rounds.length)return ending();
-  G.p=G.rounds[G.round];G.busy=true;G.miss=0;clearHint();render(G.p);
+  G.p=G.rounds[G.round];G.busy=true;last=null;G.miss=0;clearHint();render(G.p);
   later(()=>{G.busy=false;intro()},450);
 }
 /* 這一題完成：點點亮、灑星星、說完話再換下一題 */
