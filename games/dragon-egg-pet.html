@@ -97,6 +97,30 @@ canvas#lcd{display:block;width:100%;height:auto;image-rendering:pixelated}
 @media(max-width:420px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.act{min-height:84px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* 音量按鈕（每個遊戲都一樣，改一個就要全部一起改；tests/volume.mjs 會檢查）：右上角小聲、靜音、大聲 */
+:root{--volH:60px;--volW:270px}
+.vol{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:var(--volW);height:var(--volH);display:flex;background:#fff;border-radius:30px;box-shadow:0 4px 0 rgba(0,0,0,.14);color:#2b2f45}
+.vol button{position:relative;border:0;color:inherit;flex:1;padding:0;background:none;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 13px/1.1 var(--zh);touch-action:manipulation}
+.vol button::after{content:"";position:absolute;inset:min(-12px,calc((var(--volH) - 90px)/2.5)) 0 calc((var(--volH) - 90px)*.6)} /* 看起來小，按得到的範圍至少 90px */
+.vol button:active{background:#eef0f7}
+.vol svg{width:34px;height:26px;display:block}
+.vol .lv5{display:flex;gap:3px;margin:1px 0 3px}
+.vol .lv5 i{width:8px;height:5px;border-radius:3px;background:#d5d8e4}
+.vol .lv5 i.on{background:#22a45a}
+.vol .end{opacity:.35}
+.vol .off{background:#e23d4e;color:#fff}
+.vol .off .lv5{visibility:hidden}
+.screen .bar{padding-right:calc(var(--volW) + 24px)} /* 離「再聽一次」遠一點，才不會按錯 */
+@media(orientation:landscape){.screen .cap{font-size:18px;line-height:1.35;padding:4px 14px}.screen .dots i{width:20px;height:20px}}
+@media(orientation:portrait){.screen .bar{flex-wrap:wrap}.screen .dots,.screen #stats{margin-left:auto}.screen .cap{order:9;flex:1 0 calc(100% + var(--volW) + 24px);margin-right:calc(-24px - var(--volW))}}
+</style>
+<style>
+/* 這個遊戲可以往下捲，音量按鈕跟著頁面走 */
+.vol{position:absolute}
+.top{padding-right:calc(var(--volW) + 12px - max(0px,4vw - 16px));min-height:60px}
+@media(min-width:860px){.app{padding-top:18px}}
+</style>
 </head>
 <body>
 <main class="app">
@@ -145,6 +169,49 @@ canvas#lcd{display:block;width:100%;height:auto;image-rendering:pixelated}
 <div class="veil" id="veil" hidden><div class="box" id="box"></div></div>
 
 <script>
+/* ---------- 音量（每個遊戲都一樣，改一個就要全部一起改） ----------
+   說話用 VOL.say(u)／VOL.hush()，音效接到 VOL.out(ac)，不要直接用 speechSynthesis.speak 或 ac.destination。
+   靜音時不出聲，但照樣等一段說話的時間再回報「說完了」，遊戲才會繼續往下走。 */
+const VOL={
+  GAIN:[0,.15,.3,.5,.75,1],level:4,muted:false,ac:null,node:null,fake:0,store:null,save:null,onchange:null,
+  init(store,save){ // store() 回傳遊戲的設定物件
+    const s=store();this.store=store;this.save=save;
+    if(s.vol>=1&&s.vol<=5)this.level=Math.round(s.vol);this.muted=!!s.mute;
+    const spk='<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>',ln=d=>`<path d="${d}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,ic=p=>`<svg viewBox="0 0 30 24" aria-hidden="true">${p}</svg>`;
+    this.ic={down:ic(spk+ln('M18 12h8')),up:ic(spk+ln('M18 12h8M22 8v8')),on:ic(spk+ln('M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12')),off:ic(spk+ln('M18 9l7 7M25 9l-7 7'))};
+    const el=this.el=document.createElement('div');el.className='vol';el.setAttribute('role','group');el.setAttribute('aria-label','音量');
+    el.innerHTML=`<button id="volDown">${this.ic.down}小聲</button><button id="volMute"></button><button id="volUp">${this.ic.up}大聲</button>`;
+    document.body.append(el);
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='volMute')this.set(this.level,!this.muted);else this.set(this.level+(b.id==='volUp'?1:-1),false)};
+    this.paint();
+  },
+  set(level,muted){
+    const was=this.muted;this.level=Math.max(1,Math.min(5,level));this.muted=muted;
+    const s=this.store();s.vol=this.level;s.mute=muted;this.save();this.apply();this.paint();
+    if(muted){if(!was)try{speechSynthesis.cancel()}catch(e){}}else this.ding();
+    if(this.onchange&&this.onchange())return; // 遊戲自己處理好了就回傳 true
+    const again=document.getElementById('again'),veil=document.getElementById('veil');
+    if(was&&!muted&&again&&again.offsetParent&&(!veil||veil.hidden))again.click(); // 打開聲音就把題目再說一次
+  },
+  paint(){
+    const m=this.el.querySelector('#volMute'),n=this.muted?0:this.level;
+    m.className=this.muted?'off':'';m.setAttribute('aria-label',this.muted?'打開聲音':'靜音');
+    m.innerHTML=(this.muted?this.ic.off:this.ic.on)+`<span class="lv5">${[1,2,3,4,5].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>${this.muted?'開聲音':'靜音'}`;
+    this.el.querySelector('#volDown').classList.toggle('end',n===1);this.el.querySelector('#volUp').classList.toggle('end',n===5);
+  },
+  gain(){return this.muted?0:this.GAIN[this.level]},
+  apply(){if(this.node)this.node.gain.setValueAtTime(this.gain(),this.ac.currentTime)},
+  out(ac){if(this.ac!==ac){this.ac=ac;this.node=ac.createGain();this.node.connect(ac.destination);this.apply()}return this.node},
+  /* 調音量時的試聽聲，讓大人知道現在多大聲，所以「音效」關掉時也會響 */
+  ding(){try{const ac=this.ac||new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;if(ac.state==='suspended')ac.resume();o.frequency.value=660;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0005,t+.25);o.connect(g);g.connect(this.out(ac));o.start(t);o.stop(t+.27)}catch(e){}},
+  hush(){clearTimeout(this.fake);try{speechSynthesis.cancel()}catch(e){}},
+  say(u){
+    clearTimeout(this.fake);
+    if(this.muted){this.fake=setTimeout(()=>{if(u.onend)u.onend()},400+u.text.length*(/^en/i.test(u.lang)?80:200));return}
+    u.volume=this.gain();speechSynthesis.speak(u);
+  }
+};
+
 {
 const $=id=>document.getElementById(id);
 const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -208,6 +275,7 @@ let st;
 try{st=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'null')||window.claude?.hot?.data||{})}catch(e){st=fresh()}
 if(!st.last)st.last=Date.now();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+VOL.init(()=>st,save);
 window.claude?.hot?.snapshot?.(()=>st);
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -216,8 +284,8 @@ const nm=()=>st.name||'寶寶';
 
 /* ---------- sound & speech ---------- */
 let ac=null;
-function beep(f=660,t=.08,n=1){if(!st.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f*(1+i*.25);g.gain.value=.05;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+i*(t+.03);o.start(s);o.stop(s+t)}}catch(e){}}
-function speak(t){if(!st.sound)return;try{const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[～…]/g,'，'));u.lang='zh-TW';u.rate=.9;u.pitch=1.3;s.speak(u)}catch(e){}}
+function beep(f=660,t=.08,n=1){if(!st.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f*(1+i*.25);g.gain.value=.05;o.connect(g);g.connect(VOL.out(ac));const s=ac.currentTime+i*(t+.03);o.start(s);o.stop(s+t)}}catch(e){}}
+function speak(t){if(!st.sound)return;try{VOL.hush();const u=new SpeechSynthesisUtterance(t.replace(/[～…]/g,'，'));u.lang='zh-TW';u.rate=.9;u.pitch=1.3;VOL.say(u)}catch(e){}}
 let lastSaid='';
 function say(t,quiet){$('bubble').textContent=t;lastSaid=t;if(!quiet)speak(t)}
 
@@ -424,7 +492,7 @@ function doctor(){
 
 /* ---------- modal ---------- */
 function openBox(html){$('box').innerHTML=html;$('veil').hidden=false}
-function closeBox(){$('veil').hidden=true;try{speechSynthesis.cancel()}catch(e){}}
+function closeBox(){$('veil').hidden=true;VOL.hush()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBox()});
 $('veil').onclick=e=>{if(e.target===$('veil')||e.target.closest('.x'))closeBox()};
 const head=t=>`<div class="boxHead"><h2>${t}</h2><button class="x" aria-label="關閉">×</button></div>`;
@@ -488,10 +556,10 @@ function endGame(){
 $('acts').onclick=e=>{const b=e.target.closest('.act');if(!b)return;beep(600,.04);({feed:openFeed,clean:openClean,play:openPlay,sleep,doctor,hug})[b.dataset.a]();paintUI();save()};
 $('lcdBox').onclick=()=>{talk();paintUI();save()};
 document.querySelectorAll('.key').forEach(k=>k.onclick=()=>{k.dataset.k==='hug'?hug():talk();paintUI();save()});
-$('sndBtn').onclick=()=>{st.sound=!st.sound;try{speechSynthesis.cancel()}catch(e){}paintUI();save()};
+$('sndBtn').onclick=()=>{st.sound=!st.sound;VOL.hush();paintUI();save()};
 $('speedBtn').onclick=()=>{st.speed=st.speed>1?1:10;paintUI();save()};
 let armed=0;
-$('resetBtn').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('resetBtn').textContent='再按一次就會重新開始';return}const snd=st.sound;st=fresh();st.sound=snd;armed=0;$('resetBtn').textContent='重新開始（換一顆新蛋）';save();paintUI();say('新的一顆龍蛋！點點螢幕幫我孵出來吧。')};
+$('resetBtn').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('resetBtn').textContent='再按一次就會重新開始';return}const {sound,vol,mute}=st;st=Object.assign(fresh(),{sound,vol,mute});armed=0;$('resetBtn').textContent='重新開始（換一顆新蛋）';save();paintUI();say('新的一顆龍蛋！點點螢幕幫我孵出來吧。')};
 
 catchUp();
 let lastNeed='',quietT=0;

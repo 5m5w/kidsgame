@@ -103,6 +103,30 @@ svg{display:block;overflow:visible}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* 音量按鈕（每個遊戲都一樣，改一個就要全部一起改；tests/volume.mjs 會檢查）：右上角小聲、靜音、大聲 */
+:root{--volH:60px;--volW:270px}
+.vol{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:var(--volW);height:var(--volH);display:flex;background:#fff;border-radius:30px;box-shadow:0 4px 0 rgba(0,0,0,.14);color:#2b2f45}
+.vol button{position:relative;border:0;color:inherit;flex:1;padding:0;background:none;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 13px/1.1 var(--zh);touch-action:manipulation}
+.vol button::after{content:"";position:absolute;inset:min(-12px,calc((var(--volH) - 90px)/2.5)) 0 calc((var(--volH) - 90px)*.6)} /* 看起來小，按得到的範圍至少 90px */
+.vol button:active{background:#eef0f7}
+.vol svg{width:34px;height:26px;display:block}
+.vol .lv5{display:flex;gap:3px;margin:1px 0 3px}
+.vol .lv5 i{width:8px;height:5px;border-radius:3px;background:#d5d8e4}
+.vol .lv5 i.on{background:#22a45a}
+.vol .end{opacity:.35}
+.vol .off{background:#e23d4e;color:#fff}
+.vol .off .lv5{visibility:hidden}
+.screen .bar{padding-right:calc(var(--volW) + 24px)} /* 離「再聽一次」遠一點，才不會按錯 */
+@media(orientation:landscape){.screen .cap{font-size:18px;line-height:1.35;padding:4px 14px}.screen .dots i{width:20px;height:20px}}
+@media(orientation:portrait){.screen .bar{flex-wrap:wrap}.screen .dots,.screen #stats{margin-left:auto}.screen .cap{order:9;flex:1 0 calc(100% + var(--volW) + 24px);margin-right:calc(-24px - var(--volW))}}
+</style>
+<style>
+/* 字幕要讓出音量按鈕的位置 */
+:root{--volH:92px}
+.cap{flex-wrap:wrap;gap:0 .5em;align-content:center}
+@media(orientation:landscape){.cap em{font-size:clamp(24px,2.8vw,34px)}.dots{gap:4px}.screen .dots i{width:16px;height:16px}.card .big{width:116px;height:116px}}
+</style>
 </head>
 <body>
 <section class="screen home" id="home">
@@ -131,6 +155,49 @@ svg{display:block;overflow:visible}
 <div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
 
 <script>
+/* ---------- 音量（每個遊戲都一樣，改一個就要全部一起改） ----------
+   說話用 VOL.say(u)／VOL.hush()，音效接到 VOL.out(ac)，不要直接用 speechSynthesis.speak 或 ac.destination。
+   靜音時不出聲，但照樣等一段說話的時間再回報「說完了」，遊戲才會繼續往下走。 */
+const VOL={
+  GAIN:[0,.15,.3,.5,.75,1],level:4,muted:false,ac:null,node:null,fake:0,store:null,save:null,onchange:null,
+  init(store,save){ // store() 回傳遊戲的設定物件
+    const s=store();this.store=store;this.save=save;
+    if(s.vol>=1&&s.vol<=5)this.level=Math.round(s.vol);this.muted=!!s.mute;
+    const spk='<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>',ln=d=>`<path d="${d}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,ic=p=>`<svg viewBox="0 0 30 24" aria-hidden="true">${p}</svg>`;
+    this.ic={down:ic(spk+ln('M18 12h8')),up:ic(spk+ln('M18 12h8M22 8v8')),on:ic(spk+ln('M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12')),off:ic(spk+ln('M18 9l7 7M25 9l-7 7'))};
+    const el=this.el=document.createElement('div');el.className='vol';el.setAttribute('role','group');el.setAttribute('aria-label','音量');
+    el.innerHTML=`<button id="volDown">${this.ic.down}小聲</button><button id="volMute"></button><button id="volUp">${this.ic.up}大聲</button>`;
+    document.body.append(el);
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='volMute')this.set(this.level,!this.muted);else this.set(this.level+(b.id==='volUp'?1:-1),false)};
+    this.paint();
+  },
+  set(level,muted){
+    const was=this.muted;this.level=Math.max(1,Math.min(5,level));this.muted=muted;
+    const s=this.store();s.vol=this.level;s.mute=muted;this.save();this.apply();this.paint();
+    if(muted){if(!was)try{speechSynthesis.cancel()}catch(e){}}else this.ding();
+    if(this.onchange&&this.onchange())return; // 遊戲自己處理好了就回傳 true
+    const again=document.getElementById('again'),veil=document.getElementById('veil');
+    if(was&&!muted&&again&&again.offsetParent&&(!veil||veil.hidden))again.click(); // 打開聲音就把題目再說一次
+  },
+  paint(){
+    const m=this.el.querySelector('#volMute'),n=this.muted?0:this.level;
+    m.className=this.muted?'off':'';m.setAttribute('aria-label',this.muted?'打開聲音':'靜音');
+    m.innerHTML=(this.muted?this.ic.off:this.ic.on)+`<span class="lv5">${[1,2,3,4,5].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>${this.muted?'開聲音':'靜音'}`;
+    this.el.querySelector('#volDown').classList.toggle('end',n===1);this.el.querySelector('#volUp').classList.toggle('end',n===5);
+  },
+  gain(){return this.muted?0:this.GAIN[this.level]},
+  apply(){if(this.node)this.node.gain.setValueAtTime(this.gain(),this.ac.currentTime)},
+  out(ac){if(this.ac!==ac){this.ac=ac;this.node=ac.createGain();this.node.connect(ac.destination);this.apply()}return this.node},
+  /* 調音量時的試聽聲，讓大人知道現在多大聲，所以「音效」關掉時也會響 */
+  ding(){try{const ac=this.ac||new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;if(ac.state==='suspended')ac.resume();o.frequency.value=660;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0005,t+.25);o.connect(g);g.connect(this.out(ac));o.start(t);o.stop(t+.27)}catch(e){}},
+  hush(){clearTimeout(this.fake);try{speechSynthesis.cancel()}catch(e){}},
+  say(u){
+    clearTimeout(this.fake);
+    if(this.muted){this.fake=setTimeout(()=>{if(u.onend)u.onend()},400+u.text.length*(/^en/i.test(u.lang)?80:200));return}
+    u.volume=this.gain();speechSynthesis.speak(u);
+  }
+};
+
 {
 const $=s=>document.querySelector(s);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -201,8 +268,9 @@ const PARROT='<svg class="parrot" viewBox="-6 -8 172 178" preserveAspectRatio="x
 const KEY='parrot-english-v1';let S={stickers:[],sound:true,sfx:true,pitch:1,voice:'',enVoice:'',last:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+VOL.init(()=>S,save);
 let ac=null;
-function notes(fs,d=.18,type='sine',vol=.05,gap=.11){if(!S.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)})}catch(e){}}
+function notes(fs,d=.18,type='sine',vol=.05,gap=.11){if(!S.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(VOL.out(ac));o.start(t);o.stop(t+d+.02)})}catch(e){}}
 const pop=()=>notes([784],.12),yay=()=>notes([523,659,784,1047],.32,'sine',.05,.12),boo=()=>notes([392,330],.22,'triangle',.04,.14);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PLACE={TW:'台灣',HK:'香港',CN:'中國',US:'美國',GB:'英國',AU:'澳洲',CA:'加拿大',IN:'印度',IE:'愛爾蘭',ZA:'南非',NZ:'紐西蘭'};
@@ -226,7 +294,7 @@ function fill(sel,list,cur){$(sel).innerHTML=list.length?list.map(v=>`<option va
 /* 依序說中文和英文：'中文'、{en:'英文'}、數字是停頓毫秒、函式是輪到時要做的事。
    說到一半有新的動作，舊的就作廢（turn 會改變）。英文是題目，關掉「說話」時還是會唸。 */
 let turn=0,curU=null;
-function hush(){turn++;try{speechSynthesis.cancel()}catch(e){}$('#talker').classList.remove('talk');document.querySelectorAll('.say').forEach(e=>e.classList.remove('say'))}
+function hush(){turn++;VOL.hush();$('#talker').classList.remove('talk');document.querySelectorAll('.say').forEach(e=>e.classList.remove('say'))}
 function talk(parts,done){
   hush();const my=turn,g=G;let i=0;
   const step=()=>{
@@ -243,7 +311,7 @@ function talk(parts,done){
       const u=curU=new SpeechSynthesisUtterance(text),v=en?enVoice:zhVoice;
       u.lang=v?v.lang:en?'en-US':'zh-TW';if(v)u.voice=v;u.rate=en?.8:.85;u.pitch=S.pitch;
       u.onend=go;u.onerror=()=>setTimeout(go,900);
-      speechSynthesis.speak(u);
+      VOL.say(u);
     }catch(e){}
     setTimeout(go,2000+text.length*(en?170:300)); // 裝置沒有回報說完時也會繼續
   };
@@ -251,7 +319,8 @@ function talk(parts,done){
 }
 const E=t=>({en:t});
 const big=t=>t[0].toUpperCase()+t.slice(1);
-const cap=(en,zh)=>{$('#cap').innerHTML=(en?`<em lang="en">${en}</em>`:'')+(zh?`<span>${zh}</span>`:'')};
+let recap=null; // 字幕是題目或說明時，切換靜音要重寫一次；是回饋時不要蓋掉
+const cap=(en,zh)=>{recap=null;$('#cap').innerHTML=(en?`<em lang="en">${en}</em>`:'')+(zh?`<span>${zh}</span>`:'')};
 
 function setupSettings(){
   const sample=()=>talk(['你好，我是鸚鵡！',E("Hello! Let's play!")]);
@@ -331,7 +400,8 @@ const pc=i=>$(`#tray .pc[data-i="${i}"]`);
 const at=o=>pc(G.cards.findIndex(x=>same(x,o)));
 
 /* 先認識：每張圖都點過、聽過英文，才開始出題 */
-function meet(){cap('','點點看，聽聽英文怎麼說');talk([G.lv?'先聽聽看英文怎麼說，每一張都點一下！':'先來認識動物！點一下，聽聽英文怎麼說。'])}
+function capMeet(){cap('',VOL.muted?'靜音中，點圖片，請爸媽唸英文':'點點看，聽聽英文怎麼說');recap=capMeet}
+function meet(){capMeet();talk([G.lv?'先聽聽看英文怎麼說，每一張都點一下！':'先來認識動物！點一下，聽聽英文怎麼說。'])}
 function meetTap(i){
   const g=G,o=g.cards[i],en=enOf(o);
   g.heard.add(i);const all=g.heard.size===g.cards.length;
@@ -349,9 +419,12 @@ function nextQ(){
 }
 function ask(before=[]){
   const t=G.qs[G.i].t,q=question(t);
-  if(!before.length)cap(q);
-  talk([...before,()=>cap(q),...(G.lv===0&&!before.length?[E(enOf(t)),250]:[]),{en:q}]);
+  if(!before.length)capQ();
+  talk([...before,capQ,...(G.lv===0&&!before.length?[E(enOf(t)),250]:[]),{en:q}]);
 }
+/* 靜音時沒有聲音可以聽，請爸媽把字幕的英文唸出來 */
+function capQ(){cap(question(G.qs[G.i].t),VOL.muted?'靜音中，請爸媽唸給孩子聽':'');recap=capQ}
+VOL.onchange=()=>{if(G&&recap)recap()};
 function repeat(){
   if(!G||G.busy)return;
   if(G.i<0)meet();else ask();

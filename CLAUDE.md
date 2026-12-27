@@ -15,6 +15,7 @@
 
 - **首頁**：標題、等級按鈕（幼幼班 2–3 歲／小班 3–4 歲／中班 4–5 歲，個別遊戲可不同）、聲音設定列、貼紙簿、玩法說明。
 - **聲音設定列**（各遊戲一樣）：說話的聲音（列出裝置上的中文語音）、音調（自然／可愛／低沉）、說話開關、音效開關。設定存在各遊戲自己的 localStorage key。
+- **音量按鈕**（各遊戲一模一樣）：右上角固定有「小聲／靜音／大聲」，首頁、遊戲中、結束卡片都按得到。共用的一段 CSS 和 `VOL` 程式直接複製到新遊戲，要改就全部一起改。說話用 `VOL.say(u)`、停止用 `VOL.hush()`、音效接 `VOL.out(ac)`，不可以直接用 `speechSynthesis.speak` 或 `ac.destination`。靜音時遊戲要能照常往下走。
 - **遊戲畫面**：上方列有回首頁、語音字幕、進度點點、再聽一次。
 - **結束卡片**：貼紙 + 「爸媽可以這樣陪玩」建議 + 再玩一次／回首頁。
 - **計時器要防呆**：回首頁後再開新局時，舊的 setTimeout 不能跑進新局。寫法：`const g=G; setTimeout(()=>{ if(G!==g) return; ... })`。
@@ -53,7 +54,7 @@
 
 ## 測試
 
-- `npm install` 之後執行 `npm test`：每個遊戲用 iPad 橫向和直向開啟、點第一個等級，檢查沒有 JavaScript 錯誤，截圖放在 `tests/shots/`。`tests/bunny-tidy.mjs` 另外把兔兔整理房間三個等級完整玩一次，`tests/parrot-english.mjs` 同樣玩一次鸚鵡說英文。
+- `npm install` 之後執行 `npm test`：每個遊戲用 iPad 橫向和直向開啟、點第一個等級，檢查沒有 JavaScript 錯誤，截圖放在 `tests/shots/`。`tests/bunny-tidy.mjs` 另外把兔兔整理房間三個等級完整玩一次，`tests/parrot-english.mjs` 同樣玩一次鸚鵡說英文。`tests/volume.mjs` 檢查每個遊戲的音量按鈕。
 - 做完或修改遊戲後，請 `reviewer` 子代理審查，再交給使用者。
 
 ## 上架計畫
