@@ -223,7 +223,7 @@ function renderHome(){
   $('#stk').innerHTML=st.length?st.map(t=>sticker(t)).join(''):'<span style="color:var(--sub);font-weight:600">完成一輪就能拿到貼紙！</span>';
 }
 $('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(b){pop();start(+b.dataset.l)}};
-$('#homeBtn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}G=null;clearTimeout(tmr);renderHome();show('home')};
+$('#homeBtn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}G=null;stopTmr();renderHome();show('home')};
 $('#again').onclick=()=>speak(line);
 
 /* fly */
@@ -232,15 +232,18 @@ function fly(a,b,html,done){
   d.className='flyer';d.innerHTML=html;Object.assign(d.style,{left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',height:ra.height+'px'});
   document.body.appendChild(d);
   if(!d.animate||reduce){d.remove();done&&done();return}
-  const dx=rb.left+rb.width/2-ra.left-ra.width/2,dy=rb.top+rb.height/2-ra.top-ra.height/2,s=Math.max(.2,Math.min(1.2,rb.width/(ra.width*.8)));
+  const g=G,dx=rb.left+rb.width/2-ra.left-ra.width/2,dy=rb.top+rb.height/2-ra.top-ra.height/2,s=Math.max(.2,Math.min(1.2,rb.width/(ra.width*.8)));
   const an=d.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-70}px) scale(${(1+s)/2+.08})`},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:500,easing:'ease-in-out'});
-  an.onfinish=()=>{d.remove();done&&done()};
+  an.onfinish=()=>{d.remove();if(G!==g)return;done&&done()};
 }
 
 /* game */
 let G=null,tmr=0;
+/* 遊戲裡的計時器都用 later：同時只會有一個，而且換局後舊的不會執行 */
+function stopTmr(){clearTimeout(tmr);tmr=0}
+function later(fn,ms){const g=G;stopTmr();tmr=setTimeout(()=>{if(G!==g)return;fn()},ms)}
 const praise=()=>pick(['對了！','好棒！','答對了！','太厲害了！']);
-function start(lv){G={lv,round:0,used:[]};$('#dots').innerHTML='<i></i>'.repeat(3);show('game');newTrain()}
+function start(lv){stopTmr();G={lv,round:0,used:[]};$('#dots').innerHTML='<i></i>'.repeat(3);show('game');newTrain()}
 function rotFor(t){if(t==='triangle')return pick([0,90,180,270]);if(t==='rect')return pick([0,90]);if(t==='star'||t==='heart')return r(-25,25);return 0}
 function holeBox(t,s){const b={circle:[70,70],square:[68,68],triangle:[76,68],rect:[104,60],star:[74,74],heart:[72,68]}[t];return[b[0]*s,b[1]*s]}
 function newTrain(){
@@ -256,8 +259,9 @@ function newTrain(){
     G.pic=pic;G.filled=pic.parts.map(()=>false);G.phase='build';
     tr.innerHTML=`<div class="loco">${locoSVG()}</div><div class="car board">${boardSVG(pic)}</div>`;
   }
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{tr.className='train moving';toot();
-    tmr=setTimeout(()=>{tr.classList.remove('moving');G.lv<2?ask():askPic()},reduce?50:1750)}));
+  const g=G;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(G!==g)return;tr.className='train moving';toot();
+    later(()=>{tr.classList.remove('moving');G.lv<2?ask():askPic()},reduce?50:1750)}));
 }
 function ask(){
   document.querySelectorAll('.car').forEach(e=>e.classList.toggle('cur',+e.dataset.i===G.cur));
@@ -284,8 +288,8 @@ $('#tray').onclick=e=>{
     b.classList.add('used');
     fly(b,slot,b.innerHTML,()=>{slot.innerHTML=shp(c.t,100-c.w/2,80-c.h/2,c.w,c.h,c.rot,fillA(col));carEl.classList.remove('cur');slot.classList.add('glow');tone(660,.1,'triangle',2);
       c.done=true;G.cur++;
-      if(G.cur<G.cars.length){say(`${praise()}是${SH[t]}！`);setTimeout(()=>{G.busy=false;ask()},1300)}
-      else{say(`${praise()}是${SH[t]}！車廂都放好了，嘟嘟～出發囉！`);setTimeout(depart,1800)}
+      if(G.cur<G.cars.length){say(`${praise()}是${SH[t]}！`);later(()=>{G.busy=false;ask()},1300)}
+      else{say(`${praise()}是${SH[t]}！車廂都放好了，嘟嘟～出發囉！`);later(depart,1800)}
     });
   }else{
     const pic=G.pic,idx=pic.parts.findIndex((p,i)=>p[0]===t&&!G.filled[i]);
@@ -293,7 +297,7 @@ $('#tray').onclick=e=>{
     G.busy=true;pop();G.filled[idx]=true;
     const g=document.querySelector(`.part[data-i="${idx}"]`),p=pic.parts[idx];
     fly(b,g,piece(t,p[6],p[5]),()=>{g.innerHTML=shp(p[0],p[1],p[2],p[3],p[4],p[5],fillA(p[6]));tone(660,.08);G.busy=false;
-      if(G.filled.every(Boolean)){G.busy=true;yay();document.querySelector('.car.board svg').classList.add('glow');say(`哇！拼好了，是一${pic.mw}${pic.n}！`);setTimeout(askCount,2200)}
+      if(G.filled.every(Boolean)){G.busy=true;yay();document.querySelector('.car.board svg').classList.add('glow');say(`哇！拼好了，是一${pic.mw}${pic.n}！`);later(askCount,2200)}
       else speak(SH[t]);
     });
   }
@@ -309,13 +313,13 @@ function askCount(){
 function answerCount(b){
   const v=+b.dataset.v,{t,n}=G.count;
   if(v!==n){shake(b);boo();return say(`再數一次，一個一個指著數。${SH[t]}有幾${MW(t)}？`)}
-  G.busy=true;b.classList.add('ok');yay();say(`對了！${n===2?'兩':ZH[n]}${MW(t)}${SH[t]}。${G.pic.n}要出發囉！`);setTimeout(depart,2000);
+  G.busy=true;b.classList.add('ok');yay();say(`對了！${n===2?'兩':ZH[n]}${MW(t)}${SH[t]}。${G.pic.n}要出發囉！`);later(depart,2000);
 }
 function shake(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
 function depart(){
   G.round++;$('#dots').children[G.round-1].classList.add('on');
   const tr=$('#train');$('#tray').innerHTML='';toot();tr.className='train moving leave';
-  tmr=setTimeout(()=>{G.busy=false;newTrain()},reduce?50:2000);
+  later(()=>{G.busy=false;newTrain()},reduce?50:2000);
 }
 function finish(){
   const t=pick(T2);S.stickers.push(t);save();yay();
