@@ -150,7 +150,14 @@ function installPlayer() {
     if (one('.bin')) return rotate(all(one('.ch.sel') ? '.bin' : '.ch:not(.gone)'), tap);
     rotate(all('.ch:not(.gone), .g, .coin'), tap);
   };
+  const fresh = () => {   // 松鼠分果果之後的新遊戲：有提示就跟著點，要按確認的每四下按一次
+    if (one('.hint')) return tap(one('.hint'));
+    if (one('#done') && turn % 4 === 3) { turn++; return tap(one('#done')); }
+    const list = all('.ch:not(.gone), .give, .plate, .spot:not(.used), .cell, #go');   // 不照固定間隔輪流，才不會每次都在說話時點到同一個
+    tap(list[Math.floor(turn++ * 1.618) % list.length]);
+  };
   window.__playOnce = () => {
+    if (one('html[data-kit]')) return fresh();
     if (one('#crocBox')) return one('#next').hidden ? rotate(all('.num'), tap) : tap(one('#next'));
     if (one('#boxes')) return tidy();
     if (one('#cards, #src')) return life();
