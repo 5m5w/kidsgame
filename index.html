@@ -241,9 +241,9 @@ function hush() {
   $$('.now').forEach(e => e.classList.remove('now'));
 }
 // 依序唸出 [文字, 要跳動的卡片]；換畫面後 turn 會改變，舊的就不再往下唸
-function read(list) {
+function read(list, once) {
   hush();
-  if (!on) return;
+  if (!(on || once) || !('speechSynthesis' in window)) return;
   const mine = turn;
   const next = i => {
     if (turn !== mine) return;
@@ -264,12 +264,16 @@ function read(list) {
   next(0);
 }
 const view = () => $$('.room').find(r => !r.hidden) || $('#home');
-function readView() {
+function readView(once) {
   const v = view(), name = v.dataset.name;
   const intro = !name ? '今天玩什麼？' : v.classList.contains('empty') ? name + '遊戲還在準備喔！先去別的地方玩吧。' : name + '！你想玩哪一個？';
-  read([[intro], ...$$('[data-say]', v).map(e => [e.dataset.say, e])]);
+  read([[intro], ...$$('[data-say]', v).map(e => [e.dataset.say, e])], once);
 }
+// 剛換畫面時先不收點擊，孩子連點兩下才不會直接跳進下一層
+let shownAt = -1e4;
+addEventListener('click', e => { if (performance.now() - shownAt < 600) { e.preventDefault(); e.stopPropagation(); } }, true);
 function show(talk) {
+  if (talk) shownAt = performance.now();
   const room = document.getElementById('room-' + location.hash.slice(1));
   $$('.room').forEach(r => r.hidden = r !== room);
   $('#home').hidden = !!room;
@@ -282,7 +286,7 @@ function paint() {
   try { localStorage.setItem(KEY, on ? 'talk' : 'quiet'); } catch (e) {}
 }
 $('#voice').onclick = () => { on = !on; paint(); read([['我會說話喔！']]); };
-$$('.listen').forEach(b => b.onclick = () => { on = true; paint(); readView(); });
+$$('.listen').forEach(b => b.onclick = () => readView(true)); // 靜音時按喇叭只唸這一次，不改設定
 addEventListener('hashchange', () => show(true));
 addEventListener('pagehide', hush);
 paint(); show(false);
