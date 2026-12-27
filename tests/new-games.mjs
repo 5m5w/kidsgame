@@ -10,9 +10,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const shots = resolve(root, 'tests/shots');
 mkdirSync(shots, { recursive: true });
 const sizes = [[1180, 820], [1024, 768], [820, 1180]];
-const rounds = { 'squirrel-share': [5, 4, 4], 'monster-maker': [6, 6, 3], 'monkey-moves': [5, 6, 5], 'hamster-hide': [5, 6, 6], 'mouse-maze': [4, 4, 4], 'penguin-freeze': [3, 3, 3] };
+const rounds = { 'squirrel-share': [5, 4, 4], 'monster-maker': [6, 6, 3], 'monkey-moves': [5, 6, 5], 'hamster-hide': [5, 6, 6], 'mouse-maze': [4, 4, 4], 'penguin-freeze': [3, 3, 3],
+  'ladybug-dots': [5, 5, 5], 'icecream-bear': [5, 5, 5], 'letter-train': [5, 5, 5], 'panda-puzzle': [4, 3, 3], 'hedgehog-catch': [3, 3, 3], 'kangaroo-safety': [5, 3, 5] };
 const names = Object.keys(rounds);
-const CHOICES = '.ch:not(.gone), .give, .plate, .spot:not(.used), .cell, #go';
+const CHOICES = '.ch:not(.gone), .give, .plate, .spot:not(.used), .cell, #go, .slot[data-i]:not(.full), .col, .fr, .thing:not(.done)';
 
 function fakeSpeech() {
   const said = window.said = [];
@@ -91,7 +92,7 @@ async function play(g, lv, w, h) {
       if (wrong !== null) {
         if (++misses === 1 && await page.$('.hint')) bad.push('第一次答錯就亮出答案');
         await settle(page);
-        if (['monster-maker', 'monkey-moves', 'hamster-hide'].includes(g) && !(await heard(page)).includes('這是')) bad.push('答錯時沒有說點的是什麼');
+        if (['monster-maker', 'monkey-moves', 'hamster-hide', 'icecream-bear', 'letter-train', ...(lv < 2 ? ['kangaroo-safety'] : [])].includes(g) && !(await heard(page)).includes('這是')) bad.push('答錯時沒有說點的是什麼');
       }
       await settle(page);
       if (i % 3 === 0) bad.push(...await measure(page));
@@ -126,18 +127,23 @@ async function restart(g) {
     await page.click(`.lv[data-l="${lv}"]`);
     await page.clock.runFor(20000);
     if (await done(page)) bad.push('舊計時器跑進新局');
-    if (await page.$$eval('.spark, .flyer, .ch.gone, .ch.done, .spot.done, .spot.used, .slot.full', a => a.length)) bad.push('上一局的東西留在新局');
+    if (await page.$$eval('.spark, .flyer, .ch.gone, .ch.done, .slot.full, .thing.done, .spot.done, .spot.used, .slot.full', a => a.length)) bad.push('上一局的東西留在新局');
     // 動作做到一半就離開
     await tap(page, 0); await page.click('#homeBtn'); await page.clock.runFor(5000);
     if (await page.isVisible('#game')) bad.push('離開後又跳回遊戲');
   }
-  // 靜音、關掉說話、中途按「再聽一次」，也能玩完一局
-  await page.click('#voiceBtn'); await page.click('#volMute'); await page.click('.lv[data-l="0"]');
-  for (let i = 0; i < 400 && !await page.isVisible('#veil'); i++) {
-    if (i % 25 === 9) await page.click('#again', { force: true }).catch(() => {});
-    await tap(page, i + Math.floor(i / 5)); await page.clock.runFor(g === 'penguin-freeze' ? 600 : 1500);
+  // 靜音、關掉說話、答錯時和中途按「再聽一次」，每個等級都要玩得完
+  await page.click('#voiceBtn'); await page.click('#volMute');
+  for (const lv of [0, 1, 2]) {
+    await page.click(`.lv[data-l="${lv}"]`);
+    for (let i = 0; i < 600 && !await page.isVisible('#veil'); i++) {
+      const wrong = await tap(page, Math.floor(i * 1.618));
+      if (i % 25 === 9 || (wrong !== null && i % 3 === 0)) { await page.clock.runFor(300); await page.click('#again', { force: true }).catch(() => {}); }
+      await page.clock.runFor(g === 'penguin-freeze' ? 600 : 1500);
+    }
+    if (!await page.isVisible('#veil')) { bad.push(`等級 ${lv + 1} 關掉說話後玩不完`); await page.evaluate(() => document.querySelector('#homeBtn').click()); }
+    else { await page.clock.runFor(1000); await page.click('#toHome'); }
   }
-  if (!await page.isVisible('#veil')) bad.push('關掉說話後玩不完');
   await page.close();
   report(`${g} 重開一局、關掉說話`, bad);
 }
