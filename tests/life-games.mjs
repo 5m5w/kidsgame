@@ -182,12 +182,24 @@ async function noCounting() {
     if (!await heard(page)) bad.push('按下確認沒有說結果');
     await page.click('#homeBtn');
   }
-  // 前四題（到 11 至 13 元）全部用一元付，也要能付對，而且句子要完整
+  // 售價抽到最高（最後一題 17 元）、全部用一元付，也要能付對，而且句子要完整
+  await page.evaluate(() => { Math.random = () => .999; });
   await page.click('.lv[data-l="2"]');
   await page.clock.runFor(700);
-  for (let n = 0; n < 4; n++) {
+  const put = async () => { await page.locator('.coin').first().click(); await page.clock.runFor(500); };
+  for (let n = 0; n < 5; n++) {
     const price = parseInt(await page.textContent('.price'));
-    for (let i = 0; i < Math.min(price, 16); i++) { await page.locator('.coin').first().click(); await page.clock.runFor(500); }
+    if (n === 4 && price !== 17) bad.push('最後一題不是最高的售價');
+    if (n === 0) {
+      await put(); await put(); await hush(page); await page.click('#done');
+      if (!(await heard(page)).startsWith('你放了兩元')) bad.push('兩元說錯了：' + await heard(page));
+      await page.locator('.tray button').first().click(); await page.locator('.tray button').first().click();
+    }
+    for (let i = 0; i < price + (n === 4); i++) await put();
+    if (n === 4) { // 盤子放到最滿：三種尺寸都放得下，多的可以拿回來
+      for (const [w, h] of sizes) { await page.setViewportSize({ width: w, height: h }); bad.push(...await measure(page)); }
+      await page.locator('.tray button').first().click();
+    }
     await hush(page);
     await page.click('#done');
     if (!/^[一二兩三四五六七八九十]+個一元，一共[一二三四五六七八九十]+元，剛剛好！$/.test(await heard(page))) bad.push('付錢的句子不對：' + await heard(page));

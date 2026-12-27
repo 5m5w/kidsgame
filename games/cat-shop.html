@@ -349,7 +349,7 @@ function paintGot(){
   el.innerHTML=p.got.map((k,i)=>`<button data-i="${i}" aria-label="拿回去：${p.type==='pay'?num(k)+'元':GD[k].n}">${p.type==='pay'?coin(k):art(k)}</button>`).join('');
 }
 const srcEl=k=>$(`#src [data-k="${k}"]`);
-const MAX=8;
+const MAX=8,COINS=18; // 籃子放幾個、盤子放幾個硬幣；COINS 要比最高的售價多，全部放一元也付得完
 function intro(){
   const p=G.p;
   if(p.type==='pay')return say(`${GD[p.k].n}要${num(p.price)}元。請拿剛剛好${num(p.price)}元來付錢！`);
@@ -373,7 +373,7 @@ function add(b){
       g.busy=false;say(`買到${GD[k].n}了！還有${GD[p.want.find(w=>!p.got.includes(w.k)).k].n}。`);
     });
   }
-  if(p.got.length>=(p.type==='pay'?MAX*2:MAX)){shake($('#got'));return say(p.type==='pay'?'盤子放滿了！點盤子裡的硬幣，可以拿回來。':'籃子裝滿了！點籃子裡的東西，可以放回去。')}
+  if(p.got.length>=(p.type==='pay'?COINS:MAX)){shake($('#got'));return say(p.type==='pay'?'盤子放滿了！點盤子裡的硬幣，可以拿回來。':'籃子裝滿了！點籃子裡的東西，可以放回去。')}
   g.busy=true;pop();
   fly(b,$('#got'),p.type==='pay'?coin(k):art(k),()=>{if(G!==g)return;p.got.push(k);if(p.type==='pay')p.got.sort((a,b)=>b-a);paintGot();g.busy=false;hintNext()});
   if(!p.told){p.told=true;say(p.type==='pay'?`這是${num(k)}元。放好了，就按「付錢」。`:`${GD[k].n}放進籃子。拿好了，就按「買好了」。`)}
@@ -391,7 +391,7 @@ function hintNext(){
     const d=p.price-sum(p.got);
     if(!d)return;
     if(d<0)return glow(bad(p.got.findIndex(v=>v<=-d)<0?p.got.length-1:p.got.findIndex(v=>v<=-d)));
-    if(p.got.length>=MAX*2)return glow(bad(p.got.length-1));
+    if(p.got.length>=COINS)return glow(bad(p.got.length-1));
     return glow(srcEl([...p.coins].reverse().find(v=>v<=d)));
   }
   const extra=p.got.findIndex(k=>{const w=p.want.find(w=>w.k===k);return!w||have(p,k)>w.n});
@@ -405,7 +405,7 @@ function check(){
   if(p.type==='pay'){
     const s=sum(p.got);
     if(s===p.price)return win(p.got.length>1?`${coinsText(p.got)}，一共${num(s)}元，剛剛好！`:`${num(s)}元，剛剛好！`);
-    return no(`你放了${s>20?'好多錢':num(s)+'元'}，${GD[p.k].n}要${num(p.price)}元，${s<p.price?'還不夠喔。':'太多了，拿一些回來。'}`);
+    return no(`你放了${s>20?'好多錢':cn(s)+'元'}，${GD[p.k].n}要${num(p.price)}元，${s<p.price?'還不夠喔。':'太多了，拿一些回來。'}`);
   }
   const x=p.got.find(k=>!p.want.some(w=>w.k===k));
   if(x)return no(`籃子裡有${GD[x].n}，清單上沒有喔！點一下，把它放回去。`);
