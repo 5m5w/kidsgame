@@ -54,7 +54,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1f
 .room>.hill{left:-10%;right:-10%;height:25vh}
 .games,.soon{position:relative;z-index:2;align-self:center;padding:0 24px 3vh 12px}
 .games{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.n1,.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.n1{grid-template-columns:minmax(0,460px);justify-content:center}
+.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .game{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 12px 18px;border-radius:34px;background:#fff;text-align:center;box-shadow:0 8px 0 rgba(35,35,80,.2)}
 .game:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(35,35,80,.2)}
 .art{width:100%;height:clamp(150px,36vh,310px);display:flex;align-items:center;justify-content:center;gap:4px;padding:12px;border-radius:24px;overflow:hidden;background:color-mix(in srgb,var(--c) 26%,#fff)}
@@ -146,16 +147,11 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1f
   </div>
   <i class="hill"></i>
 </section>
-<section class="room empty" id="room-english" data-name="英文" style="--c:#ffc928;--d:#f0a800" hidden>
+<section class="room" id="room-english" data-name="英文" style="--c:#ffc928;--d:#f0a800" hidden>
   <header><a class="btn" href="#home" aria-label="回到選單"><svg aria-hidden="true"><use href="#i-home"/></svg></a><h2 tabindex="-1">英文</h2><button class="btn listen" type="button" aria-label="聽一聽"><svg aria-hidden="true"><use href="#i-ear"/></svg></button></header>
   <div class="friend"><svg class="pal" aria-hidden="true"><use href="#parrot"/></svg></div>
-  <div class="soon"><p>英文遊戲還在準備喔！<br>先去別的地方玩吧</p>
-    <div class="others">
-      <a class="mini" href="#math" data-say="數學" style="--c:#ff6b4a;--d:#e24f30"><b>數學</b><svg class="pal" aria-hidden="true"><use href="#bear"/></svg></a>
-      <a class="mini" href="#logic" data-say="邏輯" style="--c:#34bf6e;--d:#1f9d54"><b>邏輯</b><svg class="pal" aria-hidden="true"><use href="#bunny"/></svg></a>
-      <a class="mini" href="#action" data-say="反應" style="--c:#2f9bf5;--d:#1a7bd0"><b>反應</b><svg class="pal" aria-hidden="true"><use href="#frog"/></svg></a>
-      <a class="mini" href="#life" data-say="生活應用" style="--c:#9b6bf0;--d:#7c49d6"><b>生活應用</b><svg class="pal" aria-hidden="true"><use href="#elephant"/></svg></a>
-    </div>
+  <div class="games n1">
+    <a class="game" href="games/parrot-english.html" data-say="鸚鵡說英文"><span class="art a-parrot-english"><svg aria-hidden="true"><use href="#cat"/></svg><svg aria-hidden="true"><use href="#ball"/></svg></span><b>鸚鵡說英文</b><small>聽英文找圖片<br>2–5 歲</small></a>
   </div>
   <i class="hill"></i>
 </section>

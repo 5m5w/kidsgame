@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/smoke.mjs && node tests/bunny-tidy.mjs"
+    "test": "node tests/smoke.mjs && node tests/bunny-tidy.mjs && node tests/parrot-english.mjs"
   },
   "devDependencies": {
     "playwright": "^1.49.0"
