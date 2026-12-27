@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test:game": "node tests/smoke.mjs",
-    "test": "node tests/smoke.mjs && node tests/bunny-tidy.mjs && node tests/parrot-english.mjs && node tests/life-games.mjs && node tests/volume.mjs && node tests/site-home.mjs"
+    "test": "node tests/smoke.mjs && node tests/bunny-tidy.mjs && node tests/parrot-english.mjs && node tests/life-games.mjs && node tests/new-games.mjs && node tests/volume.mjs && node tests/site-home.mjs"
   },
   "devDependencies": {
     "playwright": "^1.49.0"
