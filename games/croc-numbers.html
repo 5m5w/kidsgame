@@ -1,0 +1,299 @@
+<title>鱷魚比大小</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright toy for a five-year-old
+   IDEA every digit lives in its own coloured house (千位 百位 十位 個位); a hungry crocodile guides and eats the bigger number
+   PICTURE the row of digit houses drawn large, under the crocodile and its speech bubble
+   COLOUR sunny yellow ground, pond teal band, one colour per place: 千 purple, 百 blue, 十 green, 個 orange
+   TYPE Baloo 2 for numerals + Noto Sans TC for words
+   LAYOUT pond band with title, levels and four mode tabs; croc + bubble; the mode's houses; place-value strip at the bottom */
+:root{color-scheme:light;--bg:#ffe35c;--ink:#1d1b3a;--pond:#14a28f;--pond2:#0e8576;--th:#8a4fff;--hu:#2f7ff0;--te:#1fa84a;--un:#ff7a1a;--plain:#8f8cab;--num:'Baloo 2',ui-rounded,system-ui,sans-serif;--zh:'Noto Sans TC',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:500 17px/1.5 var(--zh);overflow-x:clip;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.pond{background:var(--pond);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:16px;background-image:radial-gradient(circle at 12% 120%,#1bb9a3 0 60px,transparent 61px),radial-gradient(circle at 88% -30%,#1bb9a3 0 80px,transparent 81px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+h1{margin:0;font:900 clamp(28px,6vw,44px)/1.05 var(--zh);letter-spacing:-.02em}
+.stars{display:flex;align-items:center;gap:6px;background:#fff;color:var(--ink);border-radius:99px;padding:4px 14px 4px 8px;font:800 24px/1 var(--num)}
+.stars svg{width:28px;height:28px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lv,.tab,.snd{border:0;border-radius:99px;padding:8px 16px;min-height:44px;background:var(--pond2);color:#fff;font-weight:700}
+.lv b{font:800 18px var(--num);margin-left:4px}
+.lv[aria-pressed=true]{background:#fff;color:var(--ink)}
+.tab{background:rgba(255,255,255,.18);font-size:18px;padding:8px 18px}
+.tab[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.snd{margin-left:auto;background:rgba(255,255,255,.18);display:flex;align-items:center;gap:6px}
+.snd svg{width:22px;height:22px}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 16px;padding-block:18px 8px}
+.croc{width:clamp(120px,24vw,210px);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.croc.left{transform:scaleX(-1) translateX(14px)}
+.croc.right{transform:translateX(14px)}
+#jaw{transform-box:fill-box;transform-origin:0% 100%;transform:rotate(-16deg)}
+.croc.chomp #jaw{animation:chomp .5s 2}
+@keyframes chomp{50%{transform:rotate(2deg)}}
+.bubble{position:relative;background:#fff;border-radius:22px;padding:14px 18px;font:700 clamp(18px,3.6vw,24px)/1.45 var(--zh);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.bubble::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid #fff;border-left:0}
+.n{font:800 1.15em var(--num)}
+.panel{background:#fff;border-radius:26px;padding:22px 14px;box-shadow:0 5px 0 rgba(0,0,0,.13);display:flex;flex-direction:column;align-items:center;gap:18px}
+.houses{display:flex;gap:6px;justify-content:center}
+.h{display:flex;flex-direction:column;align-items:center;border-radius:14px;padding-top:2px;width:var(--hw,60px);background:var(--c);color:#fff;transition:box-shadow .2s,transform .15s;user-select:none}
+.h small{font:700 var(--ls,14px)/1.45 var(--zh);white-space:nowrap}
+.h span{background:#fff;color:var(--c);width:calc(100% - 6px);margin-bottom:3px;border-radius:11px;text-align:center;font:800 var(--fs,50px)/1.15 var(--num);min-height:1.15em}
+.h.empty{background:transparent;border:3px dashed #cfcce0;color:#b3b0c8}
+.h.empty span{background:transparent}
+.h.hi{box-shadow:0 0 0 4px var(--ink)}
+.h.tap{cursor:pointer}
+.h.tap:hover{transform:translateY(-3px)}
+.xl{--hw:clamp(62px,18vw,104px);--fs:clamp(46px,13vw,84px);--ls:clamp(14px,3.4vw,18px);gap:clamp(6px,2vw,14px)}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.arr{border:0;width:44px;height:40px;border-radius:12px;background:#f1effa;font:800 20px var(--num)}
+.arr:active{background:#e1def2}
+.say{font:700 clamp(20px,4vw,28px)/1.4 var(--zh);text-align:center;margin:0}
+.parts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font:800 22px var(--num)}
+.chip{background:var(--c);color:#fff;border-radius:12px;padding:4px 12px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.chip small{font:700 13px var(--zh)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,2.5vw,24px)}
+.card{background:#fff;border:4px solid transparent;border-radius:24px;padding:22px 8px;display:flex;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.13);transition:transform .15s,border-color .2s;--hw:clamp(30px,8vw,72px);--fs:clamp(26px,7vw,60px);--ls:13px}
+.card .houses{gap:4px}
+.card:hover{transform:translateY(-3px)}
+.card.win{border-color:var(--te);background:#eaffef}
+.card.eaten{opacity:.5}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:640px}
+.opt{border:0;border-radius:18px;min-height:64px;background:#f1effa;font:900 20px var(--zh);box-shadow:0 4px 0 #d9d5ec}
+.opt b{font:800 28px var(--num);margin-right:2px}
+.opt.ok{background:var(--te);color:#fff;box-shadow:0 4px 0 #137a33}
+.opt.no{opacity:.4}
+.ctrl{display:flex;justify-content:center;gap:12px;padding-block:18px 28px;flex-wrap:wrap}
+.big{border:0;border-radius:99px;padding:12px 26px;min-height:52px;font:900 20px var(--zh);background:var(--ink);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.big.soft{background:#fff;color:var(--ink)}
+.ref{background:#fff;border-radius:22px;padding:16px;margin-bottom:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 22px;align-items:center;--hw:clamp(48px,11vw,64px);--fs:30px;--ls:14px}
+.ref h2{grid-column:1/-1;margin:0;font:900 22px var(--zh)}
+.ref .way{font:700 15px/1.4 var(--zh);color:#4a4766;margin-top:6px;text-align:center}
+.ref p{margin:0;font-size:15px;color:#4a4766}
+@media(max-width:640px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.ref{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:96px minmax(0,1fr)}.croc{width:96px}.bubble{font-size:17px;padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="pond">
+  <div class="wrap">
+    <div class="top">
+      <h1>鱷魚比大小</h1>
+      <div class="stars" aria-label="星星"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffc400" stroke="#d99a00" stroke-width="1.2" stroke-linejoin="round"/></svg><span id="starN">0</span></div>
+    </div>
+    <div class="row" id="levels"></div>
+    <div class="row" id="tabs">
+      <button class="tab" data-m="ex">認識位數</button>
+      <button class="tab" data-m="cnt">幾位數？</button>
+      <button class="tab" data-m="find">找一找</button>
+      <button class="tab" data-m="cmp">比大小</button>
+      <button class="snd" id="snd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg><span id="sndT">聲音開</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stage">
+    <svg class="croc" id="croc" viewBox="0 0 240 130" aria-hidden="true">
+      <path d="M30 86 Q4 84 2 60 Q20 78 44 74Z" fill="#2f9a3c"/>
+      <ellipse cx="92" cy="82" rx="68" ry="30" fill="#3db84a"/>
+      <ellipse cx="96" cy="94" rx="54" ry="15" fill="#b9ec8f"/>
+      <g fill="#2f9a3c"><circle cx="60" cy="56" r="7"/><circle cx="80" cy="52" r="7"/><circle cx="100" cy="52" r="7"/><circle cx="120" cy="55" r="7"/></g>
+      <rect x="54" y="100" width="16" height="20" rx="7" fill="#2f9a3c"/><rect x="112" y="100" width="16" height="20" rx="7" fill="#2f9a3c"/>
+      <path d="M138 80 L228 88 Q232 98 220 100 L140 104Z" fill="#3db84a"/>
+      <path d="M150 86 l6 -7 l6 7 M172 88 l6 -7 l6 7 M194 90 l6 -7 l6 7" fill="#fff" stroke="#fff" stroke-linejoin="round"/>
+      <g id="jaw"><path d="M136 80 Q140 54 160 52 L226 64 Q236 70 228 80Z" fill="#45c652"/>
+        <path d="M156 80 l6 8 l6 -8 M178 80 l6 8 l6 -8 M200 80 l6 8 l6 -8" fill="#fff" stroke="#fff" stroke-linejoin="round"/>
+        <circle cx="220" cy="64" r="2.5" fill="#1f6e2a"/><circle cx="156" cy="44" r="13" fill="#45c652"/><circle cx="158" cy="42" r="9" fill="#fff"/><circle cx="161" cy="42" r="4.5" fill="#1d1b3a"/></g>
+    </svg>
+    <div class="bubble" id="bubble" aria-live="polite">一起來認識數字的家！</div>
+  </div>
+
+  <section id="ex" class="mode">
+    <div class="panel">
+      <div class="houses xl" id="exH"></div>
+      <p class="say" id="exSay"></p>
+      <div class="parts" id="exParts"></div>
+    </div>
+    <div class="ctrl"><button class="big soft" id="ex0">歸零</button><button class="big soft" id="ex10">+10</button><button class="big" id="ex1">+1</button><button class="big soft" id="exR">換一個</button></div>
+  </section>
+
+  <section id="cnt" class="mode" hidden>
+    <div class="panel"><div class="houses xl" id="cntH"></div><div class="opts" id="cntO"></div></div>
+  </section>
+
+  <section id="find" class="mode" hidden>
+    <div class="panel"><div class="houses xl" id="findH"></div><p class="say" id="findQ"></p></div>
+  </section>
+
+  <section id="cmp" class="mode" hidden>
+    <div class="pair"><button class="card" id="cA"></button><button class="card" id="cB"></button></div>
+  </section>
+
+  <div class="ctrl" id="qctrl" hidden><button class="big soft" id="hint">小提示</button><button class="big" id="next">下一題</button></div>
+
+  <div class="ref">
+    <h2>數字的家</h2>
+    <div><div class="houses" id="refH"></div><div class="way">← 往左一間，大 10 倍</div></div>
+    <p>從<b>最右邊</b>開始數：第 1 間是個位，第 2 間是十位，第 3 間是百位，第 4 間是千位。數字有幾個，就是幾位數：7 是一位數，45 是兩位數，308 是三位數。比大小時先比位數，位數一樣多，就從最左邊那一位開始比。</p>
+  </div>
+</div>
+
+<script>
+{
+const P=[{k:'千',v:1000,c:'var(--th)'},{k:'百',v:100,c:'var(--hu)'},{k:'十',v:10,c:'var(--te)'},{k:'個',v:1,c:'var(--un)'}];
+const LV=[{t:'第1關',r:'1–19',len:2},{t:'第2關',r:'到 99',len:2},{t:'第3關',r:'到 999',len:3},{t:'第4關',r:'到 9999',len:4}];
+const LEN=['','一','兩','三','四'];
+const $=id=>document.getElementById(id);
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const S=window.claude?.hot?.data??{};
+let st={stars:S.stars||0,level:S.level||0,mode:S.mode||'ex',sound:S.sound!==false,ex:S.ex??345};
+let q=null;
+window.claude?.hot?.snapshot?.(()=>({...st}));
+
+function zh(n){
+  if(!n)return'零';const D='零一二三四五六七八九',U=['千','百','十',''],s=String(n).padStart(4,'0');
+  let o='',z=false,go=false;
+  for(let i=0;i<4;i++){const d=+s[i];if(!d){if(go)z=true;continue}if(z){o+='零';z=false}o+=D[d]+U[i];go=true}
+  return n>=10&&n<20?o.slice(1):o;
+}
+function speak(t){if(!st.sound)return;try{const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.85;u.pitch=1.15;s.speak(u)}catch(e){}}
+function say(html,text){$('bubble').innerHTML=html;speak(text??$('bubble').textContent)}
+function house(i,d,o={}){
+  if(o.empty)return`<div class="h empty" data-p="${i}"><small>${P[i].k}位</small><span></span></div>`;
+  return`<div class="h${o.tap?' tap':''}" data-p="${i}" style="--c:${o.plain?'var(--plain)':P[i].c}"><small>${o.plain?'?':P[i].k+(o.short?'':'位')}</small><span>${d}</span></div>`;
+}
+function houses(n,o={}){const s=String(n),off=4-s.length;return s.split('').map((d,j)=>house(off+j,d,o)).join('')}
+function star(){st.stars++;$('starN').textContent=st.stars}
+function chomp(dir){const c=$('croc');c.className.baseVal='croc'+(dir?' '+dir:'');requestAnimationFrame(()=>c.classList.add('chomp'))}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+const ofLen=n=>n===1?r(1,9):r(10**(n-1),10**n-1);
+const maxLen=()=>LV[st.level].len;
+function anyNum(){return st.level===0?r(1,19):ofLen(r(1,maxLen()))}
+
+/* ---- level, tabs, sound ---- */
+$('levels').innerHTML=LV.map((l,i)=>`<button class="lv" data-i="${i}">${l.t}<b>${l.r}</b></button>`).join('');
+$('levels').onclick=e=>{const t=e.target.closest('.lv');if(!t)return;st.level=+t.dataset.i;paint();fresh()};
+$('tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;st.mode=t.dataset.m;paint();fresh()};
+$('snd').onclick=()=>{st.sound=!st.sound;try{speechSynthesis.cancel()}catch(e){}paint()};
+function paint(){
+  document.querySelectorAll('.lv').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===st.level));
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===st.mode));
+  document.querySelectorAll('.mode').forEach(x=>x.hidden=x.id!==st.mode);
+  $('qctrl').hidden=st.mode==='ex';
+  $('sndT').textContent=st.sound?'聲音開':'聲音關';$('wave').style.opacity=st.sound?1:.2;
+  $('starN').textContent=st.stars;
+}
+function fresh(){$('croc').className.baseVal='croc';({ex:showEx,cnt:newCnt,find:newFind,cmp:newCmp})[st.mode]()}
+
+/* ---- 認識位數: explorer ---- */
+const unit=i=>i===3?'一':P[i].k;
+function drawEx(){
+  const n=st.ex,s=String(n).padStart(4,'0'),len=String(n).length;
+  $('exH').innerHTML=P.map((p,i)=>`<div class="col"><button class="arr" data-i="${i}" data-d="1" aria-label="${p.k}位加一">▲</button>${i<4-len?house(i,'',{empty:true}):house(i,s[i],{tap:true})}<button class="arr" data-i="${i}" data-d="-1" aria-label="${p.k}位減一">▼</button></div>`).join('');
+  $('exSay').innerHTML=`<span class="n">${n}</span> 讀作「${zh(n)}」，是<b>${LEN[len]}位數</b>`;
+  const parts=P.map((p,i)=>+s[i]?`<span class="chip" style="--c:${p.c}"><small>${s[i]} 個${unit(i)}</small>${+s[i]*p.v}</span>`:'').filter(Boolean);
+  $('exParts').innerHTML=parts.length>1?parts.join('<span>+</span>')+`<span>= ${n}</span>`:parts.join('');
+}
+function showEx(){drawEx();say(`<span class="n">${st.ex}</span>，${zh(st.ex)}。點一點每一間房子，聽聽它是哪一位！`)}
+function setEx(n,msg){const old=String(st.ex).length;st.ex=Math.max(0,Math.min(9999,n));drawEx();const len=String(st.ex).length;
+  if(msg)return say(msg);
+  if(len>old)say(`<span class="n">${st.ex}</span>！變成${LEN[len]}位數了，多了一個「${P[4-len].k}位」！`);
+  else if(len<old)say(`<span class="n">${st.ex}</span>，變回${LEN[len]}位數了。`);
+  else say(`<span class="n">${st.ex}</span>，${zh(st.ex)}`,zh(st.ex));}
+$('exH').onclick=e=>{
+  const a=e.target.closest('.arr');
+  if(a){const i=+a.dataset.i,s=String(st.ex).padStart(4,'0').split('').map(Number);s[i]=(s[i]+ +a.dataset.d+10)%10;return setEx(+s.join(''))}
+  const h=e.target.closest('.h.tap');if(!h)return;const i=+h.dataset.p,d=String(st.ex).padStart(4,'0')[i];
+  document.querySelectorAll('#exH .hi').forEach(x=>x.classList.remove('hi'));h.classList.add('hi');
+  say(`這是<b>${P[i].k}位</b>，${P[i].k}位是 <span class="n">${d}</span>，就是 ${d} 個${unit(i)}，${i===3?'':`等於 <span class="n">${d*P[i].v}</span>`}`);
+};
+$('ex1').onclick=()=>{const o=st.ex;if(o%10===9&&o<9999)return setEx(o+1,`個位已經 9 了，再加 1 就滿 10！個位變 0，往左邊的十位進 1，變成 <span class="n">${o+1}</span>。`);setEx(o+1)};
+$('ex10').onclick=()=>{const o=st.ex;if(Math.floor(o/10)%10===9&&o<9990)return setEx(o+10,`十位已經 9 了，再加 1 個十就滿了！十位變 0，往左邊的百位進 1，變成 <span class="n">${o+10}</span>。`);setEx(o+10)};
+$('ex0').onclick=()=>setEx(0,'歸零了！只剩下個位的 0。');
+$('exR').onclick=()=>setEx(ofLen(r(1,Math.max(2,maxLen()))));
+
+/* ---- 幾位數 ---- */
+function newCnt(){
+  const n=anyNum();q={n,done:false};
+  $('cntH').innerHTML=houses(n,{plain:true});
+  $('cntO').innerHTML=[1,2,3,4].map(k=>`<button class="opt" data-k="${k}"><b>${k}</b> 位數</button>`).join('');
+  say(`<span class="n">${n}</span> 是幾位數？數數看有幾個數字！`,`${n} 是幾位數？數數看有幾個數字！`);
+}
+$('cntO').onclick=e=>{
+  const b=e.target.closest('.opt');if(!b||q.done)return;const len=String(q.n).length,k=+b.dataset.k;
+  if(k===len){q.done=true;star();b.classList.add('ok');$('cntH').innerHTML=houses(q.n);chomp();
+    say(`答對了！<span class="n">${q.n}</span> 有 ${len} 個數字，是<b>${LEN[len]}位數</b>。${len>1?`最左邊是「${P[4-len].k}位」。`:'只有個位。'}`)}
+  else{b.classList.add('no');shake(b);say(`不是 ${k} 位數喔。一個數字住一間房子，數數看有幾間？`)}
+};
+
+/* ---- 找一找 ---- */
+function newFind(){
+  const L=st.level,len=L<2?2:r(2,maxLen());let n;do{n=ofLen(len)}while(new Set(String(n)).size<len);
+  const off=4-len,p=r(off,3);q={n,p,done:false};
+  $('findH').innerHTML=houses(n,{plain:true,tap:true});
+  $('findQ').innerHTML=`<span class="n">${n}</span> 的「<b style="color:${P[p].c}">${P[p].k}位</b>」在哪裡？`;
+  say(`<span class="n">${n}</span> 的「${P[p].k}位」在哪一間？點一下！`,`${n} 的${P[p].k}位在哪一間？點一下！`);
+}
+$('findH').onclick=e=>{
+  const h=e.target.closest('.h');if(!h||q.done)return;const i=+h.dataset.p,d=h.querySelector('span').textContent;
+  if(i===q.p){q.done=true;star();$('findH').innerHTML=houses(q.n);$('findH').querySelector(`[data-p="${i}"]`).classList.add('hi');chomp();
+    say(`找到了！<span class="n">${q.n}</span> 的${P[i].k}位是 <span class="n">${d}</span>，代表 ${d} 個${unit(i)}。`)}
+  else{h.outerHTML=house(i,d,{tap:true});shake($('findH').querySelector(`[data-p="${i}"]`));
+    say(`這間是「${P[i].k}位」喔！記得：最右邊是個位，往左一間是十位，再往左是百位。`)}
+};
+
+/* ---- 比大小 ---- */
+function near(n){const s=String(n).split('');const i=r(1,s.length-1);let d;do{d=r(0,9)}while(d==s[i]);s[i]=d;return +s.join('')}
+function pair(L){
+  if(L===0)return[r(1,9),r(10,19)];
+  const len=LV[L].len,x=Math.random();
+  if(L===1)return x<.25?[ofLen(1),ofLen(2)]:x<.65?(n=>[n,near(n)])(ofLen(2)):[ofLen(2),ofLen(2)];
+  if(x<.15){const t=10**(len-1);return[r(t-12,t-1),r(t,t+30)]}
+  if(x<.4)return[ofLen(len-1),ofLen(len)];
+  if(x<.75){const n=ofLen(len);return[n,near(n)]}
+  return[ofLen(len),ofLen(len)];
+}
+function newCmp(){
+  let a,c;do{[a,c]=pair(st.level)}while(a===c);
+  if(Math.random()<.5)[a,c]=[c,a];
+  q={n:[a,c],done:false};
+  ['cA','cB'].forEach((id,i)=>{const el=$(id);el.className='card';el.innerHTML=`<div class="houses">${houses(q.n[i],{short:true})}</div>`;el.setAttribute('aria-label',String(q.n[i]))});
+  say(`<span class="n">${a}</span> 和 <span class="n">${c}</span>，哪一個比較大？`,`${a} 和 ${c}，哪一個比較大？`);
+}
+function why(){
+  const big=Math.max(...q.n),sm=Math.min(...q.n),A=String(big),B=String(sm);
+  if(A.length!==B.length){const p=4-A.length;return{p,html:`<span class="n">${big}</span> 是${LEN[A.length]}位數，<span class="n">${sm}</span> 只是${LEN[B.length]}位數。<br>位數多的比較大！`}}
+  let i=0;while(A[i]===B[i])i++;const p=4-A.length+i;
+  return{p,html:`都是${LEN[A.length]}位數，${i?'前面一樣，再看下一位。':'從最左邊比。'}「${P[p].k}位」<span class="n">${A[i]}</span> 比 <span class="n">${B[i]}</span> 大，<br>所以 <span class="n">${big}</span> 比較大！`};
+}
+function mark(p){document.querySelectorAll('#cmp .hi').forEach(x=>x.classList.remove('hi'));document.querySelectorAll(`#cmp [data-p="${p}"]`).forEach(x=>x.classList.add('hi'))}
+function pick(i){
+  if(!q||q.done)return;
+  const el=[$('cA'),$('cB')][i],w=why();mark(w.p);
+  if(q.n[i]>q.n[1-i]){q.done=true;star();el.classList.add('win');[$('cA'),$('cB')][1-i].classList.add('eaten');chomp(i?'right':'left');say(`答對了！啊嗚～ ${w.html}`)}
+  else{shake(el);say(`再想想看喔～ ${w.html}`)}
+}
+$('cA').onclick=()=>pick(0);$('cB').onclick=()=>pick(1);
+
+/* ---- shared quiz controls ---- */
+$('next').onclick=fresh;
+$('hint').onclick=()=>{
+  if(!q)return;
+  if(st.mode==='cnt')return say('一個數字住一間房子。用手指一間一間數，有幾間就是幾位數！');
+  if(st.mode==='find'){const h=$('findH').querySelector('[data-p="3"]');h.classList.add('hi');return say('看！最右邊這間是<b>個位</b>。從它開始往左數：個、十、百、千。')}
+  const[a,c]=q.n.map(String);
+  if(a.length!==c.length){mark(4-Math.max(a.length,c.length));say('先數一數：哪一個數字的房子比較多？位數多的比較大喔！')}
+  else{let i=0;while(a[i]===c[i])i++;mark(4-a.length+i);say(`位數一樣多，從最左邊開始比。看看「${P[4-a.length+i].k}位」！`)}
+};
+
+$('refH').innerHTML=P.map((p,i)=>house(i,'',{})).join('');
+paint();fresh();
+}
+</script>

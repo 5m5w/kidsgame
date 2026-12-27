@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>誰躲起來了</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE occasion: a picture-book meadow game for 2–5 year olds, played on a tablet
+   IDEA ten animal friends play hide-and-seek in the bushes: flip-and-match, who's missing, whose shadow, who's different
+   PICTURE the animals drawn large on cards and in grass hollows, with leafy bushes that pop up to hide them
+   COLOUR mint sky over meadow green, leaf-green card backs, each animal in its own warm colour
+   TYPE system rounded sans for numerals + system TC sans (offline, no web fonts)
+   LAYOUT top bar, play area centred, answer tray along the bottom; same order in portrait */
+:root{color-scheme:light;--ink:#1f2d2a;--sub:#55665f;--go:#2fae5a;--goD:#1d7d3d;--zh:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;--num:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:600 18px/1.45 var(--zh);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse 130px 38px at 16% 12%,#fff 98%,transparent),radial-gradient(ellipse 150px 42px at 80% 16%,#fff 98%,transparent),radial-gradient(circle at 6% 74%,#4fb35a 0 70px,transparent 71px),radial-gradient(circle at 12% 78%,#5cc067 0 60px,transparent 61px),radial-gradient(circle at 94% 72%,#4fb35a 0 80px,transparent 81px),radial-gradient(circle at 88% 78%,#5cc067 0 56px,transparent 57px),linear-gradient(#c6f0e6 0 62%,#94da74 62%,#7ccb5e)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.home{align-items:center;justify-content:center;gap:2vh;text-align:center}
+.home h1{margin:0;font:900 clamp(36px,6vw,64px)/1.05 var(--zh);letter-spacing:-.02em;color:#1f7a4a}
+.hero{display:flex;gap:1vw;height:min(16vh,140px)}
+.hero svg{height:100%;width:auto}
+.lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(100%,760px)}
+.lv{border-radius:28px;background:#fff;padding:14px 10px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:4px;border:5px solid var(--c)}
+.lv:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.lv b{font:900 clamp(22px,3vw,30px) var(--zh);color:var(--c)}
+.lv span{font:700 16px var(--zh);color:var(--sub)}
+.lv small{font:700 14px var(--zh);color:var(--sub)}
+.lv .pips{display:flex;gap:6px}
+.lv .pips i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:min(100%,760px)}
+.sl{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.9);border-radius:99px;padding:4px 6px 4px 14px;font:700 15px var(--zh)}
+.sl select{font:700 16px var(--zh);color:var(--ink);border:2px solid #d8e6df;border-radius:99px;padding:6px 10px;max-width:44vw;background:#fff;min-height:44px}
+.sb{background:rgba(255,255,255,.9);border-radius:99px;padding:0 16px;min-height:44px;font:700 15px var(--zh)}
+.book{background:rgba(255,255,255,.9);border-radius:24px;padding:10px 16px;width:min(100%,760px);display:flex;align-items:center;gap:12px}
+.book>b{white-space:nowrap}
+.stk{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px}
+.stk svg{width:44px;height:44px;flex:none}
+.tip{font:600 15px var(--zh);color:var(--sub);max-width:760px;margin:0}
+.bar{display:flex;align-items:center;gap:12px}
+.rbtn{width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.14);display:grid;place-items:center;flex:none}
+.rbtn svg{width:30px;height:30px}
+.cap{flex:1;background:rgba(255,255,255,.92);border-radius:20px;padding:8px 16px;font:800 clamp(17px,2.2vw,22px)/1.35 var(--zh);min-height:60px;display:flex;align-items:center}
+.dots{display:flex;gap:6px;flex:none}
+.dots i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.75)}
+.dots i.on{background:#ffc21f;box-shadow:0 0 0 3px #fff}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding-top:1vh}
+.area{display:flex;justify-content:center;align-items:center;width:100%}
+/* memory cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(var(--cols),var(--cw))}
+.mc{width:var(--cw);aspect-ratio:.86;perspective:900px;background:none;padding:0}
+.mc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mc.open .in{transform:rotateY(180deg)}
+.mc .face,.mc .back{position:absolute;inset:0;border-radius:26px;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 6px 0 rgba(0,0,0,.14);display:grid;place-items:center}
+.mc .back{background:radial-gradient(circle at 30% 30%,#7fd36b 0 18%,transparent 19%),radial-gradient(circle at 70% 40%,#6cc55a 0 20%,transparent 21%),radial-gradient(circle at 45% 70%,#86da72 0 22%,transparent 23%),#4fb35a;border:6px solid #fff}
+.mc .face{background:#fff;transform:rotateY(180deg);padding:10%}
+.mc .face svg{width:100%;height:100%}
+.mc.ok .face{background:#eaffef;box-shadow:0 0 0 5px #2fae5a,0 6px 0 rgba(0,0,0,.14)}
+/* meadow spots */
+.meadow{display:flex;gap:clamp(8px,1.6vw,18px);justify-content:center;flex-wrap:nowrap}
+.spot{width:var(--sw);aspect-ratio:1;border-radius:30px 30px 46% 46%;background:radial-gradient(ellipse at 50% 100%,#5fbf55,#8bd774 70%);position:relative;overflow:hidden;box-shadow:inset 0 -8px 0 rgba(0,0,0,.08)}
+.spot .an{position:absolute;inset:8%;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.spot .an svg{width:100%;height:100%}
+.spot .an.gone{transform:translateY(120%)}
+.spot .bush{position:absolute;left:-8%;right:-8%;bottom:-6%;height:130%;transform:translateY(105%);transition:transform .45s ease-in-out}
+.spot.cover .bush{transform:none}
+.spot .bush svg{width:100%;height:100%}
+.hi{animation:hop .45s 2}
+@keyframes hop{50%{transform:translateY(-14px)}}
+/* shadow + odd */
+.big{width:min(36vh,300px);aspect-ratio:1;background:#fff;border-radius:34px;padding:22px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.big svg{width:100%;height:100%}
+.sil *{fill:#2f3a48!important;stroke:#2f3a48!important}
+.tray{display:flex;gap:clamp(10px,2vw,22px);justify-content:center;flex-wrap:wrap}
+.pc{width:clamp(96px,13vw,150px);aspect-ratio:1;border-radius:30px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.12);padding:12px;display:grid;place-items:center}
+.pc svg{width:100%;height:100%}
+.pc:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.pc.no{opacity:.35}
+.pc.ok{background:#eaffef;box-shadow:0 0 0 5px #2fae5a,0 6px 0 rgba(0,0,0,.12)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px) rotate(-5deg)}75%{transform:translateX(10px) rotate(5deg)}}
+.veil{position:fixed;inset:0;background:rgba(20,40,30,.45);display:grid;place-items:center;padding:16px;z-index:30}
+.card{background:#fff;border-radius:34px;padding:26px;width:min(100%,520px);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.card h2{margin:0 0 6px;font:900 32px var(--zh)}
+.card .bigs{width:170px;height:170px;margin:8px auto 14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.pill{border-radius:99px;min-height:64px;padding:0 28px;font:900 22px var(--zh);background:#e9f2ee;box-shadow:0 5px 0 #d0e0d8}
+.pill.go{background:var(--go);color:#fff;box-shadow:0 5px 0 var(--goD)}
+@media(orientation:portrait){.pc{width:clamp(96px,20vw,150px)}.big{width:min(30vh,300px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="screen home" id="home">
+  <h1>誰躲起來了？</h1>
+  <div class="hero" id="hero"></div>
+  <div class="lvls" id="lvls"></div>
+  <div class="set"><label class="sl">說話的聲音<select id="vsel"></select></label><button class="sb" id="pitchBtn"></button><button class="sb" id="voiceBtn"></button><button class="sb" id="sfxBtn"></button></div>
+  <div class="book"><b>我的貼紙</b><div class="stk" id="stk"></div></div>
+  <p class="tip">玩法：動物朋友在草叢裡玩捉迷藏。翻牌找一樣的、找出誰躲起來、猜影子、找不一樣。全程有語音，不用識字。</p>
+</section>
+
+<section class="screen" id="game" hidden>
+  <div class="bar">
+    <button class="rbtn" id="homeBtn" aria-label="回首頁"><svg viewBox="0 0 24 24"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="#1f7a4a"/></svg></button>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="dots" id="dots"></div>
+    <button class="rbtn" id="again" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#1f7a4a"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#1f7a4a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="area" id="area"></div>
+    <div class="tray" id="tray"></div>
+  </div>
+</section>
+
+<div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[r(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(res=>setTimeout(res,ms));
+const LV=[{n:'幼幼班',a:'2–3 歲',d:'翻牌找一樣的',c:'#ff8a3d',tip:'翻牌配對：翻到動物時一起學叫聲，例如「小狗汪汪」。孩子記不住位置很正常，翻錯幾次也沒關係，重點是「一樣」和「不一樣」的概念。'},
+          {n:'小班',a:'3–4 歲',d:'誰躲起來了',c:'#2fae5a',tip:'記住草地上有誰，再找出躲起來的那一隻：鼓勵孩子把動物的名字唸出來，說出來比只用看的更容易記住。'},
+          {n:'中班',a:'4–5 歲',d:'影子、找不同、五隻捉迷藏',c:'#2f7ff0',tip:'猜影子要看形狀（耳朵、頭），找不同要比較細節：答對後問孩子「你是看哪裡知道的？」練習說出觀察到的特徵。'}];
+
+/* storage, sound, voice */
+const KEY='hide-seek-v1';let S={stickers:[],sound:true,sfx:true,pitch:1,voice:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let ac=null,voice=null,voices=[];
+function notes(fs,d=.18,type='sine',vol=.05,gap=.11){if(!S.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)})}catch(e){}}
+const pop=()=>notes([784],.12),yay=()=>notes([523,659,784,1047],.32,'sine',.05,.12),boo=()=>notes([392,330],.22,'triangle',.04,.14),rustle=()=>notes([300,260,320],.12,'triangle',.03,.06);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const langName=l=>/TW/i.test(l)?'台灣':/HK/i.test(l)?'香港':/CN/i.test(l)?'中國':l;
+function pickVoice(){try{voices=speechSynthesis.getVoices().filter(v=>/^(zh|cmn|yue)/i.test(v.lang));voice=voices.find(v=>v.voiceURI===S.voice)||voices.find(v=>/zh[-_]TW/i.test(v.lang))||voices[0]||null;fillVoices()}catch(e){}}
+function fillVoices(){const s=document.getElementById('vsel');if(!s)return;s.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}"${voice&&v.voiceURI===voice.voiceURI?' selected':''}>${esc(v.name)}（${esc(langName(v.lang))}）</option>`).join(''):'<option value="">裝置預設</option>'}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+function speak(t){if(!S.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[～]/g,'，'));u.lang=voice?voice.lang:'zh-TW';if(voice)u.voice=voice;u.rate=.85;u.pitch=S.pitch;speechSynthesis.speak(u)}catch(e){}}
+function setupSettings(sample){
+  const paint=()=>{$('#pitchBtn').textContent='音調：'+(S.pitch>1?'可愛（高）':S.pitch<1?'低沉':'自然');$('#voiceBtn').textContent='說話：'+(S.sound?'開':'關');$('#sfxBtn').textContent='音效：'+(S.sfx?'開':'關')};
+  $('#vsel').onchange=e=>{S.voice=e.target.value;pickVoice();save();speak(sample)};
+  $('#pitchBtn').onclick=()=>{S.pitch=S.pitch<1?1:S.pitch>1?.7:1.25;save();paint();speak(sample)};
+  $('#voiceBtn').onclick=()=>{S.sound=!S.sound;save();paint();try{speechSynthesis.cancel()}catch(e){}speak(sample)};
+  $('#sfxBtn').onclick=()=>{S.sfx=!S.sfx;save();paint();pop()};
+  paint();fillVoices();
+}
+let line='';function say(t){line=t;$('#cap').textContent=t;speak(t)}
+
+/* animals */
+const K='#22223a';
+const eyes=(y,dx=12)=>`<circle cx="${60-dx}" cy="${y}" r="5.5" fill="${K}"/><circle cx="${60+dx}" cy="${y}" r="5.5" fill="${K}"/><circle cx="${62-dx}" cy="${y-2}" r="1.8" fill="#fff"/><circle cx="${62+dx}" cy="${y-2}" r="1.8" fill="#fff"/>`;
+const cheeks=(y)=>`<ellipse cx="36" cy="${y}" rx="7" ry="4.5" fill="#ff9eb0" opacity=".8"/><ellipse cx="84" cy="${y}" rx="7" ry="4.5" fill="#ff9eb0" opacity=".8"/>`;
+const smile=(y)=>`<path d="M52 ${y}Q56 ${y+5} 60 ${y}Q64 ${y+5} 68 ${y}" stroke="${K}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+const AN={
+ rabbit:{n:'兔子',g:'long',f:'長長的耳朵',ey:70,d:()=>`<ellipse cx="44" cy="30" rx="11" ry="28" fill="#f7f3ee" stroke="#e2d6c8" stroke-width="2"/><ellipse cx="76" cy="30" rx="11" ry="28" fill="#f7f3ee" stroke="#e2d6c8" stroke-width="2"/><ellipse cx="44" cy="32" rx="5" ry="18" fill="#ffb3c6"/><ellipse cx="76" cy="32" rx="5" ry="18" fill="#ffb3c6"/><circle cx="60" cy="76" r="38" fill="#f7f3ee" stroke="#e2d6c8" stroke-width="2"/>${eyes(72)}${cheeks(84)}<ellipse cx="60" cy="82" rx="4.5" ry="3.5" fill="#ff7a9a"/>${smile(86)}`},
+ pig:{n:'小豬',g:'tri',f:'尖尖的小耳朵',ey:60,d:()=>`<path d="M26 44L32 14L54 34Z" fill="#ff9fb8"/><path d="M94 44L88 14L66 34Z" fill="#ff9fb8"/><circle cx="60" cy="70" r="40" fill="#ffb8c9"/>${eyes(60)}${cheeks(74)}<ellipse cx="60" cy="82" rx="17" ry="12" fill="#ff8fab"/><ellipse cx="54" cy="82" rx="3.5" ry="5" fill="#c9627e"/><ellipse cx="66" cy="82" rx="3.5" ry="5" fill="#c9627e"/>`},
+ cat:{n:'小貓',g:'tri',f:'尖尖的耳朵',ey:66,d:()=>`<path d="M24 50L28 8L58 32Z" fill="#ffa64d"/><path d="M96 50L92 8L62 32Z" fill="#ffa64d"/><path d="M32 40L34 20L48 32Z" fill="#ffc9a0"/><path d="M88 40L86 20L72 32Z" fill="#ffc9a0"/><circle cx="60" cy="70" r="40" fill="#ffa64d"/><path d="M60 30L52 46H68Z" fill="#f08a2a"/>${eyes(66,13)}${cheeks(80)}<path d="M56 76H64L60 81Z" fill="#ff7a9a"/>${smile(82)}<path d="M22 76H42M22 84H42M78 76H98M78 84H98" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`},
+ dog:{n:'小狗',g:'flop',f:'垂下來的耳朵',ey:62,d:()=>`<circle cx="60" cy="66" r="38" fill="#e0ae74"/><ellipse cx="25" cy="64" rx="13" ry="28" fill="#8a5a2b" transform="rotate(16 25 64)"/><ellipse cx="95" cy="64" rx="13" ry="28" fill="#8a5a2b" transform="rotate(-16 95 64)"/><ellipse cx="74" cy="54" rx="10" ry="9" fill="#c98b4b"/>${eyes(62)}<ellipse cx="60" cy="82" rx="18" ry="13" fill="#f6dcb6"/><ellipse cx="60" cy="76" rx="7" ry="5" fill="${K}"/><path d="M60 81V86" stroke="${K}" stroke-width="2.4"/><path d="M55 86Q60 98 65 86Z" fill="#ff7a8a"/>`},
+ bear:{n:'小熊',g:'round',f:'圓圓的耳朵',ey:62,d:()=>`<circle cx="30" cy="34" r="15" fill="#b8794a"/><circle cx="90" cy="34" r="15" fill="#b8794a"/><circle cx="30" cy="34" r="8" fill="#e8a77f"/><circle cx="90" cy="34" r="8" fill="#e8a77f"/><circle cx="60" cy="68" r="40" fill="#c4854f"/>${eyes(62)}${cheeks(76)}<circle cx="60" cy="82" r="15" fill="#f2d5b0"/><ellipse cx="60" cy="77" rx="6" ry="4.5" fill="${K}"/>${smile(84)}`},
+ frog:{n:'青蛙',g:'bump',f:'頭上鼓鼓的大眼睛',ey:40,d:()=>`<circle cx="36" cy="42" r="18" fill="#6cc551"/><circle cx="84" cy="42" r="18" fill="#6cc551"/><ellipse cx="60" cy="76" rx="48" ry="34" fill="#6cc551"/><circle cx="36" cy="42" r="10" fill="#fff"/><circle cx="84" cy="42" r="10" fill="#fff"/><circle cx="37" cy="43" r="5.5" fill="${K}"/><circle cx="85" cy="43" r="5.5" fill="${K}"/>${cheeks(82)}<path d="M36 82Q60 102 84 82" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+ chick:{n:'小雞',g:'tuft',f:'頭上的羽毛',ey:64,d:()=>`<ellipse cx="54" cy="28" rx="6" ry="12" fill="#ffc21f" transform="rotate(-20 54 28)"/><ellipse cx="62" cy="26" rx="6" ry="13" fill="#ffc21f"/><ellipse cx="70" cy="30" rx="6" ry="11" fill="#ffc21f" transform="rotate(22 70 30)"/><circle cx="60" cy="70" r="40" fill="#ffd84d"/>${eyes(64)}${cheeks(78)}<path d="M50 76L60 70L70 76L60 84Z" fill="#ff8a1f"/>`},
+ panda:{n:'熊貓',g:'round',f:'圓圓的耳朵',ey:64,d:()=>`<circle cx="30" cy="34" r="16" fill="${K}"/><circle cx="90" cy="34" r="16" fill="${K}"/><circle cx="60" cy="68" r="40" fill="#fbfbf8" stroke="#dcdcd4" stroke-width="2"/><ellipse cx="45" cy="64" rx="11" ry="14" fill="${K}" transform="rotate(30 45 64)"/><ellipse cx="75" cy="64" rx="11" ry="14" fill="${K}" transform="rotate(-30 75 64)"/><circle cx="47" cy="63" r="4" fill="#fff"/><circle cx="73" cy="63" r="4" fill="#fff"/><ellipse cx="60" cy="80" rx="6" ry="4.5" fill="${K}"/>${smile(86)}${cheeks(82)}`},
+ lion:{n:'獅子',g:'mane',f:'一圈蓬蓬的毛',ey:62,d:()=>`<circle cx="60" cy="64" r="50" fill="#d9822b"/>${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return`<circle cx="${(60+Math.cos(a)*48).toFixed(1)}" cy="${(64+Math.sin(a)*48).toFixed(1)}" r="11" fill="#d9822b"/>`}).join('')}<circle cx="34" cy="36" r="9" fill="#ffc65c"/><circle cx="86" cy="36" r="9" fill="#ffc65c"/><circle cx="60" cy="66" r="34" fill="#ffc65c"/>${eyes(60)}${cheeks(74)}<ellipse cx="60" cy="80" rx="13" ry="10" fill="#ffe0a3"/><path d="M54 74H66L60 80Z" fill="#7a4a24"/>${smile(84)}`},
+ mouse:{n:'老鼠',g:'round',f:'大大的圓耳朵',ey:70,d:()=>`<circle cx="28" cy="38" r="22" fill="#b8bfc9"/><circle cx="92" cy="38" r="22" fill="#b8bfc9"/><circle cx="28" cy="38" r="13" fill="#ffc0d0"/><circle cx="92" cy="38" r="13" fill="#ffc0d0"/><circle cx="60" cy="74" r="36" fill="#c8ced8"/>${eyes(70,11)}${cheeks(82)}<circle cx="60" cy="84" r="5" fill="#ff7a9a"/><path d="M26 82H46M26 90H46M74 82H94M74 90H94" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`}};
+const KEYS=Object.keys(AN);
+const BOWC=[{n:'紅色',c:'#ff4d5e'},{n:'藍色',c:'#2f7ff0'},{n:'黃色',c:'#ffc21f'},{n:'紫色',c:'#8a4fff'}];
+function acc(o,k){
+  let s='';const ey=AN[k].ey,top=k==='frog'?30:k==='lion'?20:28;
+  if(o.hat)s+=`<path d="M22 ${top+4}L36 ${top-26}L50 ${top}Z" fill="#2fae5a"/><path d="M29 ${top-10}L43 ${top-14}M25 ${top-2}L47 ${top-6}" stroke="#ffc21f" stroke-width="4"/><circle cx="36" cy="${top-27}" r="5" fill="#ff6fae"/>`;
+  if(o.glasses)s+=`<g fill="rgba(255,255,255,.25)" stroke="${K}" stroke-width="3.2"><circle cx="${60-13}" cy="${ey}" r="10"/><circle cx="${60+13}" cy="${ey}" r="10"/></g><path d="M57 ${ey}H63" stroke="${K}" stroke-width="3"/>`;
+  if(o.bow!=null){const c=BOWC[o.bow].c,y=top+2;s+=`<path d="M86 ${y}L72 ${y-10}V${y+10}Z" fill="${c}"/><path d="M86 ${y}L100 ${y-10}V${y+10}Z" fill="${c}"/><circle cx="86" cy="${y}" r="5" fill="${c}" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/>`}
+  return s;
+}
+const animal=(k,o={},cls='')=>`<svg viewBox="0 0 120 120" class="${cls}" aria-label="${AN[k].n}" overflow="visible">${AN[k].d()}${acc(o,k)}</svg>`;
+const bushSVG=`<svg viewBox="0 0 120 110" preserveAspectRatio="none"><g fill="#3fa94e"><circle cx="18" cy="70" r="30"/><circle cx="50" cy="48" r="34"/><circle cx="84" cy="54" r="32"/><circle cx="108" cy="72" r="26"/><rect x="0" y="70" width="120" height="40"/></g><g fill="#56c264"><circle cx="40" cy="58" r="16"/><circle cx="78" cy="62" r="14"/><circle cx="20" cy="82" r="12"/></g></svg>`;
+
+/* screens */
+function show(id){$('#home').hidden=id!=='home';$('#game').hidden=id!=='game'}
+const sticker=(k,cls)=>`<svg class="${cls||''}" viewBox="0 0 120 120" overflow="visible"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#2fae5a" stroke-width="6" stroke-dasharray="7 6"/><g transform="translate(22 22) scale(.64)">${AN[k].d()}</g></svg>`;
+function renderHome(){
+  $('#hero').innerHTML=['rabbit','pig','frog','lion','panda'].map(k=>animal(k)).join('');
+  $('#lvls').innerHTML=LV.map((l,i)=>`<button class="lv" data-l="${i}" style="--c:${l.c}"><div class="pips">${'<i></i>'.repeat(i+1)}</div><b>${l.n}</b><span>${l.a}</span><small>${l.d}</small></button>`).join('');
+  const st=S.stickers.slice(-30).reverse();
+  $('#stk').innerHTML=st.length?st.map(t=>sticker(t)).join(''):'<span style="color:var(--sub);font-weight:600">完成一輪就能拿到貼紙！</span>';
+}
+$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(b){pop();start(+b.dataset.l)}};
+$('#homeBtn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}G=null;renderHome();show('home')};
+$('#again').onclick=()=>speak(line);
+
+/* game */
+let G=null;
+const live=g=>G===g;
+function start(lv){
+  const rounds=lv===0?['mem4','mem4','mem6']:lv===1?['miss3','miss3','miss3','miss4','miss4']:shuffle(['miss5','miss5','shadow','shadow','odd','odd']).slice(0,5);
+  G={lv,rounds,round:0};$('#dots').innerHTML='<i></i>'.repeat(rounds.length);show('game');next();
+}
+function next(){
+  if(G.round>=G.rounds.length)return finish();
+  const k=G.rounds[G.round];$('#area').innerHTML='';$('#tray').innerHTML='';G.busy=false;
+  if(k.startsWith('mem'))memory(+k[3]);else if(k.startsWith('miss'))missing(+k[4]);else if(k==='shadow')shadow();else odd();
+}
+function won(msg){
+  G.busy=true;G.round++;$('#dots').children[G.round-1].classList.add('on');yay();say(msg);
+  const g=G;setTimeout(()=>live(g)&&next(),3000);
+}
+function sizeGrid(cols,rows){
+  const st=$('#stage'),W=st.clientWidth-20,H=st.clientHeight-30;
+  return Math.max(90,Math.min((W-(cols-1)*14)/cols,(H-(rows-1)*14)/rows*.86,230));
+}
+/* 1. memory pairs */
+function memory(n){
+  const ks=shuffle([...KEYS]).slice(0,n/2),cards=shuffle([...ks,...ks]);
+  const land=innerWidth>innerHeight,cols=n===4?(land?4:2):3,rows=n/cols;
+  G.mem={cards,open:[],done:0};
+  $('#area').innerHTML=`<div class="grid" id="grid" style="--cols:${cols};--cw:${sizeGrid(cols,rows)}px">${cards.map((k,i)=>`<button class="mc" data-i="${i}" aria-label="卡片"><div class="in"><div class="back"></div><div class="face">${animal(k)}</div></div></button>`).join('')}</div>`;
+  $('#grid').onclick=e=>{
+    const c=e.target.closest('.mc');if(!c||G.busy||c.classList.contains('open'))return;
+    const M=G.mem,i=+c.dataset.i,k=M.cards[i];c.classList.add('open');pop();
+    M.open.push(c);
+    if(M.open.length===1)return speak(AN[k].n);
+    const [a,b]=M.open;M.open=[];G.busy=true;
+    if(M.cards[+a.dataset.i]===k){a.classList.add('ok');b.classList.add('ok');M.done+=2;tone2();
+      if(M.done===n)return setTimeout(()=>live(gg)&&won(`全部找到了！好棒！`),700);
+      say(`兩隻${AN[k].n}，一樣！`);G.busy=false}
+    else{boo();say(`${AN[k].n}和${AN[M.cards[+a.dataset.i]].n}不一樣，再試試看！`);
+      setTimeout(()=>{if(!live(gg))return;a.classList.remove('open');c.classList.remove('open');G.busy=false},1300)}
+  };
+  const gg=G;
+  say(G.round===0?'翻翻看，找出兩張一樣的動物！點一下卡片。':'再找找看，哪兩張一樣？');
+}
+const tone2=()=>notes([659,880],.2,'sine',.05,.1);
+/* 2. who is missing */
+async function missing(n){
+  const g=G,ks=shuffle([...KEYS]).slice(0,n);G.busy=true;
+  const sw=Math.max(90,Math.min(($('#stage').clientWidth-40)/n-16,200));
+  $('#area').innerHTML=`<div class="meadow" id="meadow" style="--sw:${sw}px">${ks.map((k,i)=>`<div class="spot" data-i="${i}"><div class="an" data-k="${k}">${animal(k)}</div><div class="bush">${bushSVG}</div></div>`).join('')}</div>`;
+  say(`看看草地上有誰：${ks.map(k=>AN[k].n).join('、')}。記住牠們喔！`);
+  await wait(2600+n*900);if(!live(g))return;
+  say('準備好了嗎？躲起來囉！');rustle();
+  document.querySelectorAll('.spot').forEach(s=>s.classList.add('cover'));
+  await wait(1400);if(!live(g))return;
+  const miss=r(0,n-1),hid=ks[miss];G.miss={k:hid,ks};
+  const spots=[...document.querySelectorAll('.spot')];
+  let rest=ks.filter((_,i)=>i!==miss);
+  if(n>=5){let o;do{o=shuffle([...rest])}while(o.every((k,i)=>k===rest[i]));rest=o}
+  const empty=n<5?miss:r(0,n-1);let j=0;spots.forEach((s,i)=>{const an=s.querySelector('.an');if(i===empty){an.classList.add('gone');an.dataset.k='';return}if(n>=5){an.dataset.k=rest[j];an.innerHTML=animal(rest[j]);j++}});
+  G.emptySpot=empty;
+  await wait(500);if(!live(g))return;
+  rustle();spots.forEach(s=>s.classList.remove('cover'));
+  await wait(500);if(!live(g))return;
+  $('#tray').innerHTML=shuffle([...ks]).map(k=>`<button class="pc" data-k="${k}" aria-label="${AN[k].n}">${animal(k)}</button>`).join('');
+  G.busy=false;say(n>=5?'牠們換位置了！誰躲起來了？':'誰躲起來了？');
+}
+/* 3. shadow */
+function shadow(){
+  const k=pick(KEYS),gr=AN[k].g,others=shuffle(KEYS.filter(x=>AN[x].g!==gr));
+  const groups=new Set(),opts=[k];for(const x of others){if(opts.length>=4)break;if(!groups.has(AN[x].g)){groups.add(AN[x].g);opts.push(x)}}
+  G.sh={k};
+  $('#area').innerHTML=`<div class="big" id="shBig">${animal(k,{},'sil')}</div>`;
+  $('#tray').innerHTML=shuffle(opts).map(x=>`<button class="pc" data-k="${x}" aria-label="${AN[x].n}">${animal(x)}</button>`).join('');
+  say('這是誰的影子？看看影子的形狀。');
+}
+/* 4. odd one out */
+function odd(){
+  const k=pick(KEYS);let base;
+  do{base={bow:Math.random()<.7?r(0,3):null,glasses:Math.random()<.5,hat:Math.random()<.5}}while([base.bow!=null,base.glasses,base.hat].filter(Boolean).length<2);
+  const o={...base},ch=[];
+  if(base.bow!=null)ch.push('bowc','bowx');else ch.push('bowa');
+  ch.push(base.glasses?'glx':'gla',base.hat?'hatx':'hata');
+  const c=pick(ch);let why;
+  if(c==='bowc'){let nb;do{nb=r(0,3)}while(nb===base.bow);o.bow=nb;why=`這隻的蝴蝶結是${BOWC[nb].n}的，其他都是${BOWC[base.bow].n}！`}
+  if(c==='bowx'){o.bow=null;why='這隻沒有蝴蝶結！'}
+  if(c==='bowa'){o.bow=r(0,3);why='這隻多了一個蝴蝶結！'}
+  if(c==='glx'){o.glasses=false;why='這隻沒有戴眼鏡！'}
+  if(c==='gla'){o.glasses=true;why='這隻戴了眼鏡！'}
+  if(c==='hatx'){o.hat=false;why='這隻沒有戴帽子！'}
+  if(c==='hata'){o.hat=true;why='這隻戴了帽子！'}
+  const pos=r(0,3);G.odd={pos,why};
+  const cw=Math.min(200,Math.max(110,($('#stage').clientWidth-80)/4));
+  $('#area').innerHTML='';
+  $('#tray').innerHTML=[0,1,2,3].map(i=>`<button class="pc" data-o="${i}" style="width:${cw}px" aria-label="${AN[k].n}">${animal(k,i===pos?o:base)}</button>`).join('');
+  say(`有四隻${AN[k].n}，哪一隻跟其他的不一樣？`);
+}
+$('#tray').onclick=e=>{
+  const b=e.target.closest('.pc');if(!b||!G||G.busy||b.classList.contains('no'))return;
+  const mode=G.rounds[G.round];
+  if(mode.startsWith('miss')){
+    const k=b.dataset.k;
+    if(k!==G.miss.k){b.classList.add('no');shakeEl(b);boo();const an=document.querySelector(`.an[data-k="${k}"]`);if(an){an.classList.remove('hi');void an.offsetWidth;an.classList.add('hi')}return say(`${AN[k].n}還在草地上喔！再看看，誰不見了？`)}
+    b.classList.add('ok');const an=document.querySelectorAll('.spot .an')[G.emptySpot];an.innerHTML=animal(k);an.classList.remove('gone');
+    return won(`是${AN[k].n}！找到你了！`);
+  }
+  if(mode==='shadow'){
+    const k=b.dataset.k;
+    if(k!==G.sh.k){b.classList.add('no');shakeEl(b);boo();return say(`不是${AN[k].n}喔。仔細看看影子的耳朵和頭。`)}
+    b.classList.add('ok');$('#shBig').innerHTML=animal(k);
+    return won(`是${AN[k].n}！你看，${AN[k].f}。`);
+  }
+  if(mode==='odd'){
+    const i=+b.dataset.o;
+    if(i!==G.odd.pos){b.classList.add('no');shakeEl(b);boo();return say('這隻跟其他的一樣喔，再找找看。')}
+    b.classList.add('ok');return won('找到了！'+G.odd.why);
+  }
+};
+function shakeEl(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+function finish(){
+  const k=pick(KEYS);S.stickers.push(k);save();yay();
+  $('#card').innerHTML=`<h2>大家都找到了！</h2><div>你得到一張貼紙！</div>${sticker(k,'bigs')}<p class="tip" style="text-align:left;margin:0 0 16px"><b>爸媽可以這樣陪玩：</b>${LV[G.lv].tip}</p><div class="row"><button class="pill go" id="playAgain">再玩一次</button><button class="pill" id="toHome">回首頁</button></div>`;
+  $('#veil').hidden=false;say(`捉迷藏玩完了！${AN[k].n}送你一張貼紙！`);
+  $('#playAgain').onclick=()=>{$('#veil').hidden=true;start(G.lv)};
+  $('#toHome').onclick=()=>{$('#veil').hidden=true;$('#homeBtn').click()};
+}
+renderHome();setupSettings('你好！我們一起來玩捉迷藏吧。');
+window.claude?.hot?.snapshot?.(()=>({}));
+}
+</script>
+</body>
+</html>

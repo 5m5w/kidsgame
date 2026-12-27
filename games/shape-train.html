@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>象象的形狀火車</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE occasion: a toy train set for 2–5 year olds, played on a tablet
+   IDEA an elephant drives a train whose cars have shape-shaped holes; older kids build pictures from shapes on a flatbed
+   PICTURE the train drawn large across the hills, current car bouncing under an arrow, shape pieces in a tray below
+   COLOUR sky blue, rolling green hills, wooden track, red locomotive, cars in six primary toy colours
+   TYPE system rounded sans for numerals + system TC sans (offline, no web fonts)
+   LAYOUT one screen: top bar, train on track in the middle, big shape tray at the bottom; same order in portrait */
+:root{color-scheme:light;--ink:#22223a;--sub:#5c5f7a;--zh:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;--num:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;--go:#2fae5a;--goD:#1d7d3d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:600 18px/1.45 var(--zh);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse 130px 38px at 18% 12%,#fff 98%,transparent),radial-gradient(ellipse 90px 30px at 26% 9%,#fff 98%,transparent),radial-gradient(ellipse 150px 42px at 74% 14%,#fff 98%,transparent),radial-gradient(ellipse 60% 26% at 20% 66%,#9fe07f 99%,transparent),radial-gradient(ellipse 55% 24% at 85% 64%,#8ed46d 99%,transparent),linear-gradient(#9fdcff 0 60%,#7cc95f 60%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.home{align-items:center;justify-content:center;gap:2vh;text-align:center}
+.home h1{margin:0;font:900 clamp(36px,6vw,64px)/1.05 var(--zh);letter-spacing:-.02em;color:#c8283f}
+.hero{width:min(70vw,420px)}
+.hero svg{width:100%;height:auto}
+.lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(100%,760px)}
+.lv{border-radius:28px;background:#fff;padding:14px 10px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:4px;border:5px solid var(--c)}
+.lv:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.lv b{font:900 clamp(22px,3vw,30px) var(--zh);color:var(--c)}
+.lv span{font:700 16px var(--zh);color:var(--sub)}
+.lv .pips{display:flex;gap:6px}
+.lv .pips i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:min(100%,760px)}
+.sl{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.9);border-radius:99px;padding:4px 6px 4px 14px;font:700 15px var(--zh)}
+.sl select{font:700 16px var(--zh);color:var(--ink);border:2px solid #e2ddd5;border-radius:99px;padding:6px 10px;max-width:44vw;background:#fff;min-height:44px}
+.sb{background:rgba(255,255,255,.9);border-radius:99px;padding:0 16px;min-height:44px;font:700 15px var(--zh)}
+.book{background:rgba(255,255,255,.9);border-radius:24px;padding:10px 16px;width:min(100%,760px);display:flex;align-items:center;gap:12px}
+.book>b{white-space:nowrap}
+.stk{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px}
+.stk svg{width:44px;height:44px;flex:none}
+.tip{font:600 15px var(--zh);color:var(--sub);max-width:760px;margin:0}
+.bar{display:flex;align-items:center;gap:12px}
+.rbtn{width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.14);display:grid;place-items:center;flex:none}
+.rbtn svg{width:30px;height:30px}
+.cap{flex:1;background:rgba(255,255,255,.92);border-radius:20px;padding:8px 16px;font:800 clamp(17px,2.2vw,22px)/1.35 var(--zh);min-height:60px;display:flex;align-items:center}
+.dots{display:flex;gap:6px;flex:none}
+.dots i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.7)}
+.dots i.on{background:#ffc21f;box-shadow:0 0 0 3px #fff}
+.scene{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+.train{display:flex;align-items:flex-end;gap:4px;padding:0 3vw;justify-content:center;transition:transform 1.7s cubic-bezier(.35,.1,.25,1)}
+.train.far{transform:translateX(115vw);transition:none}
+.train.leave{transform:translateX(-125vw);transition:transform 1.9s cubic-bezier(.6,0,.8,.6)}
+.loco{flex:1.3 1 0;max-width:290px}
+.car{flex:1 1 0;max-width:220px;position:relative}
+.car.board{flex:2.6 1 0;max-width:520px}
+.loco svg,.car svg{width:100%;height:auto;display:block;overflow:visible}
+.car.cur::before{content:"";position:absolute;left:50%;top:-34px;margin-left:-18px;border:18px solid transparent;border-top:24px solid #ffc21f;border-bottom:0;animation:arrow .7s infinite alternate;filter:drop-shadow(0 3px 0 rgba(0,0,0,.15))}
+@keyframes arrow{to{transform:translateY(10px)}}
+.car.cur svg{animation:hop .7s infinite alternate}
+@keyframes hop{to{transform:translateY(-6px)}}
+.wh{transform-box:fill-box;transform-origin:center}
+.moving .wh{animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.puff{transform-box:fill-box;transform-origin:center;animation:puff 1.6s infinite}
+.puff:nth-child(2){animation-delay:.5s}.puff:nth-child(3){animation-delay:1s}
+@keyframes puff{0%{opacity:0;transform:translate(0,10px) scale(.5)}30%{opacity:.9}100%{opacity:0;transform:translate(26px,-34px) scale(1.4)}}
+.track{height:22px;margin-top:-6px;background:linear-gradient(#8a5a2b 0 6px,transparent 6px 16px,#8a5a2b 16px),repeating-linear-gradient(90deg,#6e4520 0 14px,transparent 14px 40px)}
+.tray{display:flex;gap:clamp(8px,1.6vw,20px);justify-content:center;flex-wrap:wrap;padding-top:2vh}
+.pc{width:clamp(96px,13vw,150px);aspect-ratio:1;border-radius:30px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.14);padding:12px;display:grid;place-items:center}
+.pc.sm{width:clamp(80px,10.6vw,128px);border-radius:24px;padding:10px}
+.pc svg{width:100%;height:100%;overflow:visible}
+.pc:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.pc.num{font:900 clamp(48px,7vw,70px)/1 var(--num)}
+.pc.ok{background:#22b24c;color:#fff}
+.pc.used{visibility:hidden}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px) rotate(-6deg)}75%{transform:translateX(10px) rotate(6deg)}}
+.flyer{position:fixed;z-index:20;pointer-events:none}
+.flyer svg{width:100%;height:100%;overflow:visible}
+.glow{animation:glow .5s 3}
+@keyframes glow{50%{filter:brightness(1.25)}}
+.veil{position:fixed;inset:0;background:rgba(20,20,40,.45);display:grid;place-items:center;padding:16px;z-index:30}
+.card{background:#fff;border-radius:34px;padding:26px;width:min(100%,520px);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.card h2{margin:0 0 6px;font:900 32px var(--zh)}
+.card .big{width:170px;height:170px;margin:8px auto 14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.pill{border-radius:99px;min-height:64px;padding:0 28px;font:900 22px var(--zh);background:#eef0f6;box-shadow:0 5px 0 #d6d9e6}
+.pill.go{background:var(--go);color:#fff;box-shadow:0 5px 0 var(--goD)}
+@media(orientation:portrait){.scene{justify-content:center;gap:2vh}.tray{padding-top:4vh}.pc{width:clamp(96px,20vw,150px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="screen home" id="home">
+  <h1>象象的形狀火車</h1>
+  <div class="hero" id="hero"></div>
+  <div class="lvls" id="lvls"></div>
+  <div class="set"><label class="sl">說話的聲音<select id="vsel"></select></label><button class="sb" id="pitchBtn"></button><button class="sb" id="voiceBtn"></button><button class="sb" id="sfxBtn"></button></div>
+  <div class="book"><b>我的貼紙</b><div class="stk" id="stk"></div></div>
+  <p class="tip">玩法：看看車廂上的形狀洞洞，點一個放得進去的形狀。中班要用形狀和線拼出 29 種圖案。全程有語音，不用識字。</p>
+</section>
+
+<section class="screen" id="game" hidden>
+  <div class="bar">
+    <button class="rbtn" id="homeBtn" aria-label="回首頁"><svg viewBox="0 0 24 24"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="#c8283f"/></svg></button>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="dots" id="dots"></div>
+    <button class="rbtn" id="again" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#c8283f"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#c8283f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="scene">
+    <div class="train far" id="train"></div>
+    <div class="track"></div>
+    <div class="tray" id="tray"></div>
+  </div>
+</section>
+
+<div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[r(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ZH='零一二三四五六七八九十';
+const SH={circle:'圓形',square:'正方形',triangle:'三角形',rect:'長方形',star:'星形',heart:'愛心',line:'線'};
+const MW=t=>t==='line'?'條':'個';
+const T1=['circle','square','triangle'],T2=['circle','square','triangle','rect','star','heart'],T3=[...T2,'line'];
+const COL=['#ff5a5f','#ffb020','#2fae5a','#2f7ff0','#8a4fff','#ff6fae'];
+const TC={line:'#8a5a2b',circle:'#ff5a5f',square:'#2f7ff0',triangle:'#2fae5a',rect:'#ffb020',star:'#ffc21f',heart:'#ff6fae'};
+const CARC=['#ffb020','#2fae5a','#2f7ff0','#8a4fff'];
+const LV=[{n:'幼幼班',a:'2–3 歲',c:'#ff8a3d',tip:'三種形狀配對：玩的時候摸摸家裡的東西，「盤子是圓形、積木是正方形」，把形狀和生活連起來。'},
+          {n:'小班',a:'3–4 歲',c:'#2fae5a',tip:'六種形狀，而且會轉方向、變顏色：讓孩子知道「轉過來還是三角形」。可以問「三角形有幾個角？」'},
+          {n:'中班',a:'4–5 歲',c:'#2f7ff0',tip:'用形狀拼圖案，再數一數用了幾個：練習把複雜的東西拆成簡單形狀，之後可以一起用積木或色紙拼拼看。'}];
+const PICS=[
+ {n:'房子',mw:'間',parts:[['square',55,72,90,80,0,'#ffb020'],['triangle',40,14,120,58,0,'#ff5a5f'],['circle',66,86,26,26,0,'#9fdcff'],['circle',108,86,26,26,0,'#9fdcff'],['rect',88,118,24,34,0,'#8a5a2b']]},
+ {n:'火箭',mw:'支',parts:[['rect',80,40,40,90,0,'#e8ecf4'],['triangle',80,4,40,36,0,'#ff5a5f'],['triangle',52,98,28,36,0,'#2f7ff0'],['triangle',120,98,28,36,0,'#2f7ff0'],['circle',88,58,24,24,0,'#9fdcff']]},
+ {n:'小魚',mw:'條',parts:[['triangle',122,45,60,70,-90,'#ff8a1f'],['circle',38,35,90,90,0,'#ffb020'],['circle',62,62,18,18,0,'#22223a']]},
+ {n:'汽車',mw:'輛',parts:[['rect',62,26,76,42,0,'#9fdcff'],['rect',20,60,160,50,0,'#ff5a5f'],['circle',36,92,40,40,0,'#33334a'],['circle',124,92,40,40,0,'#33334a']]},
+ {n:'冰淇淋',mw:'支',parts:[['triangle',60,72,80,86,180,'#e0a060'],['circle',58,14,84,84,0,'#ff9ec4'],['heart',86,0,28,26,0,'#ff3d6e']]},
+ {n:'聖誕樹',mw:'棵',parts:[['rect',88,118,24,38,0,'#8a5a2b'],['triangle',36,50,128,72,0,'#2fae5a'],['triangle',46,10,108,62,0,'#3cc46b'],['star',86,-6,28,28,0,'#ffc21f']]},
+ {n:'太陽',mw:'個',parts:[['triangle',88,0,24,32,0,'#ff8a1f'],['triangle',88,128,24,32,180,'#ff8a1f'],['triangle',28,64,24,32,-90,'#ff8a1f'],['triangle',148,64,24,32,90,'#ff8a1f'],['circle',56,36,88,88,0,'#ffc21f']]},
+ {n:'雪人',mw:'個',parts:[['circle',58,74,84,84,0,'#f4f7ff'],['circle',72,22,56,56,0,'#f4f7ff'],['rect',76,4,48,24,0,'#33334a'],['triangle',102,41,12,22,90,'#ff8a1f'],['circle',94,96,12,12,0,'#33334a'],['circle',94,120,12,12,0,'#33334a']]},
+ {n:'帆船',mw:'艘',parts:[['rect',34,118,132,26,0,'#8a5a2b'],['line',97,14,6,104,0,'#8a5a2b'],['triangle',52,30,42,82,0,'#f4f7ff'],['triangle',108,44,40,68,0,'#9fdcff'],['triangle',103,14,18,14,90,'#ff5a5f']]},
+ {n:'小貓',mw:'隻',parts:[['triangle',48,16,36,44,-18,'#ff8a1f'],['triangle',116,16,36,44,18,'#ff8a1f'],['circle',46,34,108,108,0,'#ff8a1f'],['circle',76,74,18,18,0,'#33334a'],['circle',106,74,18,18,0,'#33334a'],['heart',91,100,18,15,0,'#ff6fae']]},
+ {n:'蝴蝶',mw:'隻',parts:[['heart',25,24,70,64,-60,'#8a4fff'],['heart',105,24,70,64,60,'#8a4fff'],['circle',52,88,44,44,0,'#ff6fae'],['circle',104,88,44,44,0,'#ff6fae'],['rect',94,30,12,104,0,'#33334a']]},
+ {n:'城堡',mw:'座',parts:[['rect',22,50,36,106,0,'#c9cfdb'],['rect',142,50,36,106,0,'#c9cfdb'],['rect',56,76,88,80,0,'#e3e7ef'],['triangle',18,10,44,42,0,'#ff5a5f'],['triangle',138,10,44,42,0,'#ff5a5f'],['rect',88,116,24,40,0,'#8a5a2b'],['star',88,46,24,24,0,'#ffc21f']]},
+ {n:'花',mw:'朵',parts:[['line',96,96,8,62,0,'#2fae5a'],['heart',104,118,32,26,60,'#7ed957'],['circle',82,4,36,36,0,'#ff6fae'],['circle',82,64,36,36,0,'#ff6fae'],['circle',52,34,36,36,0,'#ff6fae'],['circle',112,34,36,36,0,'#ff6fae'],['circle',84,36,32,32,0,'#ffc21f']]},
+ {n:'機器人',mw:'個',parts:[['rect',30,76,22,50,0,'#c9cfdb'],['rect',148,76,22,50,0,'#c9cfdb'],['rect',68,132,24,26,0,'#c9cfdb'],['rect',108,132,24,26,0,'#c9cfdb'],['rect',54,68,92,66,0,'#2f7ff0'],['square',72,10,56,56,0,'#c9cfdb'],['circle',82,26,14,14,0,'#33334a'],['circle',104,26,14,14,0,'#33334a'],['heart',88,88,24,22,0,'#ff5a5f'],['star',90,-10,20,20,0,'#ffc21f']]},
+ {n:'熊熊',mw:'隻',parts:[['circle',42,16,40,40,0,'#8a5a2b'],['circle',118,16,40,40,0,'#8a5a2b'],['circle',46,28,108,108,0,'#c4854f'],['circle',78,80,44,44,0,'#f2d5b0'],['circle',74,62,14,14,0,'#33334a'],['circle',112,62,14,14,0,'#33334a'],['heart',92,86,16,13,0,'#33334a']]},
+ {n:'公車',mw:'輛',parts:[['rect',16,40,168,84,0,'#ffc21f'],['square',32,54,30,30,0,'#9fdcff'],['square',72,54,30,30,0,'#9fdcff'],['square',112,54,30,30,0,'#9fdcff'],['rect',150,56,22,60,0,'#9fdcff'],['circle',34,106,38,38,0,'#33334a'],['circle',126,106,38,38,0,'#33334a']]},
+ {n:'鉛筆',mw:'支',parts:[['rect',14,62,22,36,0,'#ff6fae'],['rect',34,62,116,36,0,'#ffc21f'],['triangle',152,60,36,40,90,'#f2d5b0']]},
+ {n:'魔法棒',mw:'支',parts:[['line',95,64,10,92,0,'#8a5a2b'],['star',64,8,72,72,0,'#ffc21f'],['heart',34,36,22,20,0,'#ff6fae'],['heart',146,46,22,20,0,'#ff6fae'],['star',40,96,18,18,0,'#8a4fff']]},
+ {n:'飛機',mw:'架',parts:[['triangle',76,22,48,56,0,'#2f7ff0'],['triangle',76,92,48,56,180,'#2f7ff0'],['triangle',18,40,32,34,0,'#ff5a5f'],['rect',20,70,160,28,0,'#f4f7ff'],['circle',164,70,28,28,0,'#ff5a5f'],['circle',112,77,14,14,0,'#9fdcff'],['circle',136,77,14,14,0,'#9fdcff']]},
+ {n:'氣球',mw:'串',parts:[['line',61,66,4,84,0,'#33334a'],['line',99,56,4,94,0,'#33334a'],['line',137,66,4,84,0,'#33334a'],['circle',36,14,54,54,0,'#ff5a5f'],['circle',74,4,54,54,0,'#ffc21f'],['circle',112,14,54,54,0,'#2f7ff0'],['heart',88,138,26,22,0,'#ff6fae']]},
+ {n:'生日蛋糕',mw:'個',parts:[['rect',36,92,128,62,0,'#ff6fae'],['rect',54,58,92,36,0,'#f4f7ff'],['rect',70,30,14,28,0,'#9fdcff'],['rect',93,30,14,28,0,'#9fdcff'],['rect',116,30,14,28,0,'#9fdcff'],['triangle',71,10,12,18,0,'#ff8a1f'],['triangle',94,10,12,18,0,'#ff8a1f'],['triangle',117,10,12,18,0,'#ff8a1f'],['heart',88,112,24,22,0,'#ff5a5f']]},
+ {n:'小鳥',mw:'隻',parts:[['triangle',22,76,36,40,-90,'#2f7ff0'],['circle',46,44,100,100,0,'#9fdcff'],['triangle',70,92,50,36,180,'#2f7ff0'],['triangle',143,69,22,26,90,'#ff8a1f'],['circle',114,72,14,14,0,'#33334a']]},
+ {n:'帳篷',mw:'頂',parts:[['circle',150,0,40,40,0,'#ffc21f'],['rect',96,4,14,28,0,'#33334a'],['triangle',104,2,14,18,90,'#ff5a5f'],['triangle',24,30,152,126,0,'#ff8a1f'],['triangle',78,82,44,74,0,'#8a5a2b']]},
+ {n:'鬧鐘',mw:'個',parts:[['circle',34,8,40,40,0,'#ff5a5f'],['circle',126,8,40,40,0,'#ff5a5f'],['triangle',50,134,22,20,180,'#ff5a5f'],['triangle',128,134,22,20,180,'#ff5a5f'],['circle',40,24,120,120,0,'#f4f7ff'],['line',97,44,6,42,0,'#33334a'],['line',100,81,36,6,0,'#33334a'],['circle',92,76,16,16,0,'#ff5a5f']]},
+ {n:'企鵝',mw:'隻',parts:[['triangle',64,136,28,22,0,'#ff8a1f'],['triangle',108,136,28,22,0,'#ff8a1f'],['circle',44,30,112,112,0,'#33334a'],['circle',66,62,68,68,0,'#f4f7ff'],['circle',78,44,14,14,0,'#f4f7ff'],['circle',108,44,14,14,0,'#f4f7ff'],['triangle',93,60,14,14,180,'#ff8a1f']]},
+ {n:'熱氣球',mw:'個',parts:[['line',78,92,4,36,0,'#8a5a2b'],['line',118,92,4,36,0,'#8a5a2b'],['circle',46,0,108,108,0,'#ff5a5f'],['heart',84,30,32,30,0,'#ffc21f'],['square',82,124,36,36,0,'#8a5a2b']]},
+ {n:'燈塔',mw:'座',parts:[['rect',54,140,92,18,0,'#c9cfdb'],['rect',80,62,40,80,0,'#ff5a5f'],['rect',80,92,40,14,0,'#f4f7ff'],['square',82,30,36,36,0,'#ffc21f'],['triangle',74,0,52,32,0,'#33334a'],['star',150,20,22,22,0,'#ffc21f'],['star',28,26,22,22,0,'#ffc21f']]},
+ {n:'禮物',mw:'個',parts:[['square',55,60,90,90,0,'#ff5a5f'],['rect',94,60,12,90,0,'#ffc21f'],['rect',55,98,90,14,0,'#ffc21f'],['heart',66,30,34,32,-50,'#ffc21f'],['heart',100,30,34,32,50,'#ffc21f']]},
+ {n:'毛毛蟲',mw:'條',parts:[['line',152,30,4,30,0,'#33334a'],['line',178,30,4,30,0,'#33334a'],['circle',8,96,40,40,0,'#2fae5a'],['circle',42,88,40,40,0,'#7ed957'],['circle',76,96,40,40,0,'#2fae5a'],['circle',110,88,40,40,0,'#7ed957'],['circle',140,56,52,52,0,'#2fae5a'],['circle',164,72,12,12,0,'#33334a']]}];
+
+/* storage, sound */
+const KEY='shape-train-v1';let S={stickers:[],sound:true,sfx:true,pitch:1,voice:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let ac=null,voice=null,voices=[];
+function notes(fs,d=.18,type='sine',vol=.05,gap=.11){if(!S.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)})}catch(e){}}
+const tone=(f,d)=>notes([f],d||.15);
+const toot=()=>notes([392,330],.45,'triangle',.035,.36);const pop=()=>notes([784],.12),yay=()=>notes([523,659,784,1047],.32,'sine',.05,.12),boo=()=>notes([392,330],.22,'triangle',.04,.14);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const langName=l=>/TW/i.test(l)?'台灣':/HK/i.test(l)?'香港':/CN/i.test(l)?'中國':l;
+function pickVoice(){try{voices=speechSynthesis.getVoices().filter(v=>/^(zh|cmn|yue)/i.test(v.lang));voice=voices.find(v=>v.voiceURI===S.voice)||voices.find(v=>/zh[-_]TW/i.test(v.lang))||voices[0]||null;fillVoices()}catch(e){}}
+function fillVoices(){const s=document.getElementById('vsel');if(!s)return;s.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}"${voice&&v.voiceURI===voice.voiceURI?' selected':''}>${esc(v.name)}（${esc(langName(v.lang))}）</option>`).join(''):'<option value="">裝置預設</option>'}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+function speak(t){if(!S.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[～]/g,'，'));u.lang=voice?voice.lang:'zh-TW';if(voice)u.voice=voice;u.rate=.85;u.pitch=S.pitch;speechSynthesis.speak(u)}catch(e){}}
+function setupSettings(sample){
+  const paint=()=>{document.getElementById('pitchBtn').textContent='音調：'+(S.pitch>1?'可愛（高）':S.pitch<1?'低沉':'自然');document.getElementById('voiceBtn').textContent='說話：'+(S.sound?'開':'關');document.getElementById('sfxBtn').textContent='音效：'+(S.sfx?'開':'關')};
+  document.getElementById('vsel').onchange=e=>{S.voice=e.target.value;pickVoice();save();speak(sample)};
+  document.getElementById('pitchBtn').onclick=()=>{S.pitch=S.pitch<1?1:S.pitch>1?.7:1.25;save();paint();speak(sample)};
+  document.getElementById('voiceBtn').onclick=()=>{S.sound=!S.sound;save();paint();try{speechSynthesis.cancel()}catch(e){}speak(sample)};
+  document.getElementById('sfxBtn').onclick=()=>{S.sfx=!S.sfx;save();paint();pop()};
+  paint();fillVoices();
+}
+let line='';function say(t){line=t;$('#cap').textContent=t;speak(t)}
+
+/* shapes: drawn natively inside a w×h box at x,y, rotated about the box centre */
+function shp(t,x,y,w,h,rot=0,a=''){
+  let i;const f=v=>(+v).toFixed(1);
+  if(t==='line'){const v=h>=w,x1=v?w/2:0,y1=v?0:h/2,x2=v?w/2:w,y2=v?h:h/2,hole=/dasharray/.test(a),col=(a.match(/fill="([^"]+)"/)||[])[1]||'#333';
+    i=hole?`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#6b5640" stroke-width="5" stroke-dasharray="8 7" stroke-linecap="round" fill="none"/>`:`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${col}" stroke-width="${f(Math.max(7,Math.min(w,h)))}" stroke-linecap="round"/>`;
+    return`<g transform="translate(${f(x)} ${f(y)}) rotate(${rot} ${f(w/2)} ${f(h/2)})">${i}</g>`}
+  if(t==='circle')i=`<ellipse cx="${f(w/2)}" cy="${f(h/2)}" rx="${f(w/2)}" ry="${f(h/2)}"/>`;
+  else if(t==='square'||t==='rect')i=`<rect width="${f(w)}" height="${f(h)}" rx="${f(Math.min(w,h)*.1)}"/>`;
+  else if(t==='triangle')i=`<path d="M${f(w/2)} 0L${f(w)} ${f(h)}L0 ${f(h)}Z" stroke-linejoin="round"/>`;
+  else if(t==='star'){const p=[];for(let k=0;k<10;k++){const R=k%2?.42:1,an=-Math.PI/2+k*Math.PI/5;p.push(f(w/2+Math.cos(an)*R*w/2)+','+f(h*.53+Math.sin(an)*R*h*.5))}i=`<polygon points="${p.join(' ')}" stroke-linejoin="round"/>`}
+  else{const X=v=>f(v*w/100),Y=v=>f(v*h/100);i=`<path d="M${X(50)} ${Y(96)}C${X(18)} ${Y(72)} ${X(0)} ${Y(52)} ${X(0)} ${Y(30)}C${X(0)} ${Y(12)} ${X(14)} ${Y(2)} ${X(28)} ${Y(2)}C${X(38)} ${Y(2)} ${X(46)} ${Y(8)} ${X(50)} ${Y(17)}C${X(54)} ${Y(8)} ${X(62)} ${Y(2)} ${X(72)} ${Y(2)}C${X(86)} ${Y(2)} ${X(100)} ${Y(12)} ${X(100)} ${Y(30)}C${X(100)} ${Y(52)} ${X(82)} ${Y(72)} ${X(50)} ${Y(96)}Z"/>`}
+  return`<g transform="translate(${f(x)} ${f(y)}) rotate(${rot} ${f(w/2)} ${f(h/2)})" ${a}>${i}</g>`;
+}
+const BOX={line:[8,42,84,16],circle:[10,10,80,80],square:[10,10,80,80],triangle:[7,10,86,78],rect:[4,24,92,52],star:[8,8,84,84],heart:[8,10,84,80]};
+const fillA=c=>`fill="${c}" stroke="rgba(0,0,0,.22)" stroke-width="3"`;
+const holeA='fill="rgba(90,70,50,.10)" stroke="#6b5640" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"';
+const piece=(t,c,rot=0)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${shp(t,...BOX[t],rot,fillA(c))}</svg>`;
+
+/* train art */
+const locoSVG=()=>`<svg viewBox="0 0 260 188" aria-label="象象的火車頭"><g fill="#fff"><circle class="puff" cx="66" cy="8" r="10"/><circle class="puff" cx="66" cy="8" r="13"/><circle class="puff" cx="66" cy="8" r="9"/></g><rect x="52" y="22" width="28" height="40" rx="6" fill="#3a3a4a"/><rect x="44" y="14" width="44" height="14" rx="6" fill="#3a3a4a"/><rect x="20" y="58" width="150" height="76" rx="34" fill="#ff5a5f"/><rect x="20" y="58" width="150" height="16" rx="8" fill="#ff8a8e"/><rect x="96" y="58" width="10" height="76" fill="#ffc21f"/><circle cx="30" cy="96" r="30" fill="#e2434a"/><circle cx="30" cy="96" r="12" fill="#ffe27a"/><rect x="150" y="30" width="100" height="104" rx="14" fill="#2f7ff0"/><rect x="140" y="18" width="120" height="18" rx="9" fill="#1d5bbf"/><rect x="166" y="46" width="68" height="58" rx="12" fill="#cdefff"/><ellipse cx="176" cy="80" rx="13" ry="18" fill="#8794a6"/><ellipse cx="224" cy="80" rx="13" ry="18" fill="#8794a6"/><circle cx="200" cy="80" r="23" fill="#a3afbf"/><path d="M182 62Q200 44 218 62Z" fill="#2b2b3a"/><rect x="180" y="60" width="40" height="5" rx="2" fill="#2b2b3a"/><circle cx="192" cy="76" r="3.5" fill="#222"/><circle cx="208" cy="76" r="3.5" fill="#222"/><ellipse cx="186" cy="86" rx="5" ry="3" fill="#ff9eb0"/><ellipse cx="214" cy="86" rx="5" ry="3" fill="#ff9eb0"/><path d="M200 86C200 102 186 112 168 104" stroke="#a3afbf" stroke-width="11" fill="none" stroke-linecap="round"/><rect x="10" y="128" width="244" height="14" rx="6" fill="#3a3a4a"/><path d="M14 128L0 156H40V128Z" fill="#3a3a4a"/><g class="wh"><circle cx="200" cy="154" r="30" fill="#3a3a4a"/><circle cx="200" cy="154" r="12" fill="#c9cfdb"/><rect x="197" y="126" width="6" height="56" fill="#55556a"/></g><g class="wh"><circle cx="70" cy="160" r="22" fill="#3a3a4a"/><circle cx="70" cy="160" r="8" fill="#c9cfdb"/><rect x="67" y="140" width="6" height="40" fill="#55556a"/></g><g class="wh"><circle cx="122" cy="160" r="22" fill="#3a3a4a"/><circle cx="122" cy="160" r="8" fill="#c9cfdb"/><rect x="119" y="140" width="6" height="40" fill="#55556a"/></g><rect x="66" y="157" width="136" height="6" rx="3" fill="#c9cfdb"/></svg>`;
+const wheels=(xs,y,rr)=>xs.map(x=>`<g class="wh"><circle cx="${x}" cy="${y}" r="${rr}" fill="#3a3a4a"/><circle cx="${x}" cy="${y}" r="${rr*.38}" fill="#c9cfdb"/><rect x="${x-2.5}" y="${y-rr+2}" width="5" height="${rr*2-4}" fill="#55556a"/></g>`).join('');
+function carSVG(c,col){return`<svg viewBox="0 0 200 170"><rect x="-6" y="112" width="20" height="8" rx="3" fill="#3a3a4a"/><rect x="8" y="30" width="184" height="96" rx="16" fill="${col}"/><rect x="8" y="30" width="184" height="14" rx="7" fill="rgba(255,255,255,.3)"/><rect x="26" y="40" width="148" height="80" rx="12" fill="#fff6e6"/><g class="slot">${shp(c.t,100-c.w/2,80-c.h/2,c.w,c.h,c.rot,holeA)}</g>${wheels([55,145],146,22)}</svg>`}
+function boardSVG(pic){return`<svg viewBox="0 0 300 236"><rect x="-6" y="196" width="20" height="8" rx="3" fill="#3a3a4a"/><rect x="6" y="190" width="288" height="18" rx="8" fill="#8a5a2b"/><rect x="26" y="4" width="248" height="186" rx="18" fill="#fff6e6" stroke="#c9a77a" stroke-width="6"/><g transform="translate(50 18)">${pic.parts.map((p,i)=>`<g class="part" data-i="${i}">${shp(p[0],p[1],p[2],p[3],p[4],p[5],holeA)}</g>`).join('')}</g>${wheels([70,230],212,22)}</svg>`}
+
+/* screens */
+function show(id){$('#home').hidden=id!=='home';$('#game').hidden=id!=='game'}
+const sticker=(t,cls)=>`<svg class="${cls||''}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="${TC[t]}" stroke-width="6" stroke-dasharray="6 5"/>${shp(t,...BOX[t].map((v,i)=>i<2?v*.56+22:v*.56),0,fillA(TC[t]))}</svg>`;
+function renderHome(){
+  $('#hero').innerHTML=locoSVG();
+  $('#lvls').innerHTML=LV.map((l,i)=>`<button class="lv" data-l="${i}" style="--c:${l.c}"><div class="pips">${'<i></i>'.repeat(i+1)}</div><b>${l.n}</b><span>${l.a}</span></button>`).join('');
+  const st=S.stickers.slice(-30).reverse();
+  $('#stk').innerHTML=st.length?st.map(t=>sticker(t)).join(''):'<span style="color:var(--sub);font-weight:600">完成一輪就能拿到貼紙！</span>';
+}
+$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(b){pop();start(+b.dataset.l)}};
+$('#homeBtn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}G=null;clearTimeout(tmr);renderHome();show('home')};
+$('#again').onclick=()=>speak(line);
+
+/* fly */
+function fly(a,b,html,done){
+  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),d=document.createElement('div');
+  d.className='flyer';d.innerHTML=html;Object.assign(d.style,{left:ra.left+'px',top:ra.top+'px',width:ra.width+'px',height:ra.height+'px'});
+  document.body.appendChild(d);
+  if(!d.animate||reduce){d.remove();done&&done();return}
+  const dx=rb.left+rb.width/2-ra.left-ra.width/2,dy=rb.top+rb.height/2-ra.top-ra.height/2,s=Math.max(.2,Math.min(1.2,rb.width/(ra.width*.8)));
+  const an=d.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-70}px) scale(${(1+s)/2+.08})`},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:500,easing:'ease-in-out'});
+  an.onfinish=()=>{d.remove();done&&done()};
+}
+
+/* game */
+let G=null,tmr=0;
+const praise=()=>pick(['對了！','好棒！','答對了！','太厲害了！']);
+function start(lv){G={lv,round:0,used:[]};$('#dots').innerHTML='<i></i>'.repeat(3);show('game');newTrain()}
+function rotFor(t){if(t==='triangle')return pick([0,90,180,270]);if(t==='rect')return pick([0,90]);if(t==='star'||t==='heart')return r(-25,25);return 0}
+function holeBox(t,s){const b={circle:[70,70],square:[68,68],triangle:[76,68],rect:[104,60],star:[74,74],heart:[72,68]}[t];return[b[0]*s,b[1]*s]}
+function newTrain(){
+  if(G.round>=3)return finish();
+  const tr=$('#train');tr.className='train far';$('#tray').innerHTML='';
+  if(G.lv<2){
+    const types=G.lv===0?shuffle([...T1]):shuffle([...T2]).slice(0,4);
+    G.cars=types.map((t,i)=>{const rot=G.lv===0?0:rotFor(t);let s=G.lv===0?1:r(80,96)/100;if(t==='rect'&&rot===90)s=Math.min(s,.72);const[w,h]=holeBox(t,s);return{t,rot,w,h,col:CARC[i%4],done:false}});
+    tr.innerHTML=`<div class="loco">${locoSVG()}</div>`+G.cars.map((c,i)=>`<div class="car" data-i="${i}" data-t="${c.t}">${carSVG(c,c.col)}</div>`).join('');
+    G.cur=0;
+  }else{
+    let pic;do{pic=pick(PICS)}while(G.used.includes(pic.n)&&G.used.length<PICS.length);G.used.push(pic.n);
+    G.pic=pic;G.filled=pic.parts.map(()=>false);G.phase='build';
+    tr.innerHTML=`<div class="loco">${locoSVG()}</div><div class="car board">${boardSVG(pic)}</div>`;
+  }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{tr.className='train moving';toot();
+    tmr=setTimeout(()=>{tr.classList.remove('moving');G.lv<2?ask():askPic()},reduce?50:1750)}));
+}
+function ask(){
+  document.querySelectorAll('.car').forEach(e=>e.classList.toggle('cur',+e.dataset.i===G.cur));
+  const c=G.cars[G.cur];
+  let opts=G.lv===0?shuffle([...T1]):shuffle([c.t,...shuffle(T2.filter(t=>t!==c.t)).slice(0,3)]);
+  const cols=shuffle([...COL]);
+  G.opts=opts;
+  $('#tray').innerHTML=opts.map((t,i)=>`<button class="pc" data-t="${t}" aria-label="${SH[t]}">${piece(t,cols[i],G.lv===0?0:rotFor(t))}</button>`).join('');
+  say(G.lv===0?`這節車廂要放${SH[c.t]}。${SH[c.t]}在哪裡？`:(G.cur===0&&G.round===0?'看看車廂上的洞洞，哪一個形狀放得進去？':'這一節呢？哪一個形狀放得進去？'));
+}
+function askPic(){
+  $('#tray').innerHTML=T3.map(t=>`<button class="pc sm" data-t="${t}" aria-label="${SH[t]}">${piece(t,TC[t])}</button>`).join('');
+  say(`我們來拼一${G.pic.mw}${G.pic.n}！看看需要哪些形狀，一個一個點。`);
+}
+$('#tray').onclick=e=>{
+  const b=e.target.closest('.pc');if(!b||!G||G.busy)return;
+  if(b.classList.contains('num'))return answerCount(b);
+  const t=b.dataset.t;
+  if(G.lv<2){
+    const c=G.cars[G.cur];
+    if(t!==c.t){shake(b);boo();return say(G.lv===0?`這是${SH[t]}喔！我們要找${SH[c.t]}。`:`這是${SH[t]}，放不進去喔。再看看洞洞的形狀。`)}
+    G.busy=true;pop();
+    const carEl=document.querySelector(`.car[data-i="${G.cur}"]`),slot=carEl.querySelector('.slot'),col=b.querySelector('g').getAttribute('fill');
+    b.classList.add('used');
+    fly(b,slot,b.innerHTML,()=>{slot.innerHTML=shp(c.t,100-c.w/2,80-c.h/2,c.w,c.h,c.rot,fillA(col));carEl.classList.remove('cur');slot.classList.add('glow');tone(660,.1,'triangle',2);
+      c.done=true;G.cur++;
+      if(G.cur<G.cars.length){say(`${praise()}是${SH[t]}！`);setTimeout(()=>{G.busy=false;ask()},1300)}
+      else{say(`${praise()}是${SH[t]}！車廂都放好了，嘟嘟～出發囉！`);setTimeout(depart,1800)}
+    });
+  }else{
+    const pic=G.pic,idx=pic.parts.findIndex((p,i)=>p[0]===t&&!G.filled[i]);
+    if(idx<0){shake(b);boo();return say(pic.parts.some(p=>p[0]===t)?`${SH[t]}都放好了喔！還缺什麼呢？`:`${pic.n}不需要${SH[t]}喔。`)}
+    G.busy=true;pop();G.filled[idx]=true;
+    const g=document.querySelector(`.part[data-i="${idx}"]`),p=pic.parts[idx];
+    fly(b,g,piece(t,p[6],p[5]),()=>{g.innerHTML=shp(p[0],p[1],p[2],p[3],p[4],p[5],fillA(p[6]));tone(660,.08);G.busy=false;
+      if(G.filled.every(Boolean)){G.busy=true;yay();document.querySelector('.car.board svg').classList.add('glow');say(`哇！拼好了，是一${pic.mw}${pic.n}！`);setTimeout(askCount,2200)}
+      else speak(SH[t]);
+    });
+  }
+};
+function askCount(){
+  const pic=G.pic,cnt={};pic.parts.forEach(p=>cnt[p[0]]=(cnt[p[0]]||0)+1);
+  const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),t=cnt[ks[0]]>1?ks[0]:pick(ks),n=cnt[t];
+  G.count={t,n};G.busy=false;
+  const opts=shuffle([...new Set([n,...shuffle([1,2,3,4].filter(v=>v!==n)).slice(0,2)])]);
+  $('#tray').innerHTML=opts.map(v=>`<button class="pc num" data-v="${v}">${v}</button>`).join('');
+  say(`數數看，這${pic.mw}${pic.n}用了幾${MW(t)}${SH[t]}？`);
+}
+function answerCount(b){
+  const v=+b.dataset.v,{t,n}=G.count;
+  if(v!==n){shake(b);boo();return say(`再數一次，一個一個指著數。${SH[t]}有幾${MW(t)}？`)}
+  G.busy=true;b.classList.add('ok');yay();say(`對了！${n===2?'兩':ZH[n]}${MW(t)}${SH[t]}。${G.pic.n}要出發囉！`);setTimeout(depart,2000);
+}
+function shake(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+function depart(){
+  G.round++;$('#dots').children[G.round-1].classList.add('on');
+  const tr=$('#train');$('#tray').innerHTML='';toot();tr.className='train moving leave';
+  tmr=setTimeout(()=>{G.busy=false;newTrain()},reduce?50:2000);
+}
+function finish(){
+  const t=pick(T2);S.stickers.push(t);save();yay();
+  $('#card').innerHTML=`<h2>火車都出發了！</h2><div>你得到一張貼紙！</div>${sticker(t,'big')}<p class="tip" style="text-align:left;margin:0 0 16px"><b>爸媽可以這樣陪玩：</b>${LV[G.lv].tip}</p><div class="row"><button class="pill go" id="playAgain">再玩一次</button><button class="pill" id="toHome">回首頁</button></div>`;
+  $('#veil').hidden=false;say('三列火車都出發了！你好厲害，送你一張貼紙！');
+  $('#playAgain').onclick=()=>{$('#veil').hidden=true;start(G.lv)};
+  $('#toHome').onclick=()=>{$('#veil').hidden=true;$('#homeBtn').click()};
+}
+renderHome();setupSettings('你好，我是象象！一起坐形狀火車吧。');
+window.claude?.hot?.snapshot?.(()=>({}));
+}
+</script>
+</body>
+</html>

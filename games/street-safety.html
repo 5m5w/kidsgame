@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小象學過馬路</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE occasion: a road-safety picture book for 2–5 year olds, played on a tablet
+   IDEA a little elephant and its mum at a real Taiwanese crossing: walking-man signal with countdown, zebra stripes, cars that move
+   PICTURE the street scene drawn large: road, zebra crossing, signal, cars, the two elephants walking across when the child chooses right
+   COLOUR clear sky, asphalt grey, white zebra stripes, signal red and green as the lights themselves, soft blue-grey elephants
+   TYPE system rounded sans for numerals + system TC sans (offline, no web fonts)
+   LAYOUT top bar, street scene (or two scene choices side by side) in the middle, big action buttons at the bottom */
+:root{color-scheme:light;--ink:#1f2633;--sub:#5a6272;--go:#2fae5a;--goD:#1d7d3d;--zh:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;--num:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:600 18px/1.45 var(--zh);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:linear-gradient(#cdeeff,#eaf7ff 60%,#e8e2d4 60%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.home{align-items:center;justify-content:center;gap:2vh;text-align:center}
+.home h1{margin:0;font:900 clamp(36px,6vw,64px)/1.05 var(--zh);letter-spacing:-.02em;color:#2c5ea8}
+.hero{width:min(80vw,560px)}
+.hero svg{width:100%;height:auto;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(100%,760px)}
+.lv{border-radius:28px;background:#fff;padding:14px 10px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:4px;border:5px solid var(--c)}
+.lv:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.lv b{font:900 clamp(22px,3vw,30px) var(--zh);color:var(--c)}
+.lv span{font:700 16px var(--zh);color:var(--sub)}
+.lv small{font:700 14px var(--zh);color:var(--sub)}
+.lv .pips{display:flex;gap:6px}
+.lv .pips i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:min(100%,760px)}
+.sl{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);border-radius:99px;padding:4px 6px 4px 14px;font:700 15px var(--zh)}
+.sl select{font:700 16px var(--zh);color:var(--ink);border:2px solid #dde3ec;border-radius:99px;padding:6px 10px;max-width:44vw;background:#fff;min-height:44px}
+.sb{background:rgba(255,255,255,.92);border-radius:99px;padding:0 16px;min-height:44px;font:700 15px var(--zh)}
+.book{background:rgba(255,255,255,.92);border-radius:24px;padding:10px 16px;width:min(100%,760px);display:flex;align-items:center;gap:12px}
+.book>b{white-space:nowrap}
+.stk{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px}
+.stk svg{width:44px;height:44px;flex:none}
+.tip{font:600 15px var(--zh);color:var(--sub);max-width:760px;margin:0}
+.bar{display:flex;align-items:center;gap:12px}
+.rbtn{width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.14);display:grid;place-items:center;flex:none}
+.rbtn svg{width:30px;height:30px}
+.cap{flex:1;background:rgba(255,255,255,.94);border-radius:20px;padding:8px 16px;font:800 clamp(17px,2.2vw,22px)/1.35 var(--zh);min-height:60px;display:flex;align-items:center}
+.dots{display:flex;gap:6px;flex:none}
+.dots i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.8)}
+.dots i.on{background:#ffc21f;box-shadow:0 0 0 3px #fff}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;padding-top:1.5vh}
+.scene{width:min(100%,calc((100vh - 330px)*1.9),980px);border-radius:26px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.12);background:#fff}
+.scene svg{display:block;width:100%;height:auto}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(100%,1000px)}
+.opt{background:#fff;border-radius:24px;padding:8px 8px 12px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;gap:8px;border:5px solid transparent}
+.opt svg{width:100%;height:auto;border-radius:16px;display:block}
+.opt b{font:900 clamp(18px,2.4vw,24px) var(--zh)}
+.opt .no-tag{display:none}
+.opt.ok{border-color:#2fae5a;background:#eaffef}
+.opt.no{border-color:#ff5a5f;opacity:.55}
+.opt:active{transform:translateY(4px)}
+.tray{display:flex;gap:clamp(12px,2.4vw,26px);justify-content:center;flex-wrap:wrap}
+.act{min-width:clamp(150px,20vw,220px);min-height:96px;border-radius:30px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 22px;font:900 clamp(22px,3vw,30px) var(--zh)}
+.act svg{width:58px;height:58px;flex:none}
+.act:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.act.go{background:#e6f9ea;color:#1b7a3c}
+.act.stop{background:#ffe9e9;color:#c62f36}
+.act.no{opacity:.4}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(100%,960px)}
+.step{background:#fff;border-radius:24px;padding:12px 8px 14px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;font:900 clamp(18px,2.4vw,24px) var(--zh)}
+.step svg{width:100%;height:auto;max-height:22vh}
+.step i{position:absolute;top:-14px;left:-10px;width:48px;height:48px;border-radius:50%;background:#2fae5a;color:#fff;font:900 28px/48px var(--num);font-style:normal;box-shadow:0 3px 0 #1d7d3d}
+.step.done{background:#eaffef}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px) rotate(-3deg)}75%{transform:translateX(10px) rotate(3deg)}}
+.blink{animation:blink .45s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+.mover{transition:transform 2.6s ease-in-out}
+.drive{transition:transform 2.2s linear}
+.veil{position:fixed;inset:0;background:rgba(20,30,50,.45);display:grid;place-items:center;padding:16px;z-index:30}
+.card{background:#fff;border-radius:34px;padding:26px;width:min(100%,520px);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.card h2{margin:0 0 6px;font:900 32px var(--zh)}
+.card .bigs{width:160px;height:160px;margin:8px auto 14px;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-30deg)}}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.pill{border-radius:99px;min-height:64px;padding:0 28px;font:900 22px var(--zh);background:#edf1f6;box-shadow:0 5px 0 #d6dde8}
+.pill.go{background:var(--go);color:#fff;box-shadow:0 5px 0 var(--goD)}
+@media(orientation:portrait){.scene{width:100%}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step svg{max-height:16vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="screen home" id="home">
+  <h1>小象學過馬路</h1>
+  <div class="hero" id="hero"></div>
+  <div class="lvls" id="lvls"></div>
+  <div class="set"><label class="sl">說話的聲音<select id="vsel"></select></label><button class="sb" id="pitchBtn"></button><button class="sb" id="voiceBtn"></button><button class="sb" id="sfxBtn"></button></div>
+  <div class="book"><b>我的貼紙</b><div class="stk" id="stk"></div></div>
+  <p class="tip">玩法：陪小象和媽媽過馬路，看紅綠燈、選出安全的做法。內容依照台灣的交通：車子靠右走，所以先看左邊、再看右邊。</p>
+</section>
+
+<section class="screen" id="game" hidden>
+  <div class="bar">
+    <button class="rbtn" id="homeBtn" aria-label="回首頁"><svg viewBox="0 0 24 24"><path d="M3 11L12 3l9 8v10h-6v-6H9v6H3z" fill="#2c5ea8"/></svg></button>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="dots" id="dots"></div>
+    <button class="rbtn" id="again" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#2c5ea8"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#2c5ea8" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="stage" id="stage"></div>
+</section>
+
+<div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[r(0,a.length-1)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const LV=[{n:'幼幼班',a:'2–3 歲',d:'紅燈停、綠燈走・牽手',c:'#ff8a3d',tip:'「紅燈停、綠燈走、牽好手」三件事最重要：每次出門過馬路都說一次，比玩遊戲更有效。也可以讓孩子當小老師，提醒你看紅綠燈。'},
+          {n:'小班',a:'3–4 歲',d:'小綠人在閃・左右看・安全座椅',c:'#2fae5a',tip:'小綠人在閃、倒數秒數很少時，不要開始過馬路。坐車時一定坐安全座椅；這個年紀最容易衝出去撿球，可以約定「球滾走了先叫大人」。'},
+          {n:'中班',a:'4–5 歲',d:'停看聽走・情境判斷',c:'#2f7ff0',tip:'練習「停、看、聽、走」的順序，並說出理由：例如「為什麼不能在車子後面玩？因為司機看不到我們」。會說理由，遇到新情況才會判斷。'}];
+
+/* storage, sound, voice */
+const KEY='street-safety-v1';let S={stickers:[],sound:true,sfx:true,pitch:1,voice:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let ac=null,voice=null,voices=[];
+function notes(fs,d=.18,type='sine',vol=.05,gap=.11){if(!S.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)})}catch(e){}}
+const pop=()=>notes([784],.12),yay=()=>notes([523,659,784,1047],.32,'sine',.05,.12),boo=()=>notes([392,330],.22,'triangle',.04,.14),rustle=()=>notes([300,260,320],.12,'triangle',.03,.06);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const langName=l=>/TW/i.test(l)?'台灣':/HK/i.test(l)?'香港':/CN/i.test(l)?'中國':l;
+function pickVoice(){try{voices=speechSynthesis.getVoices().filter(v=>/^(zh|cmn|yue)/i.test(v.lang));voice=voices.find(v=>v.voiceURI===S.voice)||voices.find(v=>/zh[-_]TW/i.test(v.lang))||voices[0]||null;fillVoices()}catch(e){}}
+function fillVoices(){const s=document.getElementById('vsel');if(!s)return;s.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}"${voice&&v.voiceURI===voice.voiceURI?' selected':''}>${esc(v.name)}（${esc(langName(v.lang))}）</option>`).join(''):'<option value="">裝置預設</option>'}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+function speak(t){if(!S.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[～]/g,'，'));u.lang=voice?voice.lang:'zh-TW';if(voice)u.voice=voice;u.rate=.85;u.pitch=S.pitch;speechSynthesis.speak(u)}catch(e){}}
+function setupSettings(sample){
+  const paint=()=>{$('#pitchBtn').textContent='音調：'+(S.pitch>1?'可愛（高）':S.pitch<1?'低沉':'自然');$('#voiceBtn').textContent='說話：'+(S.sound?'開':'關');$('#sfxBtn').textContent='音效：'+(S.sfx?'開':'關')};
+  $('#vsel').onchange=e=>{S.voice=e.target.value;pickVoice();save();speak(sample)};
+  $('#pitchBtn').onclick=()=>{S.pitch=S.pitch<1?1:S.pitch>1?.7:1.25;save();paint();speak(sample)};
+  $('#voiceBtn').onclick=()=>{S.sound=!S.sound;save();paint();try{speechSynthesis.cancel()}catch(e){}speak(sample)};
+  $('#sfxBtn').onclick=()=>{S.sfx=!S.sfx;save();paint();pop()};
+  paint();fillVoices();
+}
+
+let line='';function say(t){line=t;$('#cap').textContent=t;speak(t)}
+const honk=()=>notes([392,494],.25,'square',.03,0),beep=()=>notes([988],.08,'square',.03);
+
+/* ---------- drawing ---------- */
+const K='#22223a';
+function ele(x,y,s,o={}){
+  const c=o.mom?'#8ea2bf':'#a9c4e6',d=o.mom?'#73869f':'#8ba7cc',rot=o.run?-10:0;
+  let h=`<g transform="translate(${x} ${y}) scale(${s}) rotate(${rot})">`;
+  h+=o.run?`<path d="M-48 -70H-70M-44 -50H-74M-48 -30H-66" stroke="#9aa6b8" stroke-width="5" stroke-linecap="round"/>`:'';
+  h+=`<rect x="-24" y="-34" width="16" height="34" rx="7" fill="${d}" transform="rotate(${o.run?18:0} -16 -34)"/><rect x="8" y="-34" width="16" height="34" rx="7" fill="${d}" transform="rotate(${o.run?-18:0} 16 -34)"/>`;
+  h+=`<ellipse cx="0" cy="-56" rx="32" ry="30" fill="${c}"/>`;
+  if(o.mom)h+=`<path d="M-26 -78Q0 -66 26 -78L24 -68Q0 -56 -24 -68Z" fill="#ff5a7a"/>`;
+  h+=`<ellipse cx="-27" cy="-98" rx="17" ry="21" fill="${d}"/><ellipse cx="27" cy="-98" rx="17" ry="21" fill="${d}"/><ellipse cx="-27" cy="-98" rx="9" ry="13" fill="#ffc0cf"/><ellipse cx="27" cy="-98" rx="9" ry="13" fill="#ffc0cf"/>`;
+  h+=`<circle cx="0" cy="-98" r="27" fill="${c}"/>`;
+  const ex=o.look==='L'?-5:o.look==='R'?5:0;
+  h+=`<circle cx="${-9+ex}" cy="-102" r="4" fill="${K}"/><circle cx="${9+ex}" cy="-102" r="4" fill="${K}"/><circle cx="${-8+ex}" cy="-103.5" r="1.4" fill="#fff"/><circle cx="${10+ex}" cy="-103.5" r="1.4" fill="#fff"/>`;
+  h+=`<ellipse cx="-16" cy="-90" rx="5" ry="3" fill="#ff9eb0"/><ellipse cx="16" cy="-90" rx="5" ry="3" fill="#ff9eb0"/>`;
+  h+=`<path d="M${ex} -92C${ex} -76 ${ex+2} -68 ${ex+12} -66" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  if(o.helmet)h+=`<path d="M-30 -110A30 26 0 0 1 30 -110Z" fill="#ffb020"/><rect x="-32" y="-112" width="64" height="7" rx="3" fill="#e08a00"/><path d="M-24 -106Q-26 -86 -12 -82M24 -106Q26 -86 12 -82" stroke="#444" stroke-width="2.5" fill="none"/>`;
+  else if(!o.mom)h+=`<path d="M8 -126L-2 -134V-118Z" fill="#ff6fae"/><path d="M8 -126L18 -134V-118Z" fill="#ff6fae"/><circle cx="8" cy="-126" r="4" fill="#ff3d8a"/>`;
+  return h+'</g>';
+}
+const pairAt=(x,y,k=1)=>ele(x,y,.62*k,{mom:true})+ele(x+52*k,y+5*k,.5*k)+hold(x+14*k,y-41*k,x+40*k,y-33*k);
+const hold=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}Q${(x1+x2)/2} ${Math.max(y1,y2)+16} ${x2} ${y2}" stroke="#8ea2bf" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${(x1+x2)/2-7} ${Math.max(y1,y2)+4}c0-6 7-6 7 0c0-6 7-6 7 0c0 5-7 9-7 11c0-2-7-6-7-11Z" fill="#ff4d6d"/>`;
+function car(x,y,col,dir=1,s=1){
+  return`<g transform="translate(${x} ${y}) scale(${dir*s} ${s})"><path d="M-70 -14Q-70 -30 -52 -32L-36 -54Q-30 -60 -20 -60H22Q32 -60 38 -54L52 -32Q70 -30 70 -14V-4H-70Z" fill="${col}"/><path d="M-30 -52H-4V-34H-44Z" fill="#cdefff"/><path d="M4 -52H24L38 -34H4Z" fill="#cdefff"/><rect x="60" y="-26" width="10" height="7" rx="2" fill="#ffe27a"/><rect x="-70" y="-26" width="7" height="7" rx="2" fill="#ff7a7a"/><circle cx="-40" cy="-2" r="14" fill="${K}"/><circle cx="-40" cy="-2" r="6" fill="#c9cfdb"/><circle cx="40" cy="-2" r="14" fill="${K}"/><circle cx="40" cy="-2" r="6" fill="#c9cfdb"/></g>`;
+}
+const manStand=(x,y,c)=>`<g fill="${c}"><circle cx="${x}" cy="${y-16}" r="5"/><rect x="${x-5}" y="${y-10}" width="10" height="14" rx="3"/><rect x="${x-5}" y="${y+4}" width="4" height="12" rx="2"/><rect x="${x+1}" y="${y+4}" width="4" height="12" rx="2"/><rect x="${x-9}" y="${y-9}" width="3.5" height="12" rx="2"/><rect x="${x+5.5}" y="${y-9}" width="3.5" height="12" rx="2"/></g>`;
+const manWalk=(x,y,c)=>`<g fill="${c}" stroke="${c}" stroke-linecap="round"><circle cx="${x+1}" cy="${y-16}" r="5" stroke="none"/><path d="M${x} ${y-10}L${x-2} ${y+4}" stroke-width="8"/><path d="M${x-2} ${y+4}L${x-9} ${y+16}M${x-2} ${y+4}L${x+6} ${y+15}M${x} ${y-8}L${x-9} ${y}M${x} ${y-8}L${x+8} ${y-1}" stroke-width="4" fill="none"/></g>`;
+function signal(x,y,st,count){
+  const red=st==='red',grn=st!=='red';
+  return`<g><rect x="${x-4}" y="${y+60}" width="8" height="80" fill="#5a6272"/><rect x="${x-26}" y="${y}" width="52" height="${count?96:72}" rx="8" fill="#2b2f38"/><circle cx="${x}" cy="${y+18}" r="15" fill="${red?'#3a1416':'#1e2228'}"/>${manStand(x,y+20,red?'#ff3b3b':'#4a2428')}<circle cx="${x}" cy="${y+52}" r="15" fill="${grn?'#0f3318':'#1e2228'}"/><g class="${st==='flash'?'blink':''}">${manWalk(x,y+54,grn?'#39e06a':'#1f3a26')}</g>${count?`<text x="${x}" y="${y+88}" text-anchor="middle" font-family="ui-rounded,system-ui" font-weight="900" font-size="18" fill="#39e06a">${count}</text>`:''}</g>`;
+}
+function street(o={}){
+  let h=`<rect width="800" height="420" fill="#cdeeff"/>`;
+  h+=`<g fill="#e9e1f2"><rect x="20" y="30" width="90" height="70" rx="6"/><rect x="600" y="16" width="120" height="84" rx="6"/></g><g fill="#d7cce6"><rect x="120" y="50" width="70" height="50" rx="6"/><rect x="700" y="46" width="70" height="54" rx="6"/></g>`;
+  h+=`<g fill="#3fa94e"><circle cx="230" cy="86" r="18"/><circle cx="560" cy="84" r="20"/></g>`;
+  h+=`<rect y="100" width="800" height="36" fill="#d9d2c2"/><rect y="132" width="800" height="6" fill="#bdb4a1"/>`;
+  h+=`<rect y="138" width="800" height="162" fill="#4a505c"/>`;
+  h+=`<g fill="#e8e8e8">${[...Array(10)].map((_,i)=>`<rect x="${i*90+10}" y="216" width="50" height="6" rx="3"/>`).join('')}</g>`;
+  if(o.zebra!==false)h+=`<g fill="#f4f4f4">${[...Array(6)].map((_,i)=>`<rect x="330" y="${146+i*25}" width="150" height="14"/>`).join('')}</g><rect x="300" y="138" width="6" height="162" fill="#f4f4f4"/><rect x="504" y="138" width="6" height="162" fill="#f4f4f4"/>`;
+  h+=`<rect y="300" width="800" height="8" fill="#bdb4a1"/><rect y="308" width="800" height="112" fill="#e8e2d4"/>`;
+  h+=`<g fill="#d8d0bf">${[...Array(9)].map((_,i)=>`<rect x="${i*100}" y="340" width="4" height="80"/>`).join('')}</g>`;
+  if(o.sig)h+=signal(540,o.sigY??-10+40,o.sig,o.count);
+  return h;
+}
+const wrap=(inner,cls='')=>`<svg viewBox="0 0 800 420" class="${cls}" aria-hidden="true">${inner}</svg>`;
+const ball=(x,y)=>`<circle cx="${x}" cy="${y}" r="18" fill="#ff5a5f"/><path d="M${x-18} ${y}Q${x} ${y-10} ${x+18} ${y}" stroke="#fff" stroke-width="5" fill="none"/><circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#c33" stroke-width="2"/>`;
+function carInside(o){
+  let h=`<rect width="800" height="420" fill="#cdeeff"/><rect y="330" width="800" height="90" fill="#4a505c"/>`;
+  h+=`<path d="M80 320Q80 230 140 220L250 130Q270 112 300 112H560Q590 112 610 132L690 220Q730 228 730 270V330H80Z" fill="#2f7ff0"/>`;
+  h+=`<path d="M270 140H420V222H180Z" fill="#cdeeff"/><path d="M440 140H580L650 222H440Z" fill="#cdeeff"/>`;
+  if(o.seat)h+=`<rect x="290" y="132" width="110" height="150" rx="24" fill="#ff5a5f"/><rect x="280" y="250" width="130" height="34" rx="12" fill="#e2434a"/>${ele(345,272,.8)}<path d="M316 208L386 264" stroke="#2b2b3a" stroke-width="11" stroke-linecap="round"/><path d="M304 262H390" stroke="#2b2b3a" stroke-width="9"/><circle cx="346" cy="262" r="9" fill="#c9cfdb"/>`;
+  else h+=`<g transform="rotate(28 600 210)">${ele(600,232,.8)}</g><path d="M600 170Q640 150 660 130" stroke="#a9c4e6" stroke-width="12" stroke-linecap="round"/><path d="M676 112L700 100M682 126L708 122" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round"/>`;
+  h+=`<circle cx="210" cy="330" r="42" fill="${K}"/><circle cx="210" cy="330" r="16" fill="#c9cfdb"/><circle cx="600" cy="330" r="42" fill="${K}"/><circle cx="600" cy="330" r="16" fill="#c9cfdb"/>`;
+  return h;
+}
+function bikeScene(helmet){
+  let h=`<rect width="800" height="420" fill="#cdeeff"/><rect y="300" width="800" height="120" fill="#a6db7d"/><rect y="330" width="800" height="40" fill="#e2d6c0"/><g fill="#3fa94e"><circle cx="120" cy="250" r="50"/><circle cx="680" cy="240" r="60"/></g><rect x="114" y="270" width="12" height="60" fill="#8a5a2b"/><rect x="674" y="270" width="12" height="60" fill="#8a5a2b"/>`;
+  h+=`<g stroke="#ff5a5f" stroke-width="8" fill="none" stroke-linecap="round"><path d="M300 350L370 290L460 350M370 290L440 290L460 350M300 350L360 350L370 290M440 290L450 262"/></g><circle cx="300" cy="350" r="44" fill="none" stroke="${K}" stroke-width="9"/><circle cx="460" cy="350" r="44" fill="none" stroke="${K}" stroke-width="9"/><path d="M440 262H468" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`;
+  h+=ele(380,300,.78,{helmet});
+  return h;
+}
+function parkedScene(behind){
+  if(behind)return street({zebra:false})+car(400,300,'#ffb020',1,1.4)+`<circle cx="306" cy="270" r="8" fill="#ff3b3b"/><g opacity=".9">${ele(270,330,.6)}</g>`+`<path d="M320 250L280 236M320 262L282 262" stroke="#ff3b3b" stroke-width="4" stroke-linecap="round"/>`;
+  return`<rect width="800" height="420" fill="#cdeeff"/><rect y="250" width="800" height="170" fill="#a6db7d"/><g fill="#3fa94e"><circle cx="140" cy="200" r="70"/><circle cx="660" cy="190" r="60"/></g><rect x="130" y="230" width="20" height="90" fill="#8a5a2b"/><rect x="652" y="220" width="16" height="90" fill="#8a5a2b"/><path d="M480 340L560 200L640 340" stroke="#ff8a1f" stroke-width="12" fill="none"/><rect x="540" y="196" width="60" height="12" fill="#ff8a1f"/><path d="M580 200L700 340" stroke="#ffc21f" stroke-width="18" stroke-linecap="round"/>`+ball(330,350)+ele(400,370,.75);
+}
+/* scenarios: two options, the first listed is the safe one */
+const SC=[
+ {id:'zebra',lv:0,q:'小象要過馬路，要走哪裡？',a:['走斑馬線',()=>street()+pairAt(372,268,1.15)],b:['從馬路中間穿過去',()=>street()+car(110,212,'#ff5a5f')+pairAt(180,292,1.15)],ok:'對！過馬路要走斑馬線，車子才知道要停下來讓我們走。',bad:'從馬路中間穿過去很危險，車子不會停下來。要走斑馬線喔。'},
+ {id:'hand',lv:0,q:'過馬路的時候，小象要怎麼走？',a:['牽好媽媽的手',()=>street()+pairAt(372,272,1.15)],b:['自己跑過去',()=>street()+ele(420,262,.62,{run:true})+ele(330,410,.72,{mom:true})],ok:'對！過馬路要牽好大人的手，慢慢走，不要自己跑。',bad:'自己跑過去，大人來不及保護你，車子也可能看不到。要牽好手喔。'},
+ {id:'ball',lv:0,q:'球滾到馬路上了，怎麼辦？',a:['請媽媽幫忙',()=>street({zebra:false})+ball(440,240)+pairAt(320,405,1.15)],b:['自己衝去撿',()=>street({zebra:false})+ball(470,240)+car(150,212,'#2f7ff0')+ele(400,292,.62,{run:true})],ok:'對！球滾到馬路上，要請大人幫忙，自己衝出去會被車子撞到。',bad:'自己衝到馬路上很危險，車子停不下來。要先叫大人幫忙。'},
+ {id:'wait',lv:1,q:'紅燈的時候，要在哪裡等？',a:['站在人行道上等',()=>street({sig:'red'})+pairAt(350,405,1.15)],b:['站到馬路上等',()=>street({sig:'red'})+car(170,212,'#ff5a5f')+pairAt(360,294,1.15)],ok:'對！等紅燈要站在人行道上，離馬路遠一點。',bad:'站到馬路上等，車子開過來會撞到。要在人行道上等。'},
+ {id:'seat',lv:1,q:'坐車的時候，要怎麼坐？',a:['坐安全座椅、繫好安全帶',()=>carInside({seat:true})],b:['站起來、頭伸出窗外',()=>carInside({seat:false})],ok:'對！坐車要坐安全座椅、繫好安全帶，頭和手不能伸出窗外。',bad:'頭伸出窗外很危險，車子一停或轉彎就會受傷。要坐好、繫安全帶。'},
+ {id:'helmet',lv:1,q:'騎腳踏車的時候，要記得什麼？',a:['戴安全帽',()=>bikeScene(true)],b:['不用戴安全帽',()=>bikeScene(false)],ok:'對！騎腳踏車要戴安全帽，跌倒時可以保護頭。',bad:'沒戴安全帽，跌倒時頭會受傷。要戴好安全帽再騎。'},
+ {id:'park',lv:1,q:'想玩球的時候，要去哪裡玩？',a:['去公園玩',()=>parkedScene(false)],b:['在停著的車子後面玩',()=>parkedScene(true)],ok:'對！要去公園玩。停著的車子可能會倒車，司機看不到後面的小朋友。',bad:'在車子後面玩，車子倒車時司機看不到你，非常危險。要去公園玩。'}];
+
+/* icons for steps and buttons */
+const ICON={
+ go:`<svg viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#14301c"/>${manWalk(30,32,'#39e06a')}</svg>`,
+ stop:`<svg viewBox="0 0 60 60"><rect width="60" height="60" rx="14" fill="#331416"/>${manStand(30,32,'#ff3b3b')}</svg>`,
+ hand:`<svg viewBox="0 0 60 60"><path d="M10 34Q30 50 50 34" stroke="#8ea2bf" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M22 22c0-8 8-8 8 0c0-8 8-8 8 0c0 7-8 12-8 15c0-3-8-8-8-15Z" fill="#ff4d6d"/></svg>`,
+ lookL:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff3c4"/><ellipse cx="34" cy="30" rx="14" ry="10" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="28" cy="30" r="6" fill="${K}"/><path d="M14 30H4M4 30L11 23M4 30L11 37" stroke="#2f7ff0" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`,
+ lookR:`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#fff3c4"/><ellipse cx="26" cy="30" rx="14" ry="10" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="32" cy="30" r="6" fill="${K}"/><path d="M46 30H56M56 30L49 23M56 30L49 37" stroke="#2f7ff0" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`};
+const STEPS=[
+ {n:'停下來',d:'在路邊停下來',svg:`<svg viewBox="0 0 120 100"><rect y="70" width="120" height="30" fill="#e8e2d4"/><rect y="64" width="120" height="6" fill="#bdb4a1"/><rect width="120" height="64" fill="#4a505c"/><path d="M60 14l18 7 7 18-7 18-18 7-18-7-7-18 7-18z" fill="#ff3b3b"/><text x="60" y="47" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="system-ui">停</text></svg>`},
+ {n:'看燈號',d:'看紅綠燈',svg:`<svg viewBox="0 0 120 100"><rect x="44" y="4" width="32" height="70" rx="8" fill="#2b2f38"/><circle cx="60" cy="22" r="11" fill="#3a1416"/><circle cx="60" cy="54" r="11" fill="#0f3318"/>${manWalk(60,56,'#39e06a').replace(/r="5"/,'r="4"')}<rect x="57" y="74" width="6" height="26" fill="#5a6272"/></svg>`},
+ {n:'左右看',d:'先左邊、再右邊',svg:`<svg viewBox="0 0 120 100"><ellipse cx="38" cy="50" rx="18" ry="13" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="32" cy="50" r="7" fill="${K}"/><ellipse cx="82" cy="50" rx="18" ry="13" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="76" cy="50" r="7" fill="${K}"/><path d="M14 80H4M4 80L11 73M4 80L11 87M106 80H116M116 80L109 73M116 80L109 87" stroke="#2f7ff0" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`},
+ {n:'牽手走',d:'牽手走斑馬線',svg:`<svg viewBox="0 0 120 100"><rect width="120" height="100" fill="#4a505c"/><g fill="#f4f4f4">${[0,1,2,3].map(i=>`<rect x="20" y="${8+i*24}" width="80" height="12"/>`).join('')}</g><g transform="scale(.5) translate(0 20)">${ele(90,190,.55,{mom:true})+ele(140,195,.45)+hold(104,152,128,162)}</g></svg>`}];
+
+/* screens */
+function show(id){$('#home').hidden=id!=='home';$('#game').hidden=id!=='game'}
+const sticker=(k,cls)=>`<svg class="${cls||''}" viewBox="0 0 120 120" overflow="visible"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#2c5ea8" stroke-width="6" stroke-dasharray="7 6"/>${k==='sig'?`<g transform="translate(34 18)">${'<rect width="52" height="84" rx="8" fill="#2b2f38"/><circle cx="26" cy="22" r="14" fill="#3a1416"/><circle cx="26" cy="58" r="14" fill="#0f3318"/>'+manWalk(26,60,'#39e06a')}</g>`:k==='car'?`<g transform="translate(60 78) scale(.55)">${car(0,0,'#ff5a5f')}</g>`:`<g transform="translate(60 104) scale(.62)">${ele(0,0,1,{helmet:k==='helmet'})}</g>`}</svg>`;
+function renderHome(){
+  $('#hero').innerHTML=wrap(street({sig:'green'})+car(150,212,'#ff5a5f')+ele(380,395,.62,{mom:true})+ele(432,400,.5)+hold(394,354,420,362));
+  $('#lvls').innerHTML=LV.map((l,i)=>`<button class="lv" data-l="${i}" style="--c:${l.c}"><div class="pips">${'<i></i>'.repeat(i+1)}</div><b>${l.n}</b><span>${l.a}</span><small>${l.d}</small></button>`).join('');
+  const st=S.stickers.slice(-30).reverse();
+  $('#stk').innerHTML=st.length?st.map(t=>sticker(t)).join(''):'<span style="color:var(--sub);font-weight:600">完成一輪就能拿到貼紙！</span>';
+}
+$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(b){pop();start(+b.dataset.l)}};
+$('#homeBtn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}G=null;renderHome();show('home')};
+$('#again').onclick=()=>speak(line);
+
+/* game */
+let G=null;const live=g=>G===g;
+function start(lv){
+  const rounds=lv===0?shuffle(['sig','sig','sig','ch','ch']):lv===1?shuffle(['sig','sigF','ch','ch','look']):shuffle(['sigF','ch','ch','order','look']);
+  G={lv,rounds,round:0,used:[],handTaught:false};$('#dots').innerHTML='<i></i>'.repeat(5);show('game');next();
+}
+function next(){
+  if(G.round>=5)return finish();
+  G.busy=false;const k=G.rounds[G.round];
+  if(k==='sig'||k==='sigF')signalRound(k==='sigF');else if(k==='ch')choiceRound();else if(k==='order')orderRound();else lookRound();
+}
+function won(msg,wait=2600){
+  G.busy=true;G.round++;$('#dots').children[G.round-1].classList.add('on');yay();say(msg);
+  const g=G;setTimeout(()=>live(g)&&next(),wait+msg.length*170);
+}
+const pair=(withHold)=>`<g class="mover" id="walkers">${ele(380,395,.62,{mom:true})}${ele(432,400,.5)}<g id="holdLine" ${withHold?'':'style="opacity:0"'}>${hold(394,354,420,362)}</g></g>`;
+function crossAnim(){const w=$('#walkers');if(w){w.style.transform='translateY(-250px) scale(.92)';w.style.transformOrigin='405px 400px'}}
+
+/* 1. signal */
+function signalRound(flash){
+  const g=G,st=flash?'flash':pick(['red','green']),needHand=G.lv===0||!G.handTaught;
+  G.sig={st};
+  const carHtml=st==='red'?`<g class="drive" id="carA" style="transform:translateX(-220px)">${car(0,212,'#ff5a5f')}</g>`:`<g>${car(200,212,'#ffb020')}</g>`;
+  $('#stage').innerHTML=`<div class="scene">${wrap(street({sig:st,count:st==='flash'?r(2,4):st==='green'?r(18,25):0})+carHtml+pair(!needHand),'')}</div><div class="tray" id="tray"></div>`;
+  if(st==='red')setTimeout(()=>{const c=$('#carA');if(c)c.style.transform='translateX(1020px)'},60);
+  const ask=()=>{$('#tray').innerHTML=`<button class="act go" data-a="go">${ICON.go}走</button><button class="act stop" data-a="stop">${ICON.stop}停</button>`;say(st==='flash'?'小綠人在閃，只剩幾秒了。現在要開始過馬路嗎？':'看看紅綠燈，現在可以過馬路嗎？')};
+  if(needHand){$('#tray').innerHTML=`<button class="act" data-a="hand">${ICON.hand}牽手</button>`;say('過馬路前，要先做什麼呢？先牽好媽媽的手！點一下牽手。');G.sig.ask=ask}else ask();
+}
+/* 2. choice */
+function choiceRound(){
+  const pool=SC.filter(s=>s.lv<=Math.min(G.lv,1)&&!G.used.includes(s.id));const s=pick(pool.length?pool:SC.filter(x=>x.lv<=Math.min(G.lv,1)));G.used.push(s.id);
+  const flip=Math.random()<.5,opts=flip?[[s.b,false],[s.a,true]]:[[s.a,true],[s.b,false]];G.ch={s,opts};
+  $('#stage').innerHTML=`<div class="duo" id="duo">${opts.map(([o],i)=>`<button class="opt" data-i="${i}">${wrap(o[1]())}<b>${['第一個','第二個'][i]}：${o[0]}</b></button>`).join('')}</div>`;
+  say(`${s.q}第一個，${opts[0][0][0]}；第二個，${opts[1][0][0]}。哪一個才對？`);
+}
+/* 3. order */
+function orderRound(){
+  const ord=shuffle([0,1,2,3]);G.ord={next:0};
+  $('#stage').innerHTML=`<div class="steps" id="steps">${ord.map(i=>`<button class="step" data-i="${i}">${STEPS[i].svg}<span>${STEPS[i].n}</span></button>`).join('')}</div>`;
+  say('過馬路有四個步驟，照順序點點看。第一步要做什麼？');
+}
+/* 4. look left and right */
+function lookRound(){
+  let L=Math.random()<.6,R=Math.random()<.6;if(!L&&!R)L=true;
+  G.look={L,R,seenL:false,seenR:false};
+  $('#stage').innerHTML=`<div class="scene">${wrap(street({zebra:true})+`<g class="drive" id="carL" style="transform:translateX(-200px)">${car(0,262,'#2f7ff0')}</g><g class="drive" id="carR" style="transform:translateX(1000px)">${car(0,186,'#8a4fff',-1,.85)}</g>`+`<g class="mover" id="walkers">${ele(380,395,.62,{mom:true})}<g id="kidE">${ele(432,400,.5)}</g>${hold(394,354,420,362)}</g>`)}</div><div class="tray" id="tray"><button class="act" data-a="L">${ICON.lookL}看左邊</button><button class="act" data-a="R">${ICON.lookR}看右邊</button><button class="act go" data-a="walk">${ICON.go}走</button></div>`;
+  say('這裡沒有紅綠燈。過馬路前，要先看左邊，再看右邊，沒有車子才可以走。');
+}
+function kidLook(side){const k=$('#kidE');if(k)k.innerHTML=ele(432,400,.5,{look:side})}
+function driveCar(id,to,cb){const c=$('#'+id);honk();requestAnimationFrame(()=>{c.style.transform=`translateX(${to}px)`});setTimeout(cb,2300)}
+
+/* input */
+$('#stage').onclick=e=>{
+  if(!G||G.busy)return;const g=G,mode=G.rounds[G.round];
+  const act=e.target.closest('.act'),opt=e.target.closest('.opt'),step=e.target.closest('.step');
+  if((mode==='sig'||mode==='sigF')&&act){
+    const a=act.dataset.a,st=G.sig.st;
+    if(a==='hand'){G.handTaught=true;pop();$('#holdLine').style.opacity=1;$('#holdLine').style.transition='opacity .4s';say('牽好了！');return setTimeout(()=>live(g)&&G.sig.ask(),900)}
+    if(st==='green'&&a==='go'){crossAnim();return won('對！綠燈小綠人在走路，可以過馬路了。牽好手、走斑馬線，安全到對面了！')}
+    if(st==='green'&&a==='stop'){shakeEl(act);return say('你很小心喔！不過現在是綠燈，可以走了。')}
+    if(st==='red'&&a==='go'){act.classList.add('no');shakeEl(act);boo();return say('紅燈不能走喔！你看，車子還在開。要停下來等。')}
+    if(st==='flash'&&a==='go'){act.classList.add('no');shakeEl(act);boo();return say('小綠人在閃，表示快要變紅燈了，走到一半會很危險。等下一個綠燈吧！')}
+    G.busy=true;pop();
+    say(st==='red'?'對！紅燈要停下來，在人行道上等。':'對！小綠人在閃就不要開始走，等下一個綠燈比較安全。');
+    setTimeout(()=>{if(!live(g))return;const svg=$('.scene svg');svg.innerHTML=street({sig:'green',count:20})+`<g>${car(200,212,'#ffb020')}</g>`+pair(true);beep();
+      setTimeout(()=>{if(!live(g))return;crossAnim();won('小綠人出現了，現在可以走了！安全過馬路！',1200)},1400)},2400);
+    return;
+  }
+  if(mode==='ch'&&opt){
+    const i=+opt.dataset.i,[o,safe]=G.ch.opts[i];
+    if(safe){opt.classList.add('ok');return won(G.ch.s.ok)}
+    opt.classList.add('no');shakeEl(opt);boo();return say(G.ch.s.bad);
+  }
+  if(mode==='order'&&step){
+    const i=+step.dataset.i;if(step.classList.contains('done'))return;
+    if(i!==G.ord.next){shakeEl(step);boo();return say(`還不是這個喔。第${['一','二','三','四'][G.ord.next]}步是什麼呢？`)}
+    step.classList.add('done');step.insertAdjacentHTML('beforeend',`<i>${i+1}</i>`);pop();G.ord.next++;
+    if(G.ord.next<4)return say(['先停下來！','再看紅綠燈！','再左右看看有沒有車！'][i]+'下一步呢？');
+    return won('全部對了！停下來、看燈號、左右看、牽手走斑馬線。');
+  }
+  if(mode==='look'&&act){
+    const a=act.dataset.a,L=G.look;
+    if(a==='L'){kidLook('L');if(L.L){G.busy=true;say('左邊有車子來了！等它開過去。');return driveCar('carL',1000,()=>{if(!live(g))return;L.L=false;L.seenL=true;G.busy=false;say('車子過去了。再看看右邊。')})}
+      L.seenL=true;return say('左邊沒有車子。再看看右邊。')}
+    if(a==='R'){if(!L.seenL){shakeEl(act);return say('先看左邊喔！靠近我們這邊的車子，是從左邊開過來的。')}
+      kidLook('R');if(L.R){G.busy=true;say('右邊有車子！等它開過去。');return driveCar('carR',-200,()=>{if(!live(g))return;L.R=false;L.seenR=true;G.busy=false;say('右邊的車子也過去了。現在可以走了嗎？')})}
+      L.seenR=true;return say('右邊也沒有車子。現在可以走了嗎？')}
+    if(!L.seenL||!L.seenR){act.classList.add('no');shakeEl(act);boo();setTimeout(()=>act.classList.remove('no'),900);return say('還沒看清楚喔！先看左邊，再看右邊。')}
+    kidLook();crossAnim();return won('左邊、右邊都沒有車子了，牽好手走過去。好安全！');
+  }
+};
+function shakeEl(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+function finish(){
+  const k=pick(['sig','car','helmet','ele']);S.stickers.push(k);save();yay();
+  $('#card').innerHTML=`<h2>安全小達人！</h2><div>你得到一張貼紙！</div>${sticker(k,'bigs')}<p class="tip" style="text-align:left;margin:0 0 16px"><b>爸媽可以這樣陪玩：</b>${LV[G.lv].tip}</p><div class="row"><button class="pill go" id="playAgain">再玩一次</button><button class="pill" id="toHome">回首頁</button></div>`;
+  $('#veil').hidden=false;say('你是安全小達人！小象學會過馬路了，送你一張貼紙！');
+  $('#playAgain').onclick=()=>{$('#veil').hidden=true;start(G.lv)};
+  $('#toHome').onclick=()=>{$('#veil').hidden=true;$('#homeBtn').click()};
+}
+renderHome();setupSettings('你好，我是小象！一起學過馬路吧。');
+window.claude?.hot?.snapshot?.(()=>({}));
+}
+</script>
+</body>
+</html>
