@@ -157,7 +157,7 @@ const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const P=[{k:'千',v:1000,c:'#8a4fff'},{k:'百',v:100,c:'#2f7ff0'},{k:'十',v:10,c:'#1fa84a'},{k:'個',v:1,c:'#ff7a1a'}];
 const LV=[{n:'第1關',a:'1 到 19',len:2,c:'#ff7a1a'},{n:'第2關',a:'到 99',len:2,c:'#1fa84a'},{n:'第3關',a:'到 999',len:3,c:'#2f7ff0'},{n:'第4關',a:'到 9999',len:4,c:'#8a4fff'}];
 const MODES=[
-  {id:'cmp',n:'比大小',i:'5 &lt; 8',d:'比大小！哪一個數字比較大？',tip:'比大小有兩步：先數有幾位數，位數多的比較大；位數一樣多，就從最左邊那一位開始比。可以拿門牌、公車號碼問孩子「哪一個比較大？」'},
+  {id:'cmp',n:'比大小',i:'5 &lt; 8',d:'比大小！哪一個數字比較大？',tip:'一位數可以從 1 數起，或用積木排排看哪一排比較長。數字更大時有兩步：先數有幾位數，位數多的比較大；位數一樣多，就從最左邊那一位開始比。可以拿門牌、公車號碼問孩子「哪一個比較大？」'},
   {id:'ex',n:'認識位數',i:'千百十個',d:'認識位數！每個數字都有自己的家。'},
   {id:'cnt',n:'幾位數？',i:'4 5 ?',d:'幾位數？數數看有幾個數字。',tip:'數字有幾個，就是幾位數：7 是一位數，45 是兩位數，308 是三位數。出門時可以一起找找看，車牌、價錢、樓層上的數字是幾位數。'},
   {id:'find',n:'找一找',i:'4 5 6',d:'找一找！個位、十位在哪裡？',tip:'從最右邊開始數：第 1 間是個位，第 2 間是十位，第 3 間是百位，第 4 間是千位，往左一間就大 10 倍。可以用 10 元和 1 元硬幣排排看，3 個十元和 5 個一元就是 35。'}];
@@ -304,7 +304,8 @@ function tapFind(e){
 /* 比大小 */
 function near(n){const s=String(n).split(''),i=r(1,s.length-1);let d;do{d=r(0,9)}while(d==s[i]);s[i]=d;return +s.join('')}
 function pair(L){
-  if(L===0)return[r(1,9),r(10,19)];
+  // 第 1 關：一半是一位數互比，不能只靠數房子；其餘是位數不同、十幾互比
+  if(L===0){const x=Math.random();return x<.5?[r(1,9),r(1,9)]:x<.8?[r(1,9),r(10,19)]:[r(10,19),r(10,19)]}
   const len=LV[L].len,x=Math.random();
   if(L===1)return x<.25?[ofLen(1),ofLen(2)]:x<.65?(n=>[n,near(n)])(ofLen(2)):[ofLen(2),ofLen(2)];
   if(x<.15){const t=10**(len-1);return[r(t-12,t-1),r(t,t+30)]}
@@ -324,10 +325,15 @@ function where(){const[A,B]=G.q.n.map(String);if(A.length!==B.length)return{p:4-
 function why(){
   const big=Math.max(...G.q.n),sm=Math.min(...G.q.n),A=String(big),B=String(sm),w=where();
   if(!w.same)return`${big} 是${LEN[A.length]}位數，${sm} 只有${LEN[B.length]}位數，位數多的比較大！`;
+  if(A.length===1)return`先數到 ${sm}，後來才數到 ${big}，所以 ${big} 比較大！`;
   return`${w.i?'前面都一樣，':''}${P[w.p].k}位 ${A[w.i]} 比 ${B[w.i]} 大，所以 ${big} 比較大！`;
 }
 // 位數不同時不標房子：只有正確答案有那一間，標了等於直接說答案
-function cmpHint(){const w=where();mark(w.same?w.p:-1);return w.same?`位數一樣多，從最左邊開始比。${w.i?'前面都一樣，':''}看看${P[w.p].k}位，哪一個比較大？`:'先數一數，哪一個數字的房子比較多？'}
+function cmpHint(){
+  const w=where();
+  if(Math.max(...G.q.n)<10){mark(-1);return'從 1 數數看，哪一個數字比較晚數到？比較晚數到的就比較大。'}
+  mark(w.same?w.p:-1);return w.same?`位數一樣多，從最左邊開始比。${w.i?'前面都一樣，':''}看看${P[w.p].k}位，哪一個比較大？`:'先數一數，哪一個數字的房子比較多？';
+}
 function tapCmp(e){
   const b=e.target.closest('.num'),q=G.q;if(!b||q.done)return;const i=+b.dataset.i;
   if(q.n[i]<q.n[1-i])return wrong(b,`你點的是 ${q.n[i]}。${cmpHint()}`);
