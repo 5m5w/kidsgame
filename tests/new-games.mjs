@@ -1,0 +1,194 @@
+// 新遊戲（松鼠分果果、小怪獸變變變、猴子做動作、倉鼠躲哪裡、小老鼠走迷宮、企鵝一二三木頭人）：
+// 三種平板尺寸 × 三個等級完整玩一次。先故意點錯到出現提示，再跟著提示點，一定要能過關。
+// 檢查：畫面放得下、可點目標至少 90px、字幕沒有被切掉、第一次答錯不亮答案、貼紙有存、舊計時器不會跑進新局。
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const shots = resolve(root, 'tests/shots');
+mkdirSync(shots, { recursive: true });
+const sizes = [[1180, 820], [1024, 768], [820, 1180]];
+const rounds = { 'squirrel-share': [5, 4, 4], 'monster-maker': [6, 6, 3], 'monkey-moves': [5, 6, 5], 'hamster-hide': [5, 6, 6], 'mouse-maze': [4, 4, 4], 'penguin-freeze': [3, 3, 3] };
+const names = Object.keys(rounds);
+const CHOICES = '.ch:not(.gone), .give, .plate, .spot:not(.used), .cell, #go';
+
+function fakeSpeech() {
+  const said = window.said = [];
+  let timer;
+  window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  Object.defineProperty(window, 'speechSynthesis', { value: {
+    getVoices: () => [], cancel() { clearTimeout(timer); },
+    speak(u) { said.push(u.text); timer = setTimeout(() => u.onend?.(), 200); },
+  } });
+}
+const measure = page => page.evaluate(() => {
+  document.getAnimations().forEach(a => a.cancel()); // 量靜止時的位置
+  const bad = [], seen = [...document.querySelectorAll('#stage button, .rbtn, .lv, .pill')].filter(e => e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden');
+  for (const e of [...seen, ...document.querySelectorAll('.cap, .dots, h1, .home .tip, .book, .card, .hero, .pic, .room, .maze, .basket, .slots, .party, .ch b')]) {
+    const b = e.getBoundingClientRect(), n = e.id || e.className || e.textContent;
+    if (!b.width) continue;
+    if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) bad.push(n + ' 超出畫面');
+    if (seen.includes(e) && Math.min(b.width, b.height) < 89.5) bad.push(`${n} 小於 90px（${Math.round(Math.min(b.width, b.height))}）`);
+  }
+  const cap = document.querySelector('#cap'), top = document.querySelector('.bar').getBoundingClientRect(), stage = document.querySelector('#stage').getBoundingClientRect();
+  if (cap.getBoundingClientRect().height > 125 || cap.scrollWidth > cap.clientWidth + 1) bad.push('字幕太長：' + cap.textContent);
+  if (/undefined|NaN|null/.test(cap.textContent)) bad.push('字幕有奇怪的字：' + cap.textContent);
+  const r = seen.filter(e => e.closest('#stage')).map(e => e.getBoundingClientRect());
+  if (stage.width && r.some(b => b.top < top.bottom - 1)) bad.push('按鈕蓋到上方列');
+  r.forEach((a, i) => r.slice(i + 1).forEach(b => {
+    if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push('按鈕互相蓋住');
+  }));
+  return [...new Set(bad)];
+});
+
+const browser = await chromium.launch();
+let failed = 0;
+const report = (name, list) => {
+  const bad = [...new Set(list)];
+  if (bad.length) failed++;
+  console.log(`${bad.length ? '✗' : '✓'} ${name}${bad.length ? '：' + bad.join('、') : ''}`);
+};
+async function open(g, w, h) {
+  const page = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true });
+  page.setDefaultTimeout(8000);
+  const bad = [];
+  page.on('pageerror', e => bad.push('錯誤 ' + e.message));
+  page.on('request', q => { if (!/^(file|data|blob):/.test(q.url())) bad.push('連外部網址 ' + q.url()); });
+  await page.clock.install();
+  await page.addInitScript(fakeSpeech);
+  await page.goto(pathToFileURL(resolve(root, `games/${g}.html`)).href);
+  return { page, bad };
+}
+const done = page => page.$$eval('.dots i.on', a => a.length);
+const settle = page => page.clock.runFor(700);
+const heard = page => page.evaluate(() => window.said.join());
+const hush = page => page.evaluate(() => { window.said.length = 0; });
+// 找和點在同一瞬間完成：有提示就點提示，不然輪流點每一個
+const tap = (page, i) => page.evaluate(([i, sel]) => {
+  const all = [...document.querySelectorAll(sel)], ok = document.querySelector('#done');
+  const e = document.querySelector('.hint') || (ok && i % 4 === 3 ? ok : all[i % all.length]);
+  document.querySelectorAll('.shake').forEach(x => x.classList.remove('shake'));
+  e?.click();
+  return document.querySelector('.shake') ? (e.getAttribute('aria-label') || '').split(' ')[0] : null;
+}, [i, CHOICES]);
+
+async function play(g, lv, w, h) {
+  const { page, bad } = await open(g, w, h);
+  bad.push(...await measure(page));
+  const shot = n => page.screenshot({ path: `${shots}/${g}-lv${lv}-${n}-${w}x${h}.png` });
+  await page.click(`.lv[data-l="${lv}"]`);
+  await settle(page);
+  if (await page.$$eval('.dots i', a => a.length) !== rounds[g][lv]) bad.push('題數不對');
+  for (let n = 0; n < rounds[g][lv]; n++) {
+    bad.push(...await measure(page));
+    await shot(n);
+    let misses = 0;
+    for (let i = 0; i < 300 && await done(page) === n; i++) {
+      await hush(page);
+      const wrong = await tap(page, i);
+      if (wrong !== null) {
+        if (++misses === 1 && await page.$('.hint')) bad.push('第一次答錯就亮出答案');
+        await settle(page);
+        if (['monster-maker', 'monkey-moves', 'hamster-hide'].includes(g) && !(await heard(page)).includes('這是')) bad.push('答錯時沒有說點的是什麼');
+      }
+      await settle(page);
+      if (i % 3 === 0) bad.push(...await measure(page));
+      if (/undefined|NaN/.test(await heard(page))) bad.push('唸出奇怪的字：' + await heard(page));
+    }
+    if (await done(page) !== n + 1) { bad.push(`第 ${n + 1} 題過不了`); break; }
+    bad.push(...await measure(page));
+    if (!n) await shot('win');
+    await page.clock.runFor(3500);
+  }
+  for (let i = 0; i < 12 && !await page.isVisible('#veil'); i++) await page.clock.runFor(1000);
+  if (!await page.isVisible('#veil')) bad.push('沒有結束卡片');
+  else {
+    await page.clock.runFor(1000);
+    bad.push(...await measure(page));
+    await shot('end');
+    await page.click('#toHome');
+    if (await page.$$eval('#stk > svg', a => a.length) !== 1) bad.push('貼紙沒有存進貼紙簿');
+  }
+  await page.close();
+  report(`${g} ${w}x${h} 等級 ${lv + 1}`, bad);
+}
+
+async function restart(g) {
+  const { page, bad } = await open(g, 1024, 768);
+  for (const lv of [0, 1, 2]) {
+    await page.click(`.lv[data-l="${lv}"]`);
+    await settle(page);
+    for (let i = 0; i < 300 && !await done(page); i++) { await tap(page, i); if (!await done(page)) await settle(page); }
+    if (!await done(page)) bad.push('第一題過不了');
+    await page.click('#homeBtn');
+    await page.click(`.lv[data-l="${lv}"]`);
+    await page.clock.runFor(20000);
+    if (await done(page)) bad.push('舊計時器跑進新局');
+    if (await page.$$eval('.spark, .flyer, .ch.gone, .ch.done, .spot.done, .spot.used, .slot.full', a => a.length)) bad.push('上一局的東西留在新局');
+    // 動作做到一半就離開
+    await tap(page, 0); await page.click('#homeBtn'); await page.clock.runFor(5000);
+    if (await page.isVisible('#game')) bad.push('離開後又跳回遊戲');
+  }
+  // 靜音、關掉說話、中途按「再聽一次」，也能玩完一局
+  await page.click('#voiceBtn'); await page.click('#volMute'); await page.click('.lv[data-l="0"]');
+  for (let i = 0; i < 400 && !await page.isVisible('#veil'); i++) {
+    if (i % 25 === 9) await page.click('#again', { force: true }).catch(() => {});
+    await tap(page, i + Math.floor(i / 5)); await page.clock.runFor(g === 'penguin-freeze' ? 600 : 1500);
+  }
+  if (!await page.isVisible('#veil')) bad.push('關掉說話後玩不完');
+  await page.close();
+  report(`${g} 重開一局、關掉說話`, bad);
+}
+
+// 松鼠分果果：放的時候不能報數，按「分好了」才說；剩下的不夠分才會問怎麼辦
+async function sharing() {
+  const { page, bad } = await open('squirrel-share', 1180, 820);
+  for (const lv of [1, 2]) {
+    await page.click(`.lv[data-l="${lv}"]`); await page.clock.runFor(8000); await hush(page);
+    for (let i = 0; i < 9; i++) { await page.locator('.give').nth(i % (lv + 1)).click(); await settle(page); }
+    await page.locator('.plate').first().click(); await settle(page);
+    if (/[一二兩三四五六七八九]顆/.test(await heard(page).then(s => s.replace(/拿一顆/g, '')))) bad.push('偷偷幫忙數數：' + await heard(page));
+    await hush(page); await page.click('#done'); await settle(page);
+    if (!await heard(page)) bad.push('按分好了沒有說結果');
+    await page.click('#homeBtn');
+  }
+  await page.close();
+  report('squirrel-share 不幫忙數數', bad);
+}
+
+// 企鵝：停的時候點，不能往前走，也不會退後；一直連點也不會困住，而且每一趟至少停兩次
+async function freeze() {
+  const { page, bad } = await open('penguin-freeze', 1180, 820);
+  const now = () => page.evaluate(() => [document.querySelector('#sky')?.getAttribute('fill') === '#ffd0c4', document.querySelector('#peng')?.style.transform, document.querySelectorAll('.dots i.on').length]);
+  for (const lv of [0, 1, 2]) for (const gap of [250, 700]) {
+    await page.click(`.lv[data-l="${lv}"]`); await page.clock.runFor(700);
+    let stops = 0, was = await now(), t = 0;
+    for (; t < 120000 && was[2] < 3; t += gap) {
+      await page.evaluate(() => document.querySelector('#go')?.click());
+      const mid = await now();
+      if (was[0] && mid[0] && mid[1] !== was[1]) bad.push('停的時候還會動');
+      await page.clock.runFor(gap);
+      const n = await now();
+      if (n[0] && !was[0]) stops++;
+      if (n[2] > was[2]) { if (stops < 2) bad.push(`等級 ${lv + 1} 每 ${gap} 毫秒點一次，只停了 ${stops} 次`); stops = 0; }
+      was = n;
+    }
+    if (was[2] < 3) bad.push(`等級 ${lv + 1} 連點時走不完`);
+    await page.clock.runFor(8000); // 等結束卡片出來（剛跳出來時不收點擊）
+    await page.evaluate(() => document.querySelector(document.querySelector('#veil').offsetWidth ? '#toHome' : '#homeBtn').click());
+    await page.clock.runFor(1000);
+  }
+  await page.close();
+  report('penguin-freeze 停的時候不會動、連點也會停', bad);
+}
+
+const jobs = [sharing, freeze, ...names.map(g => () => restart(g))];
+for (const g of names) for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(g, lv, w, h));
+const only = process.argv[2]; // 只跑一個遊戲：node tests/new-games.mjs mouse-maze
+if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'penguin-freeze') jobs.push(freeze); }
+const worker = async () => { while (jobs.length) await jobs.shift()().catch(e => report('測試中斷', [e.message.split('\n')[0]])); };
+await Promise.all([worker(), worker(), worker(), worker()]);
+await browser.close();
+process.exit(failed ? 1 : 0);
