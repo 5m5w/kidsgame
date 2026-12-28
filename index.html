@@ -398,6 +398,8 @@ $('#voice').onclick = () => { on = !on; paint(); read([['我會說話喔！']]);
 $$('.listen').forEach(b => b.onclick = () => readView(true)); // 靜音時按喇叭只唸這一次，不改設定
 addEventListener('hashchange', () => show(true));
 addEventListener('pagehide', hush);
+// 從遊戲按「回上一層」進來時，房子就在同一個位置，先不收點擊，連點兩下才不會又跳回首頁
+addEventListener('pageshow', () => { if (location.hash) shownAt = performance.now(); });
 paint(); show(false);
 }
 </script>
