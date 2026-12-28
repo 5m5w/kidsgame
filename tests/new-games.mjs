@@ -12,10 +12,10 @@ mkdirSync(shots, { recursive: true });
 const sizes = [[1180, 820], [1024, 768], [820, 1180]];
 const rounds = { 'squirrel-share': [5, 4, 4], 'monster-maker': [6, 6, 3], 'monkey-moves': [5, 6, 5], 'hamster-hide': [5, 6, 6], 'mouse-maze': [4, 4, 4], 'penguin-freeze': [3, 3, 3],
   'ladybug-dots': [5, 5, 5], 'icecream-bear': [5, 5, 5], 'letter-train': [5, 5, 5], 'panda-puzzle': [4, 3, 3], 'hedgehog-catch': [3, 3, 3], 'kangaroo-safety': [5, 3, 5],
-  'frog-jump': [5, 5, 5], 'giraffe-measure': [5, 4, 4], 'hen-story': [5, 4, 5], 'firefly-glow': [5, 4, 4], 'same-sound': [5, 5, 5], 'sheep-metro': [5, 4, 6],
+  'frog-jump': [5, 5, 5], 'giraffe-measure': [5, 4, 4], 'hen-story': [5, 4, 5], 'firefly-glow': [5, 4, 4], 'same-sound': [5, 5, 5], 'sheep-metro': [5, 4, 5],
   'owl-clock': [5, 4, 5], 'word-worm': [5, 5, 4], 'robot-home': [4, 4, 4], 'hippo-seesaw': [5, 5, 5], 'octopus-drum': [4, 3, 4], 'seal-cups': [5, 4, 4],
-  'butterfly-wings': [5, 4, 5], 'chick-calendar': [5, 5, 5], 'sloth-weather': [5, 5, 5], 'hippo-opposites': [5, 5, 5], 'zebra-grid': [4, 4, 3],
-  'meerkat-detective': [5, 4, 4], 'chameleon-switch': [5, 6, 8], 'bee-flower': [5, 4, 4], 'cow-tomato': [5, 6, 5], 'koala-doctor': [5, 5, 5] };
+  'butterfly-wings': [5, 4, 5], 'chick-calendar': [5, 5, 5], 'sloth-weather': [5, 5, 4], 'hippo-opposites': [5, 5, 5], 'zebra-grid': [4, 4, 3],
+  'meerkat-detective': [5, 4, 4], 'chameleon-switch': [5, 6, 8], 'bee-flower': [5, 4, 4], 'cow-tomato': [5, 6, 4], 'koala-doctor': [5, 5, 5] };
 const names = Object.keys(rounds);
 const CHOICES = '.ch:not(.gone):not(.out):not(.done), .give, .plate, .spot:not(.used), .cell, #go, .slot[data-i]:not(.full), .col, .fr, .thing:not(.done), button.pad, button.bug, .stn, .drum, .cup:not(.empty)';
 
