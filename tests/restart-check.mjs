@@ -168,7 +168,16 @@ function installPlayer() {
     if (one('.pk')) { const up = one('.pk.up'); return up && press(up); }
     if (one('.ch')) return rotate(all('.ch'), press);
     if (one('.ok')) return;   // 已經答對，等下一題
-    rotate(all('.pc, .opt, .step, .act').filter(b => !b.matches('.no, .used, .done')), b => b.click());
+    if (one('.act[data-a="cross"]')) {   // 小象過馬路中班：等畫面上沒有車再按走，一直按不算
+      const s = one('.scene').getBoundingClientRect();
+      if (all('.drive').some(c => { const b = c.getBoundingClientRect(); return b.right > s.left && b.left < s.right; })) return;
+      return one('.act[data-a="cross"]').click();
+    }
+    if (one('.board') && one('.pc.sel')) {   // 形狀火車中班：選好形狀，再點火車上要放的位置
+      const to = all(`.part[data-t="${one('.pc.sel').dataset.t}"]:not(.in)`)[0];
+      if (to) { const b = to.getBoundingClientRect(); return to.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 })); }
+    }
+    rotate(all('.pc, .opt, .step, .act, .hz').filter(b => !b.matches('.no, .used, .done')), b => b.click());
   };
 }
 

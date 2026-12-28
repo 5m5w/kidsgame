@@ -90,6 +90,12 @@ body{background:#dff3ff}
 .home h1{font-size:clamp(34px,4.9vw,60px)}
 .ice{flex:1;padding:0;border-radius:36px;overflow:hidden;border:8px solid #fff;background:#a9dcff;position:relative;min-width:0;min-height:0}
 .ice svg{position:absolute;inset:0;width:100%;height:100%}
+/* 中班：下面一排動作按鈕 */
+.rink{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px}
+.acts{flex:0 0 150px;display:flex;gap:18px;justify-content:center}
+.acts .give{flex:0 1 230px;border-radius:32px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.14);padding:6px;transition:opacity .2s}
+.acts .give svg{width:100%;height:100%;display:block}
+.acts.dim .give{opacity:.4}
 #sky{transition:fill .25s}
 #peng{transition:transform .3s ease-out}
 #peng.no{animation:shake .4s}
@@ -202,7 +208,7 @@ body{background:#dff3ff}
   <div class="lvls" id="lvls"></div>
   <div class="set"><label class="sl">說話的聲音<select id="vsel"></select></label><button class="sb" id="pitchBtn"></button><button class="sb" id="voiceBtn"></button><button class="sb" id="sfxBtn"></button></div>
   <div class="book"><b>我的貼紙</b><div class="stk" id="stk"></div></div>
-  <p class="tip">玩法：可以走的時候一直點畫面，企鵝就往前走；要停的時候手離開，站好不動。沒停好也不會退回去。全程有語音，不用識字。</p>
+  <p class="tip">玩法：可以走的時候一直點畫面，企鵝就往前走；要停的時候手離開，站好不動。中班還要學北極熊做動作、跳過冰洞。沒停好也不會退回去。全程有語音，不用識字。</p>
 </section>
 
 <section class="screen" id="game" hidden>
@@ -379,7 +385,7 @@ function again(el){const t=Date.now(),same=G.bad===el&&t-G.badAt<600;if(!same){G
 const RING='#1f5fa8';
 const LV=[{n:'幼幼班',a:'2–3 歲',d:'音樂停，就停下來',c:'#e8751a',tip:'放音樂一起跳舞，音樂一停就定住不動。停不住很正常，你也一起動、一起停，孩子看著你就會了。'},
           {n:'小班',a:'3–4 歲',d:'北極熊轉頭就不動',c:'#1f7a45',tip:'在客廳玩真的一二三木頭人，輪流當鬼。等一下、忍一下的本領，排隊和過馬路都用得到。'},
-          {n:'中班',a:'4–5 歲',d:'小心，牠會假裝轉頭',c:'#2f6fe0',tip:'玩「老師說」：有說「老師說」才可以做動作。要先想一下再動，是中班孩子很好的練習。'}];
+          {n:'中班',a:'4–5 歲',d:'假裝轉頭、學動作、跳冰洞',c:'#2f6fe0',tip:'玩「老師說」：有說「老師說」才可以做動作。要先想一下再動，是中班孩子很好的練習。'}];
 const K='#22223a';
 /* 企鵝，腳底在 0,0，大約 100×130 */
 const penguin=(m='')=>`<g fill="#ff8a1f"><ellipse cx="-17" cy="-4" rx="16" ry="6"/><ellipse cx="17" cy="-4" rx="16" ry="6"/></g><path d="M-38 -86Q-66 -56 -58 -30Q-46 -34 -36 -54ZM38 -86Q66 -56 58 -30Q46 -34 36 -54Z" fill="#22304a"/><path d="M-44 -50Q-46 -126 0 -126Q46 -126 44 -50Q42 -6 0 -6Q-42 -6 -44 -50Z" fill="#2c3d5e"/><path d="M-31 -46Q-34 -92 -14 -100Q-4 -102 0 -94Q4 -102 14 -100Q34 -92 31 -46Q28 -10 0 -10Q-28 -10 -31 -46Z" fill="#fff"/>${m==='happy'?stroke('M-20 -80Q-14 -89 -8 -80M8 -80Q14 -89 20 -80',K,4):`<g class="eye"><circle cx="-14" cy="-80" r="5.500" fill="${K}"/><circle cx="14" cy="-80" r="5.500" fill="${K}"/><circle cx="-12.500" cy="-82" r="2" fill="#fff"/><circle cx="15.500" cy="-82" r="2" fill="#fff"/></g>`}<path d="M-9 -72H9L0 -60Z" fill="#ff8a1f"/><ellipse cx="-24" cy="-68" rx="6" ry="4" fill="#ffb3c0"/><ellipse cx="24" cy="-68" rx="6" ry="4" fill="#ffb3c0"/><path d="M-36 -56Q0 -42 36 -56L38 -44Q0 -30 -38 -44Z" fill="#e23d4e"/><path d="M16 -44L30 -46L34 -20L20 -18Z" fill="#e23d4e"/>`;
@@ -391,12 +397,18 @@ function bear(m){
   if(m==='peek')return b+'<circle cx="0" cy="-26" r="15" fill="#fff" stroke="'+d+'" stroke-width="4"/>'+'<g transform="scale(-1 1)">'+ears(-6)+`<ellipse cx="-6" cy="-172" rx="58" ry="52" ${st}/><ellipse cx="-62" cy="-158" rx="17" ry="13" ${st}/><circle cx="-78" cy="-162" r="7" fill="${K}"/>${stroke('M-46 -178Q-40 -172 -32 -178',K,4)}</g>`;
   return b+'<circle cx="0" cy="-26" r="15" fill="#fff" stroke="'+d+'" stroke-width="4"/>'+ears(0)+`<ellipse cx="0" cy="-172" rx="60" ry="52" ${st}/>`;
 }
+/* 三個動作：舉手、蹲下、單腳站；企鵝和北極熊做一樣的 */
+const POSE={up:'舉手',down:'蹲下',leg:'單腳站'};
+const pengPose=k=>k==='up'?penguin('happy').replace('<path d="M-38 -86Q-66 -56 -58 -30Q-46 -34 -36 -54ZM38 -86Q66 -56 58 -30Q46 -34 36 -54Z" fill="#22304a"/>','<path d="M-36 -82Q-70 -98 -72 -132Q-54 -130 -30 -98ZM36 -82Q70 -98 72 -132Q54 -130 30 -98Z" fill="#22304a"/>'):k==='down'?`<g transform="scale(1.14 .62)">${penguin('happy')}</g>`:k==='leg'?`<g transform="rotate(-13)">${penguin('happy').replace('<ellipse cx="17" cy="-4" rx="16" ry="6"/>','<ellipse cx="44" cy="-24" rx="16" ry="6" transform="rotate(-40 44 -24)"/>')}</g>`:penguin('happy');
+const bearPose=k=>{const w='#fdfdff',d='#b9cbe0',b=bear('look');return k==='up'?b+stroke('M-56 -104L-98 -190M56 -104L98 -190',d,28)+stroke('M-56 -104L-98 -190M56 -104L98 -190',w,21):k==='down'?`<g transform="scale(1.14 .6)">${b}</g>`:`<g transform="rotate(-13)">${b.replace('<ellipse cx="34" cy="-8" rx="26" ry="12"','<ellipse cx="74" cy="-34" rx="26" ry="12" transform="rotate(-40 74 -34)"')}</g>`};
+const HOLE='<ellipse cx="0" cy="0" rx="27" ry="13" fill="#2f86c8" stroke="#a9d4ee" stroke-width="6"/><path d="M-12 1Q-6 -4 0 1T12 1" stroke="#bfe4fa" stroke-width="3" fill="none"/>';
 const NOTE=(x,y,c)=>`<g transform="translate(${x} ${y}) scale(1.500)" fill="${c}"><g class="note"><ellipse cx="0" cy="18" rx="8" ry="6"/><path d="M5 18V-8L20 -3V4L9 1V18Z"/></g></g>`;
 const RADIO=on=>`<g transform="translate(400 180)"><path d="M-40 -44Q0 -84 40 -44" stroke="#8a2438" stroke-width="9" fill="none"/><rect x="-78" y="-48" width="156" height="92" rx="20" fill="#e23d4e" stroke="#a8283c" stroke-width="4"/><circle cx="-40" cy="-2" r="27" fill="#fff"/><circle cx="40" cy="-2" r="27" fill="#fff"/><circle cx="-40" cy="-2" r="${on?15:10}" fill="#33415e"/><circle cx="40" cy="-2" r="${on?15:10}" fill="#33415e"/></g>`+(on?NOTE(250,110,'#1f5fa8')+NOTE(300,60,'#e8751a')+NOTE(520,60,'#2a9a55')+NOTE(560,120,'#7a3fd0'):'');
 const SIGN='<g id="sign"><circle cx="400" cy="120" r="74" fill="#e23d4e" stroke="#fff" stroke-width="9"/><g transform="translate(400 126)" fill="#fff"><rect x="-26" y="-14" width="50" height="50" rx="18"/><rect x="-26" y="-46" width="11" height="50" rx="5.500"/><rect x="-13" y="-54" width="11" height="56" rx="5.500"/><rect x="0" y="-52" width="11" height="56" rx="5.500"/><rect x="13" y="-44" width="11" height="50" rx="5.500"/><rect x="-46" y="-8" width="30" height="12" rx="6" transform="rotate(40 -30 0)"/></g></g>';
 
 /* ---------- 出題：每題走一趟 n 步 ---------- */
-const makeRounds=lv=>[[8,9,10],[9,10,11],[10,11,12]][lv].map(n=>({n,stops:0}));
+/* 中班三種：fake 會假裝轉頭、pose 停下來學動作、hole 路上有冰洞要跳過去 */
+const makeRounds=lv=>[[8,9,10],[9,10,11],[10,9,9]][lv].map((n,i)=>({n,stops:0,mode:lv===2?['fake','pose','hole'][i]:'',holes:lv===2&&i===2?[r(2,3),r(6,7)]:[]}));
 
 /* ---------- 遊戲 ----------
    phase：wait 還在說明、go 可以走、stop 要停。每換一次 phase 就換一個 tok，舊的計時就不算數 */
@@ -407,20 +419,24 @@ const X=p=>100+p.at/p.n*(G.lv?455:520);
 function scene(){
   const p=G.p,go=p.phase!=='stop',look=p.phase==='done'?'happy':!go?'look':p.peek?'peek':'back';
   $('#sky').setAttribute('fill',go?'#a9dcff':'#ffd0c4');
-  $('#back').innerHTML=G.lv?at(bear(look),690,372,1.05):RADIO(p.phase==='go')+`<g transform="translate(690 330)">${FISH}</g>`;
+  $('#back').innerHTML=G.lv?at(p.pose?bearPose(p.pose):bear(look),690,372,1.05)+p.holes.map(h=>at(HOLE,X({at:h+.25,n:p.n}),397)).join(''):RADIO(p.phase==='go')+`<g transform="translate(690 330)">${FISH}</g>`;
   $('#peng').style.transform=`translate(${X(p)}px,392px)`;
+  const a=$('#acts');if(a)a.classList.toggle('dim',p.mode==='pose'&&!p.pose);
   $('#top').innerHTML=p.phase==='stop'&&(!G.lv||G.miss>1)?SIGN:'';
 }
 const FISH='<path d="M-46 0Q-10 -36 34 0Q-10 36 -46 0Z" fill="#ff9a3d" stroke="#d9701a" stroke-width="4"/><path d="M28 0L58 -24V24Z" fill="#ff9a3d" stroke="#d9701a" stroke-width="4" stroke-linejoin="round"/><circle cx="-24" cy="-5" r="5" fill="#22223a"/>';
 function render(p){
-  p.at=0;p.phase='wait';p.peek=false;
-  $('#stage').innerHTML=`<button class="ice" id="go" aria-label="往前走"><svg viewBox="0 0 800 450" aria-hidden="true"><rect id="sky" x="-900" y="-900" width="2600" height="1500" fill="#a9dcff"/><path d="M-900 330L-120 250L20 300L150 210L290 300L420 240L560 310L720 220L880 300L1700 330V600H-900Z" fill="#d8efff"/><rect x="-900" y="330" width="2600" height="1200" fill="#f4fbff"/><path d="M-900 404H1700" stroke="#cfe6f5" stroke-width="8"/><g id="back"></g><g id="peng"><g class="star-here" id="face">${penguin()}</g></g><g id="top"></g></svg></button>`;
-  $('#stage').onclick=e=>{if(G&&!G.busy&&e.target.closest('#go'))step()};
+  p.at=0;p.phase='wait';p.peek=false;p.pose='';
+  $('#stage').innerHTML=(p.mode==='pose'||p.mode==='hole'?'<div class="rink">':'')+`<button class="ice" id="go" aria-label="往前走"><svg viewBox="0 0 800 450" aria-hidden="true"><rect id="sky" x="-900" y="-900" width="2600" height="1500" fill="#a9dcff"/><path d="M-900 330L-120 250L20 300L150 210L290 300L420 240L560 310L720 220L880 300L1700 330V600H-900Z" fill="#d8efff"/><rect x="-900" y="330" width="2600" height="1200" fill="#f4fbff"/><path d="M-900 404H1700" stroke="#cfe6f5" stroke-width="8"/><g id="back"></g><g id="peng"><g class="star-here" id="face">${penguin()}</g></g><g id="top"></g></svg></button>`+(p.mode==='pose'?`<div class="acts" id="acts">${shuffle(Object.keys(POSE)).map(k=>`<button class="give" data-k="${k}" aria-label="${POSE[k]}">${svg('-100 -140 200 150',pengPose(k))}</button>`).join('')}</div></div>`:p.mode==='hole'?`<div class="acts" id="acts"><button class="give" data-k="jump" aria-label="跳">${svg('-110 -150 220 170',at(HOLE,0,4,1.3)+`<g transform="translate(0 -36) scale(.8)">${pengPose('up')}</g>`+stroke('M-84 -8Q-78 -96 -46 -118M84 -8Q78 -96 46 -118','#1f5fa8',7)+stroke('M72 -26L84 -6L98 -24','#1f5fa8',7))}</button></div></div>`:'');
+  $('#stage').onclick=e=>{if(!G||G.busy)return;const c=e.target.closest('.give');if(c)c.dataset.k==='jump'?jump(p):copy(p,c.dataset.k,c);else if(e.target.closest('#go'))step()};
   scene();
 }
 function layout(){}
 function intro(){
-  const p=G.p;phase('wait');p.peek=false;scene();
+  const p=G.p;if(p.pose)return talk(`北極熊在${POSE[p.pose]}，我們也${POSE[p.pose]}！`);
+  phase('wait');p.peek=false;scene();
+  if(p.mode==='pose')return talk(['北極熊轉頭的時候會做一個動作。停下來，按下面一樣的動作！',200],go,'轉頭了，就做一樣的動作！');
+  if(p.mode==='hole')return talk(['小心，路上有冰洞！走到冰洞前面，按下面的跳，就能跳過去！',200],go,'看到冰洞，按跳！');
   talk([G.round?['音樂響就走，音樂停就停！準備囉！','背對就走，轉頭就停！準備囉！','真的看過來，才要停！準備囉！'][G.lv]:['收音機唱歌的時候，一直點畫面，企鵝就往前走。音樂停了，就停下來！','北極熊背對我們，就一直點畫面往前走。牠一轉頭，就站好不動！','北極熊有時候會假裝轉頭。真的看過來，才要停喔！'][G.lv],200],go);
 }
 function go(){
@@ -432,11 +448,12 @@ function go(){
   }
   last={parts:[],text:'背對著，快走！'};caption();
   const count=()=>talk([{zh:'一、二、三，木頭人！',rate:G.lv===2?pick([.7,.9,1.15]):.8}],()=>{if(p===G.p&&p.phase==='go')stop()},'一、二、三，木頭人！');
-  if(G.lv===2&&(p.fake=!p.fake))return wait(()=>{p.peek=true;scene();notes([330],.12);wait(()=>{p.peek=false;scene();wait(count,500)},800)},900);
+  if(G.lv===2&&p.mode!=='pose'&&(p.fake=!p.fake))return wait(()=>{p.peek=true;scene();notes([330],.12);wait(()=>{p.peek=false;scene();wait(count,500)},800)},900);
   wait(count,G.lv===2?r(500,1400):900);
 }
 function stop(){
-  const p=G.p;phase('stop');p.stops++;p.peek=false;p.moved=false;scene();if(G.lv)notes([220],.25,'triangle',.05);
+  const p=G.p;phase('stop');p.stops++;p.peek=false;p.moved=false;p.told=0;if(p.mode==='pose')G.miss=0;if(p.mode==='pose')p.pose=p.last2=pick(Object.keys(POSE).filter(k=>k!==p.last2));scene();if(G.lv)notes([220],.25,'triangle',.05);
+  if(p.pose)return talk('北極熊做了什麼動作？做一樣的！');
   last={parts:[],text:G.lv?'北極熊在看，不要動！':'音樂停了，不要動！'};caption();
   wait(rest,r(1900,2700));
 }
@@ -444,10 +461,33 @@ function rest(){
   const p=G.p;if(p.moved||p.praised)return go();
   p.praised=true;talk('停得好穩！',()=>{if(p===G.p&&p.phase==='stop')go()});
 }
+/* 學動作：按對了才繼續走 */
+function copy(p,k,c){
+  if(p.phase!=='stop'||!p.pose)return p.phase==='go'?talkSoft('還沒轉頭，先往前走！'):0;
+  if(k!==p.pose)return wrong2(p,k,c);
+  clearHint();pop();ding();p.pose='';$('#face').innerHTML=pengPose(k);phase('stop');$('#acts').classList.add('dim');
+  talk(`${POSE[k]}，一模一樣！`,()=>{if(p===G.p&&p.phase==='stop'){$('#face').innerHTML=penguin();go()}});
+}
+function wrong2(p,k,c){
+  if(c===p.badC&&Date.now()-p.badT<3500)return again(c)?0:shake(c); // 同一個錯的連點，話說完以前只搖一搖
+  p.badC=c;p.badT=Date.now();G.miss++;boo();shake(c);if(G.miss>1)glow($(`.give[data-k="${p.pose}"]`));
+  talk(`這是${POSE[k]}。${G.miss>1?`北極熊在${POSE[p.pose]}，看看亮亮的這個！`:'看看北極熊，牠在做什麼？'}`);
+}
+const talkSoft=t=>{last={parts:[t],text:t};caption()}; // 走的時候只換字幕，不打斷「一二三木頭人」
+/* 跳過冰洞；前面沒有冰洞就原地跳一下 */
+function jump(p){
+  if(p.phase==='wait'||p.phase==='stop')return step();
+  const over=p.holes.includes(p.at+1),t=Date.now();if(p.phase!=='go'||t-(p.last||0)<330)return;
+  clearHint();notes([523,784],.12,'sine',.06,.08);hop($('#face'));
+  if(!over)return;
+  p.at++;G.miss=0;p.over=true;step();p.over=false;
+}
 function step(){
   const p=G.p,t=Date.now();
-  if(p.phase==='wait'){if(!G.round&&t-p.since<3000)return;hush();go()} // 第一題先聽規則，之後可以直接開始
+  if(p.phase==='wait'){if((!G.round||p.mode==='pose'||p.mode==='hole')&&t-p.since<3000)return;hush();go()} // 第一題和換新玩法時先聽規則，之後可以直接開始
   if(p.phase==='stop'){
+    if(p.pose){if(t-(p.told||0)<5000)return;p.told=t;talk('先不要走！北極熊做什麼動作，我們就做什麼動作。');return} // 這句話說完以前，連點不重說
+    if(p.mode==='pose')return;
     if(p.moved||t-p.since<[1100,800,550][G.lv])return; // 剛停的那一下來不及收手，不算；每次停只提醒一次，連點也不會困住
     p.moved=true;G.miss++;boo();const e=$('#peng');
     $('#face').classList.remove('shake');void e.getBoundingClientRect();$('#face').classList.add('shake');
@@ -455,6 +495,10 @@ function step(){
     return talk(G.lv?'噓，北極熊在看！手離開，先不要動。':'音樂停了！手離開，先不要動。',()=>{if(p===G.p&&p.phase==='stop')wait(rest,900)});
   }
   if(p.phase!=='go'||t-(p.last||0)<330)return;
+  if(!p.over&&p.holes.includes(p.at+1)){
+    if(t-(p.told||0)<5000)return glow($('.acts .give')); // 說完以前連點，只亮按鈕，不重說
+    p.told=t;G.miss++;boo();if(G.miss>1)glow($('.acts .give'));return talkHole(p);
+  }
   p.last=t;p.at++;notes([p.at%2?440:494],.08);scene();
   $('#face').innerHTML=`<g transform="rotate(${p.at%2?8:-8})">${penguin()}</g>`;
   /* 走得再快，每趟也至少要停兩次：到了該停的地方就停 */
@@ -468,6 +512,8 @@ function step(){
   G.busy=true;phase('done');scene();$('#face').innerHTML=penguin('happy');
   win(G.lv?'走到了！企鵝輕輕拍一下北極熊，成功！':'走到了！企鵝吃到魚了，好棒！');
 }
+/* 到了冰洞前面：換一段新的「一二三木頭人」，時間才夠孩子想 */
+function talkHole(p){phase('go');p.peek=false;scene();talk('前面有冰洞！按下面的跳！',()=>{if(p===G.p&&p.phase==='go')wait(()=>stop(),1800)})}
 const ending=finish;
 const PG=m=>svg('-68 -132 136 136',penguin(m)),BR=m=>svg('-100 -236 200 240',bear(m));
 const HERO=PG('happy')+BR('look')+PG();
