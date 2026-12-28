@@ -1,5 +1,5 @@
-// 所有遊戲按鈕：每個遊戲 × 三種平板尺寸，從網站首頁進遊戲，再用左上角的按鈕回來。
-// 檢查：每個檔案的按鈕一模一樣、按得到的範圍至少 90px、不擋到別的東西、玩到一半不出現、連點房子不會離開遊戲、結束卡片時按得到。
+// 回上一層按鈕：每個遊戲 × 三種平板尺寸，從網站首頁進遊戲，再用左上角的按鈕回到這個遊戲的分類。
+// 檢查：每個檔案的按鈕一模一樣（只有連結的分類不同）、按得到的範圍至少 90px、不擋到別的東西、玩到一半不出現、連點房子不會離開遊戲、結束卡片時按得到。
 import { chromium } from 'playwright';
 import { readdirSync, readFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -11,12 +11,13 @@ const sizes = [[1180, 820], [1024, 768], [820, 1180]];
 const index = pathToFileURL(resolve(root, 'index.html')).href;
 mkdirSync(resolve(root, 'tests/shots'), { recursive: true });
 let failed = 0;
-const report = (name, bad) => { bad = [...new Set(bad)]; if (bad.length) failed++; console.log(`${bad.length ? '✗' : '✓'} 所有遊戲按鈕 ${name}${bad.length ? '：' + bad.join('、') : ''}`); };
+const report = (name, bad) => { bad = [...new Set(bad)]; if (bad.length) failed++; console.log(`${bad.length ? '✗' : '✓'} 回上一層按鈕 ${name}${bad.length ? '：' + bad.join('、') : ''}`); };
 
-const block = /<style>\n\/\* 所有遊戲按鈕[\s\S]*?<\/style>|<a class="site"[\s\S]*?<\/script>/g;
+const block = /<style>\n\/\* 回上一層按鈕[\s\S]*?<\/style>|<a class="site"[\s\S]*?<\/script>/g;
 const find = g => readFileSync(resolve(root, 'games', g), 'utf8').match(block) || [];
-const first = find(games[0]);
-for (const g of games) if (find(g).length !== 2 || find(g).join() !== first.join()) report(g, ['共用的程式和其他遊戲不一樣']);
+const same = g => find(g).join().replace(/index\.html#\w+/, 'index.html');
+const first = same(games[0]);
+for (const g of games) if (find(g).length !== 2 || same(g) !== first) report(g, ['共用的程式和其他遊戲不一樣']);
 
 const layout = page => page.evaluate(() => {
   const bad = [], site = document.querySelector('.site'), v = site.getBoundingClientRect(), a = getComputedStyle(site, '::after');
@@ -70,8 +71,14 @@ async function check(g, w, h) {
       await page.waitForTimeout(700);
     }
     await page.click('.site');
-    await page.waitForURL(index);
-    if (!await page.isVisible('#home')) bad.push('沒有回到網站首頁');
+    await page.waitForURL(index + '#' + room);
+    if (!await page.isVisible('#room-' + room) || !await card.isVisible()) bad.push('沒有回到這個遊戲的分類');
+    // 房子就在同一個位置：剛回來時一直連點，要留在分類
+    for (let i = 0; i < 5; i++) { await page.click(`#room-${room} .btn[href="#home"]`); await page.waitForTimeout(200); }
+    if (!page.url().endsWith('#' + room)) bad.push('連點就跳回網站首頁了');
+    await page.waitForTimeout(700);
+    await page.click(`#room-${room} .btn[href="#home"]`);
+    await page.waitForSelector('#home', { timeout: 2000 }).catch(() => bad.push('從分類回不了網站首頁'));
   } catch (e) { bad.push(e.message.split('\n')[0]); }
   await page.close();
   report(`${g} ${w}x${h}`, bad);
@@ -85,7 +92,7 @@ async function dragon() {
   try {
     await page.goto(url);
     await page.evaluate(() => { Object.assign(VOL.store(), { stage: 1, stars: 7 }); });
-    await page.click('.site'); await page.waitForURL(index);
+    await page.click('.site'); await page.waitForURL(index + '#life');
     await page.goto(url); await page.waitForTimeout(300);
     if (await page.evaluate(() => VOL.store().stars) !== 7) bad.push('離開後剛做的事不見了');
     if (!await page.isVisible('#nameIn')) bad.push('回來沒有再取名字');

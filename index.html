@@ -380,7 +380,7 @@ function readView(once) {
 }
 // 剛換畫面時先不收點擊，孩子連點兩下才不會直接跳進下一層
 let shownAt = -1e4;
-addEventListener('click', e => { if (performance.now() - shownAt < 600) { e.preventDefault(); e.stopPropagation(); } }, true);
+addEventListener('click', e => { const n = performance.now(); if (n - shownAt < 600) { shownAt = n; e.preventDefault(); e.stopPropagation(); } }, true); // 一直連點就一直不收，停手才算
 function show(talk) {
   if (talk) shownAt = performance.now();
   const room = document.getElementById('room-' + location.hash.slice(1));
@@ -398,6 +398,8 @@ $('#voice').onclick = () => { on = !on; paint(); read([['我會說話喔！']]);
 $$('.listen').forEach(b => b.onclick = () => readView(true)); // 靜音時按喇叭只唸這一次，不改設定
 addEventListener('hashchange', () => show(true));
 addEventListener('pagehide', hush);
+// 從遊戲按「回上一層」進來時，房子就在同一個位置，先不收點擊，連點兩下才不會又跳回首頁
+addEventListener('pageshow', () => { if (location.hash) shownAt = performance.now(); });
 paint(); show(false);
 }
 </script>
