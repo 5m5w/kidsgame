@@ -36,7 +36,7 @@ export const SHOTS = {
   'hedgehog-catch': { all: { act: "if(!G.p.f)spawn();G.p.f.t=G.p.ms*.3;G.p.f.e.style.top='42%'", after: 50, wait: 5400 }, shots: [{ l: 0 }, { l: 1, seed: 2 }, { l: 2, seed: 4 }] },
   'mouse-maze': { shots: [{ l: 0 }, { l: 1 }, { l: 2, act: 'G.round=2;next()' }] },
   'penguin-freeze': { shots: [{ l: 0 }, { l: 1, act: "phase('stop');G.p.at=3;scene()" }, { l: 2, act: "phase('go');G.p.at=3;G.p.peek=true;scene()" }] },
-  'giraffe-measure': { shots: [{ l: 0, seed: 11 }, { l: 1, seed: 1 }, { l: 2, act: [1, 2, 3].map(() => click('#more')) }] },
+  'giraffe-measure': { shots: [{ l: 0, seed: 11 }, { l: 1, seed: 1 }, { l: 2, seed: 4, act: ['G.round=2;next()', 'G.p.it.forEach((o,i)=>o.put=i?2:o.n);G.p.a=1;paintStep(G.p)'] }] },
   // 直接擺出這一級的題目：一球、兩球、不同口味疊三球
   'icecream-bear': { shots: [
     { l: 0, act: "{const w=G.p.meet;G.p={want:[w[0]],opts:[w[0],w[1]]};render(G.p);layout();G.p.got=[w[0]];paint(true,'happy')}" },
