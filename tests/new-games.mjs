@@ -55,6 +55,18 @@ const report = (name, list) => {
   if (bad.length) failed++;
   console.log(`${bad.length ? '✗' : '✓'} ${name}${bad.length ? '：' + bad.join('、') : ''}`);
 };
+// 飛過去的圖不能畫到框外很遠（拼圖曾經在飛的時候露出整張圖）
+function watchFlyers() {
+  const leaks = window.leaks = [];
+  new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(f => {
+    if (!f.classList?.contains('flyer')) return;
+    for (const v of f.querySelectorAll('svg')) {
+      if (getComputedStyle(v).overflow !== 'visible') continue;
+      const b = v.getBBox(), a = v.viewBox.baseVal;
+      if (a?.width && (b.width > a.width * 1.5 || b.height > a.height * 1.5)) leaks.push('飛過去的圖露出框外');
+    }
+  }))).observe(document, { childList: true, subtree: true });
+}
 async function open(g, w, h) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true });
   page.setDefaultTimeout(8000);
@@ -63,6 +75,7 @@ async function open(g, w, h) {
   page.on('request', q => { if (!/^(file|data|blob):/.test(q.url())) bad.push('連外部網址 ' + q.url()); });
   await page.clock.install();
   await page.addInitScript(fakeSpeech);
+  await page.addInitScript(watchFlyers);
   await page.goto(pathToFileURL(resolve(root, `games/${g}.html`)).href);
   return { page, bad };
 }
@@ -107,6 +120,7 @@ async function play(g, lv, w, h) {
     if (!n) await shot('win');
     await page.clock.runFor(3500);
   }
+  bad.push(...await page.evaluate(() => window.leaks));
   for (let i = 0; i < 12 && !await page.isVisible('#veil'); i++) await page.clock.runFor(1000);
   if (!await page.isVisible('#veil')) bad.push('沒有結束卡片');
   else {
