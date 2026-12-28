@@ -238,10 +238,69 @@ async function locks() {
   report('mouse-maze 每個機關都要解開才過得去', bad);
 }
 
-const jobs = [sharing, freeze, locks, ...names.map(g => () => restart(g))];
+// 長頸鹿中班四題：量一量、先猜再量、沒對齊的比長短、差幾塊
+async function measuring() {
+  const { page, bad } = await open('giraffe-measure', 1180, 820);
+  await page.route('**/giraffe-measure.html', async r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: (await (await import('node:fs/promises')).readFile(resolve(root, 'games/giraffe-measure.html'), 'utf8')).replace('let G=null', 'globalThis.actIn=s=>eval(s);let G=null') }));
+  for (const [w, h] of sizes) {
+    await page.setViewportSize({ width: w, height: h }); await page.reload();
+    const shot = n => page.screenshot({ path: `${shots}/giraffe-measure-${n}-${w}x${h}.png` });
+    const state = () => page.evaluate(() => actIn('({r:G.round,s:G.p.s,t:G.p.t,a:G.p.a,it:G.p.it,df:G.p.df})'));
+    const press = async s => { await page.click(s); await settle(page); };
+    // 題目：答案一定在選項裡、桌子放得下，沒對齊那題短的右邊要凸出來
+    bad.push(...await page.evaluate(() => {
+      const out = [];
+      for (let i = 0; i < 200; i++) {
+        const [m, g, c, d] = actIn('makeRounds')(2), [a, b] = [...c.it].sort((x, y) => y.n - x.n);
+        if (!g.set.includes(g.it[0].n)) out.push('猜的選項裡沒有答案');
+        if (a.n - b.n !== 1 || a.k === b.k || b.x + b.n * 84 <= a.x + a.n * 84) out.push('比長短用看的就看得出來');
+        if (Math.abs(d.it[0].n - d.it[1].n) !== d.df || d.df < 1 || d.df > 3 || d.it.some(o => o.x)) out.push('差幾塊的答案不對');
+        if ([m, g, c, d].some(p => p.it.some(o => o.x + (o.n + 1) * 84 > p.w - 20))) out.push('東西超出桌子');
+      }
+      return out;
+    }));
+    await page.click('.lv[data-l="2"]'); await settle(page);
+    const lay = async () => { // 排到一樣長；排的時候不可以報數
+      const { it, a } = await state(), o = it[a];
+      await hush(page);
+      for (let i = o.put; i < o.n; i++) await press('#more');
+      await press('#more'); await press('#less');
+      if (/[一二兩三四五六七]塊/.test((await heard(page)).replace(/拿走一塊/g, ''))) bad.push('偷偷幫忙數數：' + await heard(page));
+      const widths = await page.$$eval('.ln svg', a => a.map(e => e.getScreenCTM().a));
+      if (Math.max(...widths) - Math.min(...widths) > .01) bad.push('兩邊的積木不一樣大 ' + widths);
+    };
+    // 在同一個位置連點 8 下，不可以按到下一步的按鈕
+    const mash = async (sel = '#done') => { const b = await page.locator(sel).boundingBox(); for (let i = 0; i < 8; i++) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.clock.runFor(150); } await settle(page); };
+    const following = async n => { for (let i = 0; i < 20 && (await state()).r === n - 1; i++) await page.clock.runFor(500); for (let i = 0; i < 20 && (await state()).r === n && await page.evaluate(() => actIn('G.busy')); i++) await page.clock.runFor(500); bad.push(...await measure(page)); };
+    await lay(); await press('#done'); await following(1);
+    // 猜錯不算錯
+    await shot('猜'); const g = await state(), miss = await page.evaluate(n => { const e = [...document.querySelectorAll('.nb')].find(x => +x.dataset.n !== n); e.click(); return document.querySelector('.shake') !== null; }, g.it[0].n);
+    if (miss) bad.push('猜錯被當成答錯');
+    await settle(page); await lay(); await shot('猜完量'); await press('#done');
+    if (!/你猜/.test(await heard(page))) bad.push('量完沒有說猜得準不準');
+    await following(2);
+    // 連點「量好了」不會跳過下一樣
+    await shot('比'); await lay(); await mash();
+    if ((await state()).a !== 1 || (await state()).s !== 'put' || await page.evaluate(() => actIn('G.miss+G.p.it[1].put'))) bad.push('沒有換量第二樣');
+    await lay(); await press('#done'); bad.push(...await measure(page)); await shot('比選');
+    const c = await state(), long = c.it[0].n > c.it[1].n ? 0 : 1;
+    await press(`.ln[data-i="${1 - long}"]`); if ((await state()).r !== 2) bad.push('短的也算對');
+    await press(`.ln[data-i="${long}"]`); await following(3);
+    await lay(); await press('#done'); await lay(); await mash(); bad.push(...await measure(page));
+    if ((await state()).r !== 3 || await page.evaluate(() => actIn('G.miss'))) bad.push('連點按到答案');
+    const d = await state(), no = [1, 2, 3].filter(n => n !== d.df);
+    for (const n of no) { await hush(page); await press(`.nb[data-n="${n}"]`); if (!/這是[一兩三]塊/.test(await heard(page))) bad.push('答錯沒有說點的是幾塊'); await shot('差' + no.indexOf(n)); await page.clock.runFor(3000); }
+    await press(`.nb[data-n="${d.df}"]`);
+    if ((await state()).r !== 4) bad.push('差幾塊選對了沒有過關');
+  }
+  await page.close();
+  report('giraffe-measure 中班四種玩法', bad);
+}
+
+const jobs = [sharing, freeze, locks, measuring, ...names.map(g => () => restart(g))];
 for (const g of names) for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(g, lv, w, h));
 const only = process.argv[2]; // 只跑一個遊戲：node tests/new-games.mjs mouse-maze
-if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
+if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'giraffe-measure') jobs.push(measuring); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
 const worker = async () => { while (jobs.length) await jobs.shift()().catch(e => report('測試中斷', [e.message.split('\n')[0]])); };
 await Promise.all([worker(), worker(), worker(), worker()]);
 await browser.close();
