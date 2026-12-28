@@ -59,6 +59,7 @@ const seen = await Promise.all(views.map(({ g, w, h }) => limit(async () => {
   await page.goto(pathToFileURL(resolve(root, 'games', g)).href);
   await page.waitForTimeout(400);
   const problems = await page.evaluate(measure, '首頁');
+  if (g !== 'dragon-egg-pet.html') problems.push(...await pictureHome(page, resolve(root, 'games', g)));
   const first = await page.$('.lv, .mode, [data-l="0"]');
   if (first) {
     try {
@@ -91,6 +92,37 @@ if (!only.length) await checkIndex();
 await browser.close();
 console.log(failed ? `\n${failed} 項檢查失敗` : '\n全部通過');
 process.exit(failed ? 1 : 0);
+
+// 圖像首頁：孩子不識字，所以每個等級（或玩法）都要有圖，圖比字大；文字說明和設定收在「爸媽」裡；共用的程式和 tools/ 裡的一樣
+async function pictureHome(page, file) {
+  const bad = [], html = readFileSync(file, 'utf8');
+  for (const [tag, src] of [['<style data-home>', 'tools/home.css'], ['<script data-home>', 'tools/home.js']])
+    if (!html.includes(`${tag}\n${readFileSync(resolve(root, src), 'utf8').trim()}\n</`)) bad.push(`共用程式和 ${src} 不一樣（執行 node tools/home.mjs --no-pics）`);
+  bad.push(...await page.evaluate(() => {
+    const out = [], shown = e => e.getBoundingClientRect().width > 0;
+    const all = [...document.querySelectorAll('#home .lv, #home .mode, #home .md')].filter(shown);
+    const modes = all.filter(e => e.matches('.mode, .md')), need = modes.length ? modes : all;
+    const area = e => { const r = e.getBoundingClientRect(); return r.width * r.height; };
+    for (const e of need) {
+      const c = getComputedStyle(e, '::before'), svg = [...e.querySelectorAll('svg')].reduce((a, s) => a + area(s), 0);
+      const pic = c.backgroundImage.includes('data:image') ? parseFloat(c.width) * parseFloat(c.height) : svg;
+      if (pic < area(e) * .4) out.push(`「${e.textContent.trim().slice(0, 6)}」沒有圖或圖太小`);
+    }
+    if (!shown(document.querySelector('#pgBtn'))) out.push('沒有「爸媽」按鈕');
+    else { const r = document.querySelector('#pgBtn').getBoundingClientRect(); if (Math.min(r.width, r.height) < 90) out.push('「爸媽」按鈕小於 90px'); }
+    return out;
+  }));
+  await page.click('#pgBtn');
+  bad.push(...await page.evaluate(() => {
+    const out = [], box = document.querySelector('#pg > div'), r = box.getBoundingClientRect();
+    if (r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.right > innerWidth || box.scrollHeight > box.clientHeight + 1) out.push('「爸媽」說明放不下');
+    for (const s of ['.tip', '.set', '#voiceBtn', '.x']) if (!box.querySelector(s)?.getBoundingClientRect().width) out.push(`「爸媽」裡沒有 ${s}`);
+    return out;
+  }));
+  await page.click('#pg .x');
+  if (await page.isVisible('#pg')) bad.push('「爸媽」關不掉');
+  return bad;
+}
 
 // 網站首頁：每個遊戲剛好出現一次、連結都存在；選單和每個分類都一個畫面放得下、可點的目標至少 90px
 async function checkIndex() {
