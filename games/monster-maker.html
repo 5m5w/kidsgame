@@ -93,6 +93,8 @@ body{background:linear-gradient(#5b46b8,#a98bf0)}
 @keyframes dance{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-12px)}}
 .party{flex:1;border-radius:36px;overflow:hidden;background:var(--pic);border:8px solid #fff}
 .party svg{width:100%;height:100%}
+/* 飛過去時只露出卡片上的部位，不要露出整隻小怪獸 */
+.flyer svg{overflow:hidden}
 </style>
 <style>
 /* 音量按鈕（每個遊戲都一樣，改一個就要全部一起改；tests/volume.mjs 會檢查）：右上角小聲、靜音、大聲 */
