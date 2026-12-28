@@ -194,10 +194,40 @@ async function freeze() {
   report('penguin-freeze 停的時候不會動、連點也會停', bad);
 }
 
-const jobs = [sharing, freeze, ...names.map(g => () => restart(g))];
+// 小老鼠走迷宮中班：每一座都走得到門，而且少解開任何一個機關（或沒拿鑰匙）就過不了
+async function locks() {
+  const { page, bad } = await open('mouse-maze', 1180, 820);
+  await page.route('**/mouse-maze.html', async r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: (await (await import('node:fs/promises')).readFile(resolve(root, 'games/mouse-maze.html'), 'utf8')).replace('let G=null', 'globalThis.actIn=s=>eval(s);let G=null') }));
+  for (const [w, h] of [[1180, 820], [820, 1180]]) {
+    await page.setViewportSize({ width: w, height: h }); await page.reload();
+    bad.push(...await page.evaluate(() => {
+      const make = actIn('makeRounds'), out = [];
+      // 走到不能再走為止；skip 是故意不拿的東西
+      const wins = (m, skip) => {
+        const got = new Set(); let seen, n = -1;
+        while (n !== got.size) {
+          n = got.size; seen = [m.s];
+          for (const c of seen) for (const x of m.links[c]) if (!seen.includes(x) && !m.obs.some(o => o.at === x && !got.has(o.item))) seen.push(x);
+          for (const i of [...m.obs.map(o => o.item), m.k]) if (i !== skip && seen.includes(i)) got.add(i);
+        }
+        return got.has(m.k) && seen.includes(m.e);
+      };
+      for (let i = 0; i < 100; i++) make(2).forEach((m, n) => {
+        if (m.obs.length !== [1, 1, 2, 3][n]) out.push(`第 ${n + 1} 題機關數量不對`);
+        if (!wins(m)) out.push(`第 ${n + 1} 題走不到門`);
+        if (m.obs.some(o => wins(m, o.item)) || wins(m, m.k)) out.push(`第 ${n + 1} 題有機關不用解開`);
+      });
+      return out;
+    }));
+  }
+  await page.close();
+  report('mouse-maze 每個機關都要解開才過得去', bad);
+}
+
+const jobs = [sharing, freeze, locks, ...names.map(g => () => restart(g))];
 for (const g of names) for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(g, lv, w, h));
 const only = process.argv[2]; // 只跑一個遊戲：node tests/new-games.mjs mouse-maze
-if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'penguin-freeze') jobs.push(freeze); }
+if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
 const worker = async () => { while (jobs.length) await jobs.shift()().catch(e => report('測試中斷', [e.message.split('\n')[0]])); };
 await Promise.all([worker(), worker(), worker(), worker()]);
 await browser.close();
