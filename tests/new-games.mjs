@@ -135,7 +135,7 @@ async function restart(g) {
     if (await page.isVisible('#game')) bad.push('離開後又跳回遊戲');
   }
   // 靜音、關掉說話、答錯時和中途按「再聽一次」，每個等級都要玩得完
-  await page.click('#voiceBtn'); await page.click('#volMute');
+  await page.click('#pgBtn'); await page.click('#voiceBtn'); await page.click('#pg .x'); await page.click('#volMute');
   for (const lv of [0, 1, 2]) {
     await page.click(`.lv[data-l="${lv}"]`);
     for (let i = 0; i < 600 && !await page.isVisible('#veil'); i++) {

@@ -151,7 +151,7 @@ async function restart(g) {
     await page.click('#homeBtn');
   }
   // 靜音、關掉說話時也能玩完一局
-  await page.click('#voiceBtn');
+  await page.click('#pgBtn'); await page.click('#voiceBtn'); await page.click('#pg .x');
   await page.click('#volMute');
   await page.click('.lv[data-l="0"]');
   for (let i = 0; i < 200 && !await page.isVisible('#veil'); i++) {

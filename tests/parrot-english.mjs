@@ -148,7 +148,7 @@ async function safety() {
     if ((await said(page)).at(-1)?.text !== q) bad.push(b + ' 沒有重唸題目');
   }
   // 關掉說話：中文不唸，英文題目照唸
-  await page.click('#homeBtn'); await page.click('#voiceBtn'); await page.click('.lv[data-l="1"]');
+  await page.click('#homeBtn'); await page.click('#pgBtn'); await page.click('#voiceBtn'); await page.click('#pg .x'); await page.click('.lv[data-l="1"]');
   await said(page); await meetAll(page); await page.clock.runFor(3000);
   const s = await said(page);
   if (s.some(x => x.lang === 'zh-TW')) bad.push('關掉說話還在唸中文');
