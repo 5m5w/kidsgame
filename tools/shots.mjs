@@ -34,6 +34,7 @@ export const SHOTS = {
   'firefly-glow': { shots: [{ l: 0, wait: 2700 }, { l: 1, wait: 3300 }, { l: 2, wait: 3900 }] },
   'hamster-hide': { shots: [{ l: 0, act: click('.spot'), after: 300 }, { l: 1 }, { l: 2 }] },
   'hedgehog-catch': { all: { act: "if(!G.p.f)spawn();G.p.f.t=G.p.ms*.3;G.p.f.e.style.top='42%'", after: 50, wait: 5400 }, shots: [{ l: 0 }, { l: 1, seed: 2 }, { l: 2, seed: 4 }] },
+  'mouse-maze': { shots: [{ l: 0 }, { l: 1 }, { l: 2, act: 'G.round=2;next()' }] },
   'penguin-freeze': { shots: [{ l: 0 }, { l: 1, act: "phase('stop');G.p.at=3;scene()" }, { l: 2, act: "phase('go');G.p.at=3;G.p.peek=true;scene()" }] },
   'giraffe-measure': { shots: [{ l: 0, seed: 11 }, { l: 1, seed: 1 }, { l: 2, act: [1, 2, 3].map(() => click('#more')) }] },
   // 直接擺出這一級的題目：一球、兩球、不同口味疊三球
