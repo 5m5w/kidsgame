@@ -270,7 +270,7 @@ async function measuring() {
       if (Math.max(...widths) - Math.min(...widths) > .01) bad.push('兩邊的積木不一樣大 ' + widths);
     };
     // 在同一個位置連點 8 下，不可以按到下一步的按鈕
-    const mash = async (sel = '#done') => { const b = await page.locator(sel).boundingBox(); for (let i = 0; i < 8; i++) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.clock.runFor(150); } await settle(page); };
+    const mash = async (sel = '#done') => { const b = await page.locator(sel).boundingBox(); for (let i = 0; i < 8; i++) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.clock.runFor(150); } await page.clock.runFor(1500); };
     const following = async n => { for (let i = 0; i < 20 && (await state()).r === n - 1; i++) await page.clock.runFor(500); for (let i = 0; i < 20 && (await state()).r === n && await page.evaluate(() => actIn('G.busy')); i++) await page.clock.runFor(500); bad.push(...await measure(page)); };
     await lay(); await press('#done'); await following(1);
     // 猜錯不算錯
