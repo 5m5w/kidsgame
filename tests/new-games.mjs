@@ -13,9 +13,11 @@ const sizes = [[1180, 820], [1024, 768], [820, 1180]];
 const rounds = { 'squirrel-share': [5, 4, 4], 'monster-maker': [6, 6, 3], 'monkey-moves': [5, 6, 5], 'hamster-hide': [5, 6, 6], 'mouse-maze': [4, 4, 4], 'penguin-freeze': [3, 3, 3],
   'ladybug-dots': [5, 5, 5], 'icecream-bear': [5, 5, 5], 'letter-train': [5, 5, 5], 'panda-puzzle': [4, 3, 3], 'hedgehog-catch': [3, 3, 3], 'kangaroo-safety': [5, 3, 5],
   'frog-jump': [5, 5, 5], 'giraffe-measure': [5, 4, 4], 'hen-story': [5, 4, 5], 'firefly-glow': [5, 4, 4], 'same-sound': [5, 5, 5], 'sheep-metro': [5, 4, 6],
-  'owl-clock': [5, 4, 5], 'word-worm': [5, 5, 4], 'robot-home': [4, 4, 4], 'hippo-seesaw': [5, 5, 5], 'octopus-drum': [4, 3, 4], 'seal-cups': [5, 4, 4] };
+  'owl-clock': [5, 4, 5], 'word-worm': [5, 5, 4], 'robot-home': [4, 4, 4], 'hippo-seesaw': [5, 5, 5], 'octopus-drum': [4, 3, 4], 'seal-cups': [5, 4, 4],
+  'butterfly-wings': [5, 4, 5], 'chick-calendar': [5, 5, 5], 'sloth-weather': [5, 5, 5], 'hippo-opposites': [5, 5, 5], 'zebra-grid': [4, 4, 3],
+  'meerkat-detective': [5, 4, 4], 'chameleon-switch': [5, 6, 8], 'bee-flower': [5, 4, 4], 'cow-tomato': [5, 6, 5], 'koala-doctor': [5, 5, 5] };
 const names = Object.keys(rounds);
-const CHOICES = '.ch:not(.gone), .give, .plate, .spot:not(.used), .cell, #go, .slot[data-i]:not(.full), .col, .fr, .thing:not(.done), button.pad, button.bug, .stn, .drum, .cup:not(.empty)';
+const CHOICES = '.ch:not(.gone):not(.out):not(.done), .give, .plate, .spot:not(.used), .cell, #go, .slot[data-i]:not(.full), .col, .fr, .thing:not(.done), button.pad, button.bug, .stn, .drum, .cup:not(.empty)';
 
 function fakeSpeech() {
   const said = window.said = [];
@@ -29,7 +31,7 @@ function fakeSpeech() {
 const measure = page => page.evaluate(() => {
   document.getAnimations().forEach(a => a.cancel()); // 量靜止時的位置
   const bad = [], seen = [...document.querySelectorAll('#stage button, .rbtn, .lv, .pill')].filter(e => e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden');
-  for (const e of [...seen, ...document.querySelectorAll('.cap, .dots, h1, .home .tip, .book, .card, .hero, .pic, .room, .maze, .basket, .slots, .party, .ch b, .box, .word, .view, .line, .face, .worm, .photo, .saw, .grid, .panel, .prog, .octo, .seal')]) {
+  for (const e of [...seen, ...document.querySelectorAll('.cap, .dots, h1, .home .tip, .book, .card, .hero, .pic, .room, .maze, .basket, .slots, .party, .ch b, .box, .word, .view, .line, .face, .worm, .photo, .saw, .grid, .panel, .prog, .octo, .seal, .bf, .garden, .bush, .hold, .bodyb, .week, .walk')]) {
     const b = e.getBoundingClientRect(), n = e.id || e.className || e.textContent;
     if (!b.width) continue;
     if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) bad.push(n + ' 超出畫面');
@@ -94,7 +96,7 @@ async function play(g, lv, w, h) {
       if (wrong !== null) {
         if (++misses === 1 && await page.$('.hint')) bad.push('第一次答錯就亮出答案');
         await settle(page);
-        if (['monster-maker', 'monkey-moves', 'hamster-hide', 'icecream-bear', 'letter-train', 'same-sound', 'sheep-metro', 'word-worm', ...(lv < 2 ? ['kangaroo-safety', 'owl-clock'] : [])].includes(g) && !/這張?是/.test(await heard(page))) bad.push('答錯時沒有說點的是什麼');
+        if (['monster-maker', 'monkey-moves', 'hamster-hide', 'icecream-bear', 'letter-train', 'same-sound', 'sheep-metro', 'word-worm', 'chick-calendar', 'sloth-weather', 'hippo-opposites', 'chameleon-switch', ...(lv < 2 ? ['kangaroo-safety', 'owl-clock'] : [])].includes(g) && !/這張?是/.test(await heard(page))) bad.push('答錯時沒有說點的是什麼');
       }
       await settle(page);
       if (i % 3 === 0) bad.push(...await measure(page));

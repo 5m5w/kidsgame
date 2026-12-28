@@ -45,4 +45,10 @@ export const SHOTS = {
   'robot-home': { all: { w: 860, h: 700 }, shots: [{ l: 0, seed: 3 }, { l: 1 }, { l: 2 }] },
   'ladybug-dots': { shots: [{ l: 0 }, { l: 1, act: "document.querySelector('#pal').classList.add('open')" }, { l: 2 }] },
   'cat-shop': { shots: [{ l: 0 }, { l: 1 }, { l: 2, act: [click('.coin'), click('.coin')] }] },
+  // 天氣選對了，窗外才會變
+  'sloth-weather': { all: { act: "G.busy=false;choose(G.p,G.p.w,card(G.p.opts.indexOf(G.p.w)))", after: 300 }, shots: [{ l: 0, seed: 2 }, { l: 1, seed: 5 }, { l: 2 }] },
+  'cow-tomato': { shots: [{ l: 0, act: 'G.round=1;next()' }, { l: 1, act: 'G.round=3;next()' }, { l: 2, act: 'G.round=2;next()' }] },
+  'koala-doctor': { shots: [{ l: 0, act: 'G.round=1;next()' }, { l: 1, seed: 3 }, { l: 2, act: 'G.round=0;next()' }] },
+  'chick-calendar': { shots: [{ l: 0 }, { l: 1 }, { l: 2, seed: 4 }] },
+  'chameleon-switch': { shots: [{ l: 0 }, { l: 1 }, { l: 2, act: 'G.round=G.rounds.findIndex(x=>x.rule==="s");next()' }] },
 };
