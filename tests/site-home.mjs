@@ -73,9 +73,9 @@ async function check(g, w, h) {
     await page.click('.site');
     await page.waitForURL(index + '#' + room);
     if (!await page.isVisible('#room-' + room) || !await card.isVisible()) bad.push('沒有回到這個遊戲的分類');
-    // 房子就在同一個位置：剛回來時多點一下，要留在分類
-    await page.click(`#room-${room} .btn[href="#home"]`); await page.waitForTimeout(100);
-    if (!page.url().endsWith('#' + room)) bad.push('連點兩下就跳回網站首頁了');
+    // 房子就在同一個位置：剛回來時一直連點，要留在分類
+    for (let i = 0; i < 5; i++) { await page.click(`#room-${room} .btn[href="#home"]`); await page.waitForTimeout(200); }
+    if (!page.url().endsWith('#' + room)) bad.push('連點就跳回網站首頁了');
     await page.waitForTimeout(700);
     await page.click(`#room-${room} .btn[href="#home"]`);
     await page.waitForSelector('#home', { timeout: 2000 }).catch(() => bad.push('從分類回不了網站首頁'));
