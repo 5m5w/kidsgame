@@ -1,0 +1,37 @@
+# 把網站首頁和遊戲放上 GitHub Pages。
+# 只能手動執行（Actions → 放上網站 → Run workflow），合併程式不會自動更新網站。
+# 第一次使用前，要先在 Settings → Pages 把 Source 改成「GitHub Actions」。
+name: 放上網站
+
+on:
+  workflow_dispatch:
+    inputs:
+      public:
+        description: 讓 Google 等搜尋引擎可以收錄（不勾就是不收錄）
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: node tools/site.mjs ${{ inputs.public && '--public' || '' }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

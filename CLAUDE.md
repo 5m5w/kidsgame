@@ -138,4 +138,10 @@
 
 ## 上架計畫
 
-之後放到 Cloudflare Pages（免費），每個遊戲一個網址，頁面要補上給 Google 看的說明文字、標題和 sitemap。
+先放 GitHub Pages（使用者 2026-12-28 決定），之後再考慮 Cloudflare Pages。
+
+- `node tools/site.mjs` 把網站首頁和遊戲放進 `_site/`，每頁加上 noindex（請搜尋引擎不要收錄）；正式公開時加 `--public`。不要把 noindex 寫進遊戲檔。
+- `.github/workflows/pages.yml` 只能手動執行，合併程式不會自動更新網站。沒有使用者同意不可以執行。
+- 網址會在 `/kidsgame/` 底下，連結一律用相對路徑。
+
+正式公開前，每個遊戲一個網址，頁面要補上給 Google 看的說明文字、標題和 sitemap。
