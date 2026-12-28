@@ -14,7 +14,7 @@ const rounds = { 'squirrel-share': [5, 4, 4], 'monster-maker': [6, 6, 3], 'monke
   'ladybug-dots': [5, 5, 5], 'icecream-bear': [5, 5, 5], 'letter-train': [5, 5, 5], 'panda-puzzle': [4, 3, 3], 'hedgehog-catch': [3, 3, 3], 'kangaroo-safety': [5, 3, 5],
   'frog-jump': [5, 5, 5], 'giraffe-measure': [5, 4, 4], 'hen-story': [5, 4, 5], 'firefly-glow': [5, 4, 4], 'same-sound': [5, 5, 5], 'sheep-metro': [5, 4, 5],
   'owl-clock': [5, 4, 5], 'word-worm': [5, 5, 4], 'robot-home': [4, 4, 4], 'hippo-seesaw': [5, 5, 5], 'octopus-drum': [4, 3, 4], 'seal-cups': [5, 4, 4],
-  'butterfly-wings': [5, 4, 5], 'chick-calendar': [5, 5, 5], 'sloth-weather': [5, 5, 4], 'hippo-opposites': [5, 5, 5], 'zebra-grid': [4, 4, 3],
+  'butterfly-wings': [5, 4, 4], 'chick-calendar': [5, 5, 5], 'sloth-weather': [5, 5, 4], 'hippo-opposites': [5, 5, 5], 'zebra-grid': [4, 4, 3],
   'meerkat-detective': [5, 4, 4], 'chameleon-switch': [5, 6, 8], 'bee-flower': [5, 4, 4], 'cow-tomato': [5, 6, 4], 'koala-doctor': [5, 5, 5] };
 const names = Object.keys(rounds);
 const CHOICES = '.ch:not(.gone):not(.out):not(.done), .give, .plate, .spot:not(.used), .cell, #go, .slot[data-i]:not(.full), .col, .fr, .thing:not(.done), button.pad, button.bug, .stn, .drum, .cup:not(.empty)';
@@ -190,7 +190,7 @@ async function freeze() {
     await page.click(`.lv[data-l="${lv}"]`); await page.clock.runFor(700);
     let stops = 0, was = await now(), t = 0;
     for (; t < 120000 && was[2] < 3; t += gap) {
-      await page.evaluate(() => document.querySelector('#go')?.click());
+      await page.evaluate(i => { document.querySelector('#go')?.click(); const a = document.querySelectorAll('.acts .give'); a[i % a.length]?.click(); }, t / gap); // 中班還有動作和跳的按鈕
       const mid = await now();
       if (was[0] && mid[0] && mid[1] !== was[1]) bad.push('停的時候還會動');
       await page.clock.runFor(gap);

@@ -29,7 +29,7 @@ export const SHOTS = {
   'street-safety': { all: { w: 700, h: 640, clip: '#stage' }, shots: [
     { l: 0, act: ["G.rounds[0]='sig';G.handTaught=true;signalRound(false);document.querySelector('[data-a=hand]')?.click()"], after: 2500, clip: '.scene', crop: [.2, 0, .7] },
     { l: 1, h: 780, act: ["G.rounds[0]='look';lookRound()"] },
-    { l: 2, h: 900, clip: '#steps', act: ["G.rounds[0]='order';orderRound()"] }] },
+    { l: 2, clip: '.scene', seed: 3, act: ["G.rounds[0]='spot';spotRound()"] }] },
   'dog-dress': { all: { seed: 9 } },
   'firefly-glow': { shots: [{ l: 0, wait: 2700 }, { l: 1, wait: 3300 }, { l: 2, wait: 3900 }] },
   'hamster-hide': { shots: [{ l: 0, act: click('.spot'), after: 300 }, { l: 1 }, { l: 2 }] },
