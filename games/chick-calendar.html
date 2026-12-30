@@ -476,7 +476,7 @@ function fillDay(p,c){
   G.busy=true;pop();clearHint();c.classList.add('gone');const e=$('.dy.miss');
   fly(c,e,c.innerHTML,()=>{
     e.classList.remove('miss');e.querySelector('b').textContent=W[i];ding();
-    win([`對了，是${wk(i)}！`,200,...W.flatMap((_,k)=>[()=>lit(k),wk(k)+'。'])],`對了，是${wk(i)}！`);
+    lit(i);win(`對了，是${wk(i)}！`);
   });
 }
 function hopDay(p,c){
