@@ -36,7 +36,10 @@ export const SHOTS = {
   'hedgehog-catch': { all: { act: "if(!G.p.f)spawn();G.p.f.t=G.p.ms*.3;G.p.f.e.style.top='42%'", after: 50, wait: 5400 }, shots: [{ l: 0 }, { l: 1, seed: 2 }, { l: 2, seed: 4 }] },
   'mouse-maze': { shots: [{ l: 0 }, { l: 1 }, { l: 2, act: 'G.round=2;next()' }] },
   'penguin-freeze': { shots: [{ l: 0 }, { l: 1, act: "phase('stop');G.p.at=3;scene()" }, { l: 2, act: "phase('go');G.p.at=3;G.p.peek=true;scene()" }] },
-  'giraffe-measure': { shots: [{ l: 0, seed: 11 }, { l: 1, seed: 1 }, { l: 2, seed: 4, act: ['G.round=2;next()', 'G.p.it.forEach((o,i)=>o.put=i?2:o.n);G.p.a=1;paintStep(G.p)'] }] },
+  // 太短，撲通掉進水裡；兩條河；起霧了要用數的
+  'giraffe-measure': { shots: [
+    { l: 0, wait: 900, seed: 3, act: "{const p=G.p,a=p.pals[0];hush();p.on=[{n:p.tray.find(n=>n<p.rv[0]),x:p.rx[0],y:0,r:22}];p.res=true;a.m='ha';a.x=p.rx[0]+p.rv[0]-1;a.y=DIP;p.dx=a.x;p.drops=.4;p.hd={x:a.x+.2,y:-1};pose()}", after: 50 },
+    { l: 1, wait: 900, act: 'hush();G.round=2;next()' }, { l: 2, wait: 900, act: 'hush();G.round=3;next()' }] },
   // 直接擺出這一級的題目：一球、兩球、不同口味疊三球
   'icecream-bear': { shots: [
     { l: 0, act: "{const w=G.p.meet;G.p={want:[w[0]],opts:[w[0],w[1]]};render(G.p);layout();G.p.got=[w[0]];paint(true,'happy')}" },
