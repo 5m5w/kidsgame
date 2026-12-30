@@ -12,7 +12,9 @@ const MAX_RUNS = 80;
 
 // 在遊戲載入前執行（瀏覽器裡）
 function instrument(SPEED) {
-  const native = { set: setTimeout.bind(window), clear: clearTimeout.bind(window), raf: requestAnimationFrame.bind(window), caf: cancelAnimationFrame.bind(window), micro: queueMicrotask.bind(window) };
+  const native = { set: setTimeout.bind(window), clear: clearTimeout.bind(window), raf: requestAnimationFrame.bind(window), caf: cancelAnimationFrame.bind(window), micro: queueMicrotask.bind(window), now: performance.now.bind(performance) };
+  // 用 requestAnimationFrame 做的動畫看的是時間，所以時鐘也一起加速
+  performance.now = () => native.now() * SPEED;
   // 固定亂數，每次測試出的題目都一樣
   let seed = 20260101;
   Math.random = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -71,7 +73,7 @@ function instrument(SPEED) {
   window.clearTimeout = id => { T.pending.delete(timers.get(id)); timers.delete(id); native.clear(id); };
   const frames = new Map();
   window.requestAnimationFrame = fn => {
-    const c = track(), id = native.raf(t => { frames.delete(id); run(c, fn, window, [t]); });
+    const c = track(), id = native.raf(t => { frames.delete(id); run(c, fn, window, [t * SPEED]); });
     frames.set(id, c);
     return id;
   };
@@ -189,27 +191,27 @@ async function playRound({ level, tested, limit }) {
   const seen = new Set(tested);
   T.sites.length = 0;
   open();
-  const until = performance.now() + limit;
+  const until = T.native.now() + limit;
   let next = 0;
-  while (performance.now() < until) {
+  while (T.native.now() < until) {
     const site = T.sites.find(s => !seen.has(s));
     if (site) {
       const leave = () => { T.epoch++; T.restarted = true; };
       if (one('#homeBtn')) { one('#homeBtn').click(); leave(); }
       else {                 // 泡泡啵啵啵：要按住才會回首頁
         one('#holdBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
-        while (one('#home').hidden) { if (performance.now() > until) return { stuck: '按住回首頁沒有反應' }; await sleep(2); }
+        while (one('#home').hidden) { if (T.native.now() > until) return { stuck: '按住回首頁沒有反應' }; await sleep(2); }
         leave();
       }
       one('#veil').hidden = true;
       open();
-      const drained = performance.now() + 15000;
-      while ([...T.pending].some(c => c.epoch < T.epoch) && performance.now() < drained) await sleep(5);
+      const drained = T.native.now() + 15000;
+      while ([...T.pending].some(c => c.epoch < T.epoch) && T.native.now() < drained) await sleep(5);
       await sleep(30);
       return { site, problems: T.problems };
     }
     if (!one('#veil').hidden) return { finished: true, problems: T.problems };
-    if (performance.now() > next) { window.__playOnce(); next = performance.now() + 40; }
+    if (T.native.now() > next) { window.__playOnce(); next = T.native.now() + 40; }
     await sleep(5);
   }
   return { stuck: '沒辦法玩到結束卡片' };
