@@ -196,7 +196,7 @@ async function playRound({ level, tested, limit }) {
     if (site) {
       const leave = () => { T.epoch++; T.restarted = true; };
       if (one('#homeBtn')) { one('#homeBtn').click(); leave(); }
-      else {                 // 小手指點點樂：要按住才會回首頁
+      else {                 // 泡泡啵啵啵：要按住才會回首頁
         one('#holdBtn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
         while (one('#home').hidden) { if (performance.now() > until) return { stuck: '按住回首頁沒有反應' }; await sleep(2); }
         leave();

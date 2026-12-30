@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>小手指點點樂</title>
+<title>泡泡啵啵啵</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* VOICE occasion: a first tablet toy for toddlers about 1.5 to 3 years old, with a grown-up beside them
@@ -188,7 +188,7 @@ svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;o
 </head>
 <body>
 <section class="screen home" id="home">
-  <h1>小手指點點樂</h1>
+  <h1>泡泡啵啵啵</h1>
   <div class="modes" id="modes"></div>
   <div class="opts" id="opts"></div>
   <div class="set"><label class="sl">說話的聲音<select id="vsel"></select></label><button class="sb" id="pitchBtn"></button><button class="sb" id="voiceBtn"></button><button class="sb" id="sfxBtn"></button></div>
@@ -260,7 +260,7 @@ const COL=[{k:'red',n:'紅色',c:'#ff4d5e'},{k:'yellow',n:'黃色',c:'#ffc21f'},
 const SHN={circle:'圓形',square:'方形',triangle:'三角形',star:'星星',heart:'愛心'};
 const SHK=Object.keys(SHN);
 const PENTA=[523,587,659,784,880,1047,1175,1319];
-const MODES=[{id:'pop',n:'泡泡點點',d:'點一點，啵！',c:'#ff8a3d'},{id:'match',n:'找一樣的',d:'配對',c:'#2fae5a'},{id:'link',n:'連連看',d:'手指畫一條線',c:'#2f7ff0'},{id:'catch',n:'抓抓看',d:'躲貓貓反應',c:'#8a4fff'}];
+const MODES=[{id:'pop',n:'戳泡泡',d:'點一點，啵！',c:'#ff8a3d'},{id:'match',n:'找一樣的',d:'配對',c:'#2fae5a'},{id:'link',n:'連連看',d:'手指畫一條線',c:'#2f7ff0'},{id:'catch',n:'抓抓看',d:'躲貓貓反應',c:'#8a4fff'}];
 const TOTAL={pop:10,match:6,link:4,catch:10};
 
 /* storage, sound, voice */
@@ -424,7 +424,7 @@ function finish(){
   $('#playAgain').onclick=()=>{$('#veil').hidden=true;start(G.mode)};
   $('#toHome').onclick=()=>{$('#veil').hidden=true;goHome()};
 }
-renderHome();setupSettings('你好！我們來玩點點樂。');
+renderHome();setupSettings('你好！我們來玩泡泡啵啵啵。');
 window.claude?.hot?.snapshot?.(()=>({}));
 }
 </script>
