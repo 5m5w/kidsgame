@@ -166,7 +166,7 @@ async function checkIndex() {
       await page.waitForTimeout(650);
     }
     // 連點兩下拱門：要停在分類裡，不能直接跳進遊戲或別的分類
-    for (const id of ['math', 'english', 'logic', 'action', 'life']) {
+    for (const id of ['math', 'english', 'logic', 'action', 'life', 'music']) {
       await page.goto(pathToFileURL(resolve(root, 'index.html')).href);
       const b = await page.locator(`.arch[href="#${id}"] .pal`).boundingBox();
       const x = b.x + b.width / 2, y = b.y + b.height / 2;

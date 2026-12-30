@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>今天玩什麼？幼兒益智遊戲</title>
-<meta name="description" content="給 1 歲半到 5 歲以上幼兒的益智小遊戲，分成數學、英文、邏輯、反應、生活應用。全程語音說明，點一下就能玩。">
+<meta name="description" content="給 1 歲半到 5 歲以上幼兒的益智小遊戲，分成數學、英文、邏輯、反應、生活應用、音樂。全程語音說明，點一下就能玩。">
 <!--
   新增遊戲：在對應的 <section class="room"> 裡加一個 <a class="game">，並把外層的 n2／n3 改成遊戲數量（一類最多 10 個）。
-  超過 6 個時不用數字：外層 <section> 加上 big，動物搬到標題旁邊；8 個以內 games 加 s8（橫向 4×2），9 到 10 個不加（橫向 5×2）。
+  超過 6 個時不用數字：外層 <section> 加上 big，動物搬到標題旁邊；8 個以內 games 加 s8（橫向 4×2），9 個加 s9，10 個不加（橫向 5×2）。
   新增分類：複製一個 <a class="arch"> 和一個 <section class="room">，換掉名稱和兩個顏色（--c 主色、--d 深色）。
   圖案都放在檔案最下面的 <symbol> 裡，用 <use href="#名稱"> 取用。
 -->
@@ -28,21 +28,22 @@ header{display:flex;align-items:center;gap:14px;position:relative;z-index:3;padd
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(35,35,80,.18)}
 .btn .off,.mute .btn .on{display:none}.mute .btn .off{display:block}
 
-/* 選單：天空下的五座彩色拱門 */
+/* 選單：天空下的六座彩色拱門 */
 #home{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
 #home h1{flex:1;font-size:clamp(34px,5.4vw,62px)}
 .cloud{position:absolute;width:24vw;height:7vw;border-radius:9vw;background:#fff;opacity:.85}
 .cloud::before{content:"";position:absolute;left:22%;bottom:35%;width:46%;aspect-ratio:1;border-radius:50%;background:inherit}
 .c1{left:-7vw;top:17vh}.c2{right:16vw;top:3vh}
-main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:8px}
 .arch{position:relative;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding-top:clamp(34px,6.5vh,64px);background:var(--c);border-radius:50% 50% 0 0/16vw 16vw 0 0}
-.arch:nth-child(1),.arch:nth-child(5){margin-top:9vh}
-.arch:nth-child(2),.arch:nth-child(4){margin-top:4vh}
+.arch:nth-child(1),.arch:nth-child(6){margin-top:9vh}
+.arch:nth-child(2),.arch:nth-child(5){margin-top:4vh}
 .sym{flex:none;width:80%;aspect-ratio:18/7}
 .arch b{margin:1.6vh 0 1.4vh;padding:.16em .6em;border-radius:99px;background:#fff;font-size:22px;font-weight:900;white-space:nowrap}
 .pal{flex:1;min-height:0;width:96%}
 .arch .pal{margin-bottom:6vh}
 .arch[href="#action"] .pal,.arch[href="#life"] .pal{margin-bottom:11vh}
+.arch[href="#music"] .pal{margin-bottom:10vh}
 .hill{position:absolute;left:-25%;right:-25%;bottom:-6vh;height:19vh;border-radius:50% 50% 0 0;background:var(--d)}
 .arch:active .pal,.game:active .art{transform:scale(1.06)}
 
@@ -84,6 +85,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1f
 .big h2 svg{flex:none;width:84px;height:84px}
 .big .games{align-self:stretch;gap:14px;padding:14px 20px 22px;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
 .big .s8{grid-template-columns:repeat(4,minmax(0,1fr))}
+.big .s9{grid-template-columns:repeat(10,minmax(0,1fr))}.big .s9 .game{grid-column:span 2}.big .s9 .game:nth-child(6){grid-column:2/span 2} /* 第二排四張放中間 */
 .big .game{gap:0;padding:7px 7px 9px;border-radius:28px}
 .big .art{flex:1;min-height:0;height:auto}
 .big .art svg{max-height:none}
@@ -103,14 +105,12 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1f
 @keyframes hop{to{transform:translateY(-14px)}}
 
 @media(orientation:portrait){
-  main{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
-  .arch{padding-top:3.4vh}
-  .arch{grid-column:span 2;border-radius:50% 50% 0 0/14vw 14vw 0 0}
+  main{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
+  .arch{padding-top:3.4vh;border-radius:50% 50% 0 0/14vw 14vw 0 0}
   .arch:nth-child(1),.arch:nth-child(3){margin-top:5vh}.arch:nth-child(2){margin-top:0}
   .arch:nth-child(-n+3) .pal{margin-bottom:calc(8vw + 4vh)}
   .arch:nth-child(-n+3) .hill{height:calc(12vw + 8vh)}
-  .arch:nth-child(n+4){grid-column:span 3;margin-top:-14vw;z-index:2}
-  .arch:nth-child(n+4) .sym{width:46%}
+  .arch:nth-child(n+4){margin-top:-14vw;z-index:2}
   .room{grid-template:auto 27vh minmax(0,1fr)/minmax(0,1fr)}
   .friend{padding:2vh 0 0}
   .games,.soon{align-self:start;padding:0 24px}
@@ -125,6 +125,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1f
   .room.big{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
   .big .games{align-self:stretch;gap:14px;padding:14px 20px 22px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
   .big .s8{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .big .s9{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.big .s9 .game,.big .s9 .game:nth-child(6){grid-column:auto}
   .big .game:nth-child(10):last-child{grid-column:2} /* 最後一排只有一張，放中間 */
   .big .game b{font-size:21px}
   .others{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -152,6 +153,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1f
   .big .a-croc-numbers svg:first-child{width:94%!important}
   .big .a-rainbow-beads,.big .a-bunny-tidy{flex-wrap:wrap;align-content:center}
   .big :is(.a-rainbow-beads,.a-bunny-tidy) svg{flex:none;width:46%;height:47%}
+  #room-music .art{flex-direction:column;height:clamp(200px,44vh,370px);gap:10px}#room-music .art svg{width:100%;height:auto;min-height:0;max-height:none} /* 三張卡片又高又窄，兩張圖改成上下排 */
   .big .a-memory-cards svg{width:44%;height:auto;max-height:92%}
   .big .a-hippo-seesaw svg{transform:scale(1.05)}
   .big .a-robot-home svg:last-child,.big .a-seal-cups svg:first-child,.big .a-chameleon-switch svg:first-child,.big .a-letter-train svg:first-child{width:70%!important}
@@ -173,6 +175,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1f
     <a class="arch" href="#logic" data-say="邏輯" style="--c:#34bf6e;--d:#1f9d54"><svg class="sym" aria-hidden="true"><use href="#s-logic"/></svg><b>邏輯</b><svg class="pal" aria-hidden="true"><use href="#bunny"/></svg><i class="hill"></i></a>
     <a class="arch" href="#action" data-say="反應" style="--c:#2f9bf5;--d:#1a7bd0"><svg class="sym" aria-hidden="true"><use href="#s-action"/></svg><b>反應</b><svg class="pal" aria-hidden="true"><use href="#frog"/></svg><i class="hill"></i></a>
     <a class="arch" href="#life" data-say="生活應用" style="--c:#9b6bf0;--d:#7c49d6"><svg class="sym" aria-hidden="true"><use href="#s-life"/></svg><b>生活應用</b><svg class="pal" aria-hidden="true"><use href="#elephant"/></svg><i class="hill"></i></a>
+    <a class="arch" href="#music" data-say="音樂" style="--c:#ff6fae;--d:#e0488c"><svg class="sym" aria-hidden="true"><use href="#s-music"/></svg><b>音樂</b><svg class="pal" aria-hidden="true"><use href="#lionband"/></svg><i class="hill"></i></a>
   </main>
 </div>
 <section class="room big" id="room-math" data-name="數學" style="--c:#ff6b4a;--d:#e24f30" hidden>
@@ -225,14 +228,13 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1f
 </section>
 <section class="room big" id="room-action" data-name="反應" style="--c:#2f9bf5;--d:#1a7bd0" hidden>
   <header><a class="btn" href="#home" aria-label="回到選單"><svg aria-hidden="true"><use href="#i-home"/></svg></a><h2 tabindex="-1"><svg aria-hidden="true"><use href="#frog"/></svg>反應</h2><button class="btn listen" type="button" aria-label="聽一聽"><svg aria-hidden="true"><use href="#i-ear"/></svg></button></header>
-  <div class="games">
+  <div class="games s9">
     <a class="game" href="games/tiny-tap.html" data-say="泡泡啵啵啵"><span class="art a-tiny-tap"><svg aria-hidden="true"><use href="#bubble"/></svg><svg aria-hidden="true"><use href="#star"/></svg></span><b>泡泡啵啵啵</b><small>點一點、連連看・1 歲半–3 歲</small></a>
     <a class="game" href="games/guess-sound.html" data-say="猜猜誰在叫？"><span class="art a-guess-sound"><svg aria-hidden="true"><use href="#i-ear"/></svg><svg aria-hidden="true"><use href="#dog"/></svg></span><b>猜猜誰在叫？</b><small>聽聲音・2–5 歲</small></a>
     <a class="game" href="games/hide-and-seek.html" data-say="誰躲起來了？"><span class="art a-hide-and-seek"><svg aria-hidden="true"><use href="#lion"/></svg><svg aria-hidden="true"><use href="#bush"/></svg></span><b>誰躲起來了？</b><small>觀察、記憶・2–5 歲</small></a>
     <a class="game" href="games/penguin-freeze.html" data-say="企鵝一二三木頭人"><span class="art a-penguin-freeze"><svg aria-hidden="true"><use href="#freeze"/></svg><svg aria-hidden="true"><use href="#icebear"/></svg></span><b>企鵝一二三木頭人</b><small>該停就停・2–5 歲</small></a>
     <a class="game" href="games/hedgehog-catch.html" data-say="刺蝟接果子"><span class="art a-hedgehog-catch"><svg aria-hidden="true"><use href="#hedgehog"/></svg><svg aria-hidden="true"><use href="#apple"/></svg></span><b>刺蝟接果子</b><small>眼明手快・2–5 歲</small></a>
     <a class="game" href="games/firefly-glow.html" data-say="螢火蟲亮亮"><span class="art a-firefly-glow"><svg aria-hidden="true"><use href="#firefly"/></svg></span><b>螢火蟲亮亮</b><small>記住誰亮了・2–5 歲</small></a>
-    <a class="game" href="games/octopus-drum.html" data-say="章魚打鼓"><span class="art a-octopus-drum"><svg aria-hidden="true"><use href="#octopus"/></svg><svg aria-hidden="true"><use href="#drum"/></svg></span><b>章魚打鼓</b><small>跟著節奏敲・2–5 歲</small></a>
     <a class="game" href="games/seal-cups.html" data-say="海豹的杯子"><span class="art a-seal-cups"><svg aria-hidden="true"><use href="#seal"/></svg><svg aria-hidden="true"><use href="#cup1"/></svg></span><b>海豹的杯子</b><small>眼睛跟著球・2–5 歲</small></a>
     <a class="game" href="games/chameleon-switch.html" data-say="變色龍換規則"><span class="art a-chameleon-switch"><svg aria-hidden="true"><use href="#chamgreen"/></svg><svg aria-hidden="true"><use href="#chamred"/></svg></span><b>變色龍換規則</b><small>看顏色、看形狀・2–5 歲</small></a>
     <a class="game" href="games/bee-flower.html" data-say="蜜蜂找花"><span class="art a-bee-flower"><svg aria-hidden="true"><use href="#bee"/></svg><svg aria-hidden="true"><use href="#pinkflower"/></svg></span><b>蜜蜂找花</b><small>找出一樣的・2–5 歲</small></a>
@@ -252,6 +254,16 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1f
     <a class="game" href="games/sheep-metro.html" data-say="小羊搭捷運"><span class="art a-sheep-metro"><svg aria-hidden="true"><use href="#lamb"/></svg><svg aria-hidden="true"><use href="#metro"/></svg></span><b>小羊搭捷運</b><small>搭車、數站、讓座・2–5 歲</small></a>
     <a class="game" href="games/cow-tomato.html" data-say="小牛種番茄"><span class="art a-cow-tomato"><svg aria-hidden="true"><use href="#cowhat"/></svg><svg aria-hidden="true"><use href="#tomato"/></svg></span><b>小牛種番茄</b><small>照顧植物・2–5 歲</small></a>
     <a class="game" href="games/koala-doctor.html" data-say="無尾熊看醫生"><span class="art a-koala-doctor"><svg aria-hidden="true"><use href="#koala"/></svg><svg aria-hidden="true"><use href="#stetho"/></svg></span><b>無尾熊看醫生</b><small>看醫生不害怕・2–5 歲</small></a>
+  </div>
+  <i class="hill"></i>
+</section>
+<section class="room" id="room-music" data-name="音樂" style="--c:#ff6fae;--d:#e0488c" hidden>
+  <header><a class="btn" href="#home" aria-label="回到選單"><svg aria-hidden="true"><use href="#i-home"/></svg></a><h2 tabindex="-1">音樂</h2><button class="btn listen" type="button" aria-label="聽一聽"><svg aria-hidden="true"><use href="#i-ear"/></svg></button></header>
+  <div class="friend"><svg class="pal" aria-hidden="true"><use href="#lionband"/></svg></div>
+  <div class="games n3">
+    <a class="game" href="games/pig-xylophone.html" data-say="小豬敲木琴"><span class="art a-pig-xylophone"><svg aria-hidden="true"><use href="#pigband"/></svg><svg aria-hidden="true"><use href="#xylo"/></svg></span><b>小豬敲木琴</b><small>高低音、敲一首歌<br>2–5 歲</small></a>
+    <a class="game" href="games/octopus-drum.html" data-say="章魚打鼓"><span class="art a-octopus-drum"><svg aria-hidden="true"><use href="#octopus"/></svg><svg aria-hidden="true"><use href="#drum"/></svg></span><b>章魚打鼓</b><small>跟著節奏敲<br>2–5 歲</small></a>
+    <a class="game" href="games/lion-band.html" data-say="獅子樂隊"><span class="art a-lion-band"><svg aria-hidden="true"><use href="#lionband"/></svg><svg aria-hidden="true"><use href="#horn"/></svg></span><b>獅子樂隊</b><small>聽樂器、大聲小聲<br>2–5 歲</small></a>
   </div>
   <i class="hill"></i>
 </section>
@@ -357,6 +369,11 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1f
 <symbol id="tomato" viewBox="6 8 88 88"><circle cx="50" cy="56" r="38" fill="#ee4238"/><ellipse cx="34" cy="42" rx="9" ry="6" fill="#fff" opacity=".55" transform="rotate(-35 34 42)"/><path d="M50 24L58 12L60 24L76 20L64 32L70 44L52 34L38 46L38 32L24 24L42 24Z" fill="#3f9a4a"/><path d="M36 58Q41 52 46 58M56 58Q61 52 66 58" stroke="#33261f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 70Q51 78 60 70" stroke="#33261f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="koala" viewBox="0 14 200 186"><path d="M30 200Q26 124 66 114H134Q174 124 170 200Z" fill="#fff" stroke="#c4d6dc" stroke-width="4"/><path d="M82 114L100 142L118 114" fill="#8fd3cf" stroke="#c4d6dc" stroke-width="3"/><path d="M72 116Q66 158 92 160M128 116Q134 146 126 160" stroke="#33506a" stroke-width="6" fill="none"/><circle cx="96" cy="162" r="9" fill="#8a96a3" stroke="#33506a" stroke-width="4"/><circle cx="38" cy="52" r="30" fill="#8d9aa8"/><circle cx="162" cy="52" r="30" fill="#8d9aa8"/><circle cx="38" cy="54" r="18" fill="#ffd3dc"/><circle cx="162" cy="54" r="18" fill="#ffd3dc"/><ellipse cx="100" cy="74" rx="58" ry="52" fill="#a7b4c1"/><path d="M68 66Q76 56 84 66M116 66Q124 56 132 66" stroke="#22223a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="100" cy="82" rx="14" ry="20" fill="#3b3b4a"/><ellipse cx="96" cy="72" rx="4" ry="6" fill="#fff" opacity=".4"/><path d="M84 108Q100 118 116 108" stroke="#22223a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="62" cy="88" rx="8" ry="5" fill="#ffb3c0"/><ellipse cx="138" cy="88" rx="8" ry="5" fill="#ffb3c0"/></symbol>
 <symbol id="stetho" viewBox="0 0 120 120"><path d="M28 12Q20 58 50 62Q80 58 72 12" stroke="#33506a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M50 62V80Q52 108 76 104Q96 100 94 78" stroke="#33506a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="94" cy="66" r="17" fill="#c9d4de" stroke="#33506a" stroke-width="6"/><circle cx="94" cy="66" r="7" fill="#fff"/><circle cx="28" cy="12" r="6" fill="#e8762e"/><circle cx="72" cy="12" r="6" fill="#e8762e"/></symbol>
+<symbol id="s-music" viewBox="0 0 180 70"><g fill="#fff"><ellipse cx="24" cy="54" rx="13" ry="10" transform="rotate(-18 24 54)"/><path d="M30 52V8H37Q40 22 52 28Q54 36 50 42Q46 32 37 30V52Z"/><ellipse cx="76" cy="58" rx="13" ry="10" transform="rotate(-18 76 58)"/><ellipse cx="112" cy="50" rx="13" ry="10" transform="rotate(-18 112 50)"/><path d="M82 56V12L125 3V48H118V20L89 26V56Z"/><ellipse cx="150" cy="54" rx="13" ry="10" transform="rotate(-18 150 54)"/><path d="M156 52V10H163V52Z"/></g></symbol>
+<symbol id="pigband" viewBox="10 -2 280 186" preserveAspectRatio="xMidYMax meet"><ellipse cx="150" cy="176" rx="72" ry="58" fill="#5aa9e6"/><path d="M98 34L88 2L130 18ZM202 34L212 2L170 18Z" fill="#ff9dbb" stroke="#f07fa3" stroke-width="4" stroke-linejoin="round"/><ellipse cx="150" cy="72" rx="68" ry="60" fill="#ffb3cb"/><path d="M108 62Q119 48 130 62M170 62Q181 48 192 62" stroke="#22223a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="150" cy="86" rx="27" ry="19" fill="#ff8fb0"/><ellipse cx="141" cy="86" rx="5" ry="7" fill="#c2527a"/><ellipse cx="159" cy="86" rx="5" ry="7" fill="#c2527a"/><path d="M134 113Q150 126 166 113" stroke="#22223a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="98" cy="86" r="10" fill="#ff93b3" opacity=".7"/><circle cx="202" cy="86" r="10" fill="#ff93b3" opacity=".7"/><g><path d="M98 146L58 156" stroke="#ffb3cb" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 158L26 122" stroke="#a8703a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="119" r="13" fill="#e8483e"/></g><g><path d="M202 146L242 156" stroke="#ffb3cb" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M240 158L274 122" stroke="#a8703a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="276" cy="119" r="13" fill="#2f7fd8"/></g></symbol>
+<symbol id="xylo" viewBox="-4 4 204 132" preserveAspectRatio="xMidYMax meet"><rect x="0" y="40" width="196" height="10" rx="5" fill="#8a5a34"/><rect x="0" y="92" width="196" height="10" rx="5" fill="#8a5a34"/><rect x="4" y="10" width="27" height="120" rx="9" fill="#e8483e"/><circle cx="17.5" cy="24" r="4" fill="#fff"/><circle cx="17.5" cy="116" r="4" fill="#fff"/><rect x="36" y="17" width="27" height="106" rx="9" fill="#f28a1e"/><circle cx="49.5" cy="31" r="4" fill="#fff"/><circle cx="49.5" cy="109" r="4" fill="#fff"/><rect x="68" y="24" width="27" height="92" rx="9" fill="#f7cb22"/><circle cx="81.5" cy="38" r="4" fill="#fff"/><circle cx="81.5" cy="102" r="4" fill="#fff"/><rect x="100" y="31" width="27" height="78" rx="9" fill="#3aa655"/><circle cx="113.5" cy="45" r="4" fill="#fff"/><circle cx="113.5" cy="95" r="4" fill="#fff"/><rect x="132" y="38" width="27" height="64" rx="9" fill="#2f7fd8"/><circle cx="145.5" cy="52" r="4" fill="#fff"/><circle cx="145.5" cy="88" r="4" fill="#fff"/><rect x="164" y="45" width="27" height="50" rx="9" fill="#8a5fd6"/><circle cx="177.5" cy="59" r="4" fill="#fff"/><circle cx="177.5" cy="81" r="4" fill="#fff"/></symbol>
+<symbol id="lionband" viewBox="16 0 206 216" preserveAspectRatio="xMidYMax meet"><path d="M62 214Q56 146 110 146T158 214Z" fill="#3a3a4e"/><path d="M92 148L110 176L128 148Z" fill="#fff"/><path d="M110 160L92 150V172ZM110 160L128 150V172Z" fill="#e8483e"/><circle cx="170.0" cy="84.0" r="19" fill="#d9822b"/><circle cx="162.0" cy="114.0" r="19" fill="#d9822b"/><circle cx="140.0" cy="136.0" r="19" fill="#d9822b"/><circle cx="110.0" cy="144.0" r="19" fill="#d9822b"/><circle cx="80.0" cy="136.0" r="19" fill="#d9822b"/><circle cx="58.0" cy="114.0" r="19" fill="#d9822b"/><circle cx="50.0" cy="84.0" r="19" fill="#d9822b"/><circle cx="58.0" cy="54.0" r="19" fill="#d9822b"/><circle cx="80.0" cy="32.0" r="19" fill="#d9822b"/><circle cx="110.0" cy="24.0" r="19" fill="#d9822b"/><circle cx="140.0" cy="32.0" r="19" fill="#d9822b"/><circle cx="162.0" cy="54.0" r="19" fill="#d9822b"/><circle cx="110" cy="84" r="58" fill="#d9822b"/><circle cx="110" cy="88" r="44" fill="#ffc65c"/><path d="M82 80Q91 68 100 80M120 80Q129 68 138 80" stroke="#22223a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="110" cy="106" rx="19" ry="14" fill="#ffe0a3"/><path d="M101 97H119L110 106Z" fill="#7a4a24"/><path d="M98 111Q104 118 110 111Q116 118 122 111" stroke="#22223a" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 184Q40 180 36 156" stroke="#3a3a4e" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="150" r="12" fill="#ffc65c"/><g><path d="M152 184Q178 180 182 154" stroke="#3a3a4e" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M184 148L216 92" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184" cy="150" r="12" fill="#ffc65c"/></g></symbol>
+<symbol id="horn" viewBox="0 14 100 70" preserveAspectRatio="xMidYMax meet"><path d="M10 46H66" stroke="#f2b01e" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 40Q80 38 94 20V72Q80 54 62 52Z" fill="#f2b01e"/><ellipse cx="94" cy="46" rx="5" ry="26" fill="#c98a0a"/><path d="M24 48Q18 74 34 74H54Q68 74 60 50" stroke="#f2b01e" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 46V30M45 46V30M56 46V30" stroke="#c98a0a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="38" width="9" height="16" rx="3" fill="#c98a0a"/></symbol>
 <symbol id="s-math" viewBox="0 0 180 70"><g font-family="ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif" font-weight="900" font-size="68" text-anchor="middle" fill="#fff"><text x="32" y="60" transform="rotate(-8 32 40)">1</text><text x="90" y="54">2</text><text x="148" y="60" transform="rotate(8 148 40)">3</text></g></symbol>
 <symbol id="s-english" viewBox="0 0 180 70"><g font-family="ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif" font-weight="900" font-size="62" text-anchor="middle" fill="#fff"><text x="30" y="60" transform="rotate(-8 30 40)">A</text><text x="90" y="54">B</text><text x="150" y="60" transform="rotate(8 150 40)">C</text></g></symbol>
 <symbol id="s-logic" viewBox="0 0 180 70"><g fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"><circle cx="32" cy="38" r="21"/><path d="M90 10L114 50H66Z"/><rect x="128" y="18" width="40" height="40" rx="3"/></g></symbol>

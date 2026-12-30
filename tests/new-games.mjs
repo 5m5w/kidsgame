@@ -15,9 +15,10 @@ const rounds = { 'squirrel-share': [5, 4, 4], 'monster-maker': [6, 6, 3], 'monke
   'frog-jump': [5, 5, 5], 'giraffe-measure': [5, 4, 4], 'hen-story': [5, 4, 5], 'firefly-glow': [5, 4, 4], 'same-sound': [5, 5, 5], 'sheep-metro': [5, 4, 5],
   'owl-clock': [5, 4, 5], 'word-worm': [5, 5, 4], 'robot-home': [4, 4, 4], 'hippo-seesaw': [5, 5, 5], 'octopus-drum': [4, 3, 4], 'seal-cups': [5, 4, 4],
   'butterfly-wings': [5, 4, 4], 'chick-calendar': [5, 5, 5], 'sloth-weather': [5, 5, 4], 'hippo-opposites': [5, 5, 5], 'zebra-grid': [4, 4, 3],
-  'meerkat-detective': [5, 4, 4], 'chameleon-switch': [5, 6, 8], 'bee-flower': [5, 4, 4], 'cow-tomato': [5, 6, 4], 'koala-doctor': [5, 5, 5] };
+  'meerkat-detective': [5, 4, 4], 'chameleon-switch': [5, 6, 8], 'bee-flower': [5, 4, 4], 'cow-tomato': [5, 6, 4], 'koala-doctor': [5, 5, 5],
+  'pig-xylophone': [4, 4, 4], 'lion-band': [5, 5, 4] };
 const names = Object.keys(rounds);
-const CHOICES = '.ch:not(.gone):not(.out):not(.done), .give, .plate, .spot:not(.used), .cell, #go, .slot[data-i]:not(.full), .col, .fr, .thing:not(.done), button.pad, button.bug, .stn, .drum, .cup:not(.empty)';
+const CHOICES = '.ch:not(.gone):not(.out):not(.done), .give, .plate, .spot:not(.used), .cell, #go, .slot[data-i]:not(.full), .col, .fr, .thing:not(.done), button.pad, button.bug, .stn, .drum, .key, .cup:not(.empty)';
 
 function fakeSpeech() {
   const said = window.said = [];
@@ -31,7 +32,7 @@ function fakeSpeech() {
 const measure = page => page.evaluate(() => {
   document.getAnimations().forEach(a => a.cancel()); // 量靜止時的位置
   const bad = [], seen = [...document.querySelectorAll('#stage button, .rbtn, .lv, .pill')].filter(e => e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden');
-  for (const e of [...seen, ...document.querySelectorAll('.cap, .dots, h1, .home .tip, .book, .card, .hero, .pic, .room, .maze, .basket, .slots, .party, .ch b, .box, .word, .view, .line, .face, .worm, .photo, .saw, .grid, .panel, .prog, .octo, .seal, .bf, .garden, .bush, .hold, .bodyb, .week, .walk')]) {
+  for (const e of [...seen, ...document.querySelectorAll('.cap, .dots, h1, .home .tip, .book, .card, .hero, .pic, .room, .maze, .basket, .slots, .party, .ch b, .box, .word, .view, .line, .face, .worm, .photo, .saw, .grid, .panel, .prog, .octo, .pig, .song, .seal, .bf, .garden, .bush, .hold, .bodyb, .week, .walk')]) {
     const b = e.getBoundingClientRect(), n = e.id || e.className || e.textContent;
     if (!b.width) continue;
     if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) bad.push(n + ' 超出畫面');
@@ -297,10 +298,45 @@ async function measuring() {
   report('giraffe-measure 中班四種玩法', bad);
 }
 
-const jobs = [sharing, freeze, locks, measuring, ...names.map(g => () => restart(g))];
+// 音樂遊戲：音樂剛停就作答、收尾時按「再聽一次」都不能卡住；照樣敲一直敲錯後面的音要有提示；點對第一個後要問第二個
+async function music() {
+  const fs = await import('node:fs/promises');
+  const start = async (g, lv, n) => {
+    const { page, bad } = await open(g, 1024, 768);
+    await page.route(`**/${g}.html`, async r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: (await fs.readFile(resolve(root, `games/${g}.html`), 'utf8')).replace('let G=null', 'globalThis.actIn=s=>eval(s);let G=null') }));
+    await page.reload(); await page.click(`.lv[data-l="${lv}"]`); await page.evaluate(n => actIn(`hush();G.round=${n};next()`), n); await settle(page);
+    return { page, bad, act: s => page.evaluate(s => actIn(s), s) };
+  };
+  const wait = async (page, act, s, max = 600) => { for (let i = 0; i < max && !await act(s); i++) await page.clock.runFor(50); };
+  { // 重聽的音樂停下來後，每 50 毫秒試一次
+    const { page, bad, act } = await start('lion-band', 0, 1);
+    for (let d = 0; d < 300; d += 50) {
+      await act('hush();G.round=1;next()'); await settle(page); await wait(page, act, '!G.busy');
+      await page.click('#again'); await wait(page, act, "$('#view').classList.contains('on')"); await wait(page, act, "!$('#view').classList.contains('on')");
+      await page.clock.runFor(d); await act('of(G.p.a[0]).click()'); await page.clock.runFor(15000);
+      if (await act('G.round') < 2 || await act('G.rounds[1]===G.p')) bad.push(`音樂停後 ${d} 毫秒作答就卡住`);
+    }
+    await act('hush();G.round=0;next()'); await settle(page);
+    for (let i = 0; i < 6; i++) { await act(`card(${i % 2}).click()`); if (i < 5) await page.clock.runFor(4000); }
+    await page.clock.runFor(300); await page.click('#again'); await page.clock.runFor(15000);
+    if (await act('G.p===G.rounds[0]')) bad.push('收尾時按再聽一次就卡住');
+    await page.close(); report('lion-band 不會卡住', bad);
+  }
+  { const { page, bad, act } = await start('lion-band', 2, 0);
+    await wait(page, act, '!G.busy'); await act('of(G.p.a[0]).click()'); await settle(page); await page.click('#again'); await page.clock.runFor(20000);
+    if (!/第二個是誰/.test(await heard(page))) bad.push('點對第一個後沒有問第二個');
+    await page.close(); report('lion-band 照順序', bad); }
+  { const { page, bad, act } = await start('pig-xylophone', 2, 2);
+    for (let i = 0; i < 2; i++) { await wait(page, act, '!G.busy'); await page.clock.runFor(1000); await act('key(G.p.s[0][0]).click()'); await page.clock.runFor(700); await act('key(G.p.s[0][0]).click()'); await settle(page); }
+    await wait(page, act, '!G.busy'); await page.clock.runFor(300);
+    if (!await page.$('.key.hint')) bad.push('敲錯兩次還沒有提示');
+    await page.close(); report('pig-xylophone 照樣敲會提示', bad); }
+}
+
+const jobs = [music, sharing, freeze, locks, measuring, ...names.map(g => () => restart(g))];
 for (const g of names) for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(g, lv, w, h));
 const only = process.argv[2]; // 只跑一個遊戲：node tests/new-games.mjs mouse-maze
-if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'giraffe-measure') jobs.push(measuring); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
+if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (['pig-xylophone', 'lion-band'].includes(only)) jobs.push(music); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'giraffe-measure') jobs.push(measuring); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
 const worker = async () => { while (jobs.length) await jobs.shift()().catch(e => report('測試中斷', [e.message.split('\n')[0]])); };
 await Promise.all([worker(), worker(), worker(), worker()]);
 await browser.close();
