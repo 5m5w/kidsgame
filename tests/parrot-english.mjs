@@ -39,6 +39,9 @@ const measure = page => page.evaluate(() => {
   const box = s => document.querySelector(s).getBoundingClientRect();
   const cap = box('.cap'), stage = box('.stage'), tray = box('.tray');
   if (cap.width) {
+    const p = box('.talker .parrot'), over = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    if ([p, box('.talker .ear'), box('.bar'), tray].some(b => over(cap, b))) bad.push('對話框蓋到別的東西');
+    if (innerWidth > innerHeight ? p.top - cap.bottom > 70 : cap.left - p.right > 70) bad.push('對話框離鸚鵡太遠');
     for (const e of document.querySelectorAll('.cap > *')) { const b = e.getBoundingClientRect(); if (b.top < cap.top || b.bottom > cap.bottom || b.left < cap.left || b.right > cap.right) bad.push('字幕超出字幕框'); }
     for (const e of document.querySelectorAll('.pc')) { const b = e.getBoundingClientRect(); if (b.left < tray.left - 1 || b.right > tray.right + 1 || b.top < stage.top || b.bottom > stage.bottom) bad.push('圖卡超出範圍'); }
   }
@@ -143,7 +146,7 @@ async function safety() {
   // 出題後再聽一次、點鸚鵡都要重唸題目
   await meetAll(page); await page.clock.runFor(3000);
   const q = await page.textContent('#cap');
-  for (const b of ['#again', '#talker']) {
+  for (const b of ['#again', '#talker', '#cap']) {
     await said(page); await page.click(b, { force: true }); await page.clock.runFor(1500);
     if ((await said(page)).at(-1)?.text !== q) bad.push(b + ' 沒有重唸題目');
   }
