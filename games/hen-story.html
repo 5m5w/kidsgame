@@ -437,10 +437,10 @@ const LEAFB='<path d="M10 150Q60 60 190 90Q170 180 10 150Z" fill="#6cc551"/>'+st
 const STORY={
  chick:{t:'小雞長大了',s:'一顆蛋的故事，從蛋開始。',f:[['蛋',SKYB+GR+NEST+EGG],['蛋裂開了',SKYB+GR+EGG+stroke('M56 118L74 104L88 122L104 102L120 122L144 108',K,5)+NEST],['小雞出來了',SKYB+GR+CHICK(100,92,1)+'<path d="M52 128L70 114L84 132L102 114L118 132L148 116Q150 172 100 172Q52 172 52 128Z" fill="#fff4e0" stroke="#e0c49a" stroke-width="4"/>'+NEST],['小雞長成母雞',SKYB+GR+at(henArt('happy'),6,-6,.96)]]},
  flower:{t:'種子開花了',s:'一顆種子的故事，從種子開始。',f:[['種子在土裡',SKYB+SOIL+'<ellipse cx="100" cy="168" rx="17" ry="12" fill="#f2d2a0" stroke="#7a4a24" stroke-width="4"/>'],['發芽了',SKYB+SOIL+stroke('M100 160V112','#3f9a4a',8)+'<path d="M100 116Q74 112 70 90Q96 92 100 116ZM100 116Q126 112 130 90Q104 92 100 116Z" fill="#6cc551"/>'],['長高了',SKYB+SOIL+stroke('M100 160V48','#3f9a4a',9)+'<path d="M100 130Q62 126 56 98Q92 98 100 130ZM100 104Q138 100 144 72Q108 74 100 104ZM100 60Q88 40 100 26Q112 40 100 60Z" fill="#6cc551"/>'],['開花了',SKYB+SUNY()+SOIL+stroke('M100 160V62','#3f9a4a',9)+'<path d="M100 136Q62 132 56 104Q92 104 100 136ZM100 116Q138 112 144 84Q108 86 100 116Z" fill="#6cc551"/>'+petal(96,54,1.1)]]},
- apple:{t:'吃蘋果',s:'吃蘋果的故事，從一整顆蘋果開始。',f:[['一整顆蘋果',PLATE+apple('')],['咬了一口',PLATE+apple('<path d="M168 76A30 30 0 1 0 168 132Z" fill="#ffe9c9"/><path d="M150 78A30 30 0 0 0 150 130" stroke="#fff3cf" stroke-width="12" fill="none"/>')],['吃掉一半了',PLATE+'<path d="M100 56Q104 34 116 24" stroke="#7a4a24" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M100 58Q58 38 42 80Q30 134 76 170Q90 176 100 168Q112 150 98 130Q114 112 98 92Q108 74 100 58Z" fill="#e2333f"/><path d="M96 66Q104 78 90 92Q106 112 90 130Q104 150 94 164" stroke="#fff3cf" stroke-width="13" fill="none"/>'],['剩下果核',PLATE+'<path d="M100 56Q104 34 116 24" stroke="#7a4a24" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M66 60Q100 74 134 60Q112 112 134 168Q100 158 66 168Q88 112 66 60Z" fill="#fff3cf" stroke="#e8d3a0" stroke-width="4"/><path d="M62 58Q100 76 138 58Q100 48 62 58ZM62 170Q100 154 138 170Q100 178 62 170Z" fill="#e2333f"/><ellipse cx="94" cy="112" rx="4" ry="8" fill="#7a4a24"/><ellipse cx="107" cy="112" rx="4" ry="8" fill="#7a4a24"/>']]},
+ apple:{t:'蘋果吃完了',s:'吃蘋果的故事，從一整顆蘋果開始。',f:[['一整顆蘋果',PLATE+apple('')],['咬了一口',PLATE+apple('<path d="M168 76A30 30 0 1 0 168 132Z" fill="#ffe9c9"/><path d="M150 78A30 30 0 0 0 150 130" stroke="#fff3cf" stroke-width="12" fill="none"/>')],['吃掉一半了',PLATE+'<path d="M100 56Q104 34 116 24" stroke="#7a4a24" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M100 58Q58 38 42 80Q30 134 76 170Q90 176 100 168Q112 150 98 130Q114 112 98 92Q108 74 100 58Z" fill="#e2333f"/><path d="M96 66Q104 78 90 92Q106 112 90 130Q104 150 94 164" stroke="#fff3cf" stroke-width="13" fill="none"/>'],['剩下果核',PLATE+'<path d="M100 56Q104 34 116 24" stroke="#7a4a24" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M66 60Q100 74 134 60Q112 112 134 168Q100 158 66 168Q88 112 66 60Z" fill="#fff3cf" stroke="#e8d3a0" stroke-width="4"/><path d="M62 58Q100 76 138 58Q100 48 62 58ZM62 170Q100 154 138 170Q100 178 62 170Z" fill="#e2333f"/><ellipse cx="94" cy="112" rx="4" ry="8" fill="#7a4a24"/><ellipse cx="107" cy="112" rx="4" ry="8" fill="#7a4a24"/>']]},
  butterfly:{t:'毛毛蟲變蝴蝶',s:'毛毛蟲的故事，從葉子上小小的卵開始。',f:[['葉子上的卵',SKYB+LEAFB+'<g fill="#fff" stroke="#d8dde2" stroke-width="3"><circle cx="92" cy="116" r="9"/><circle cx="112" cy="108" r="9"/><circle cx="106" cy="126" r="9"/></g>'],['毛毛蟲',SKYB+LEAFB+'<g fill="#ffd23a" stroke="#e0a800" stroke-width="3"><circle cx="66" cy="112" r="17"/><circle cx="90" cy="102" r="17"/><circle cx="114" cy="106" r="17"/></g><circle cx="140" cy="94" r="21" fill="#ff8a1f"/><circle cx="134" cy="90" r="4" fill="#2b2b33"/><circle cx="149" cy="90" r="4" fill="#2b2b33"/>'+stroke('M135 100Q142 107 149 100',K,3.500)+stroke('M132 76L126 62M148 76L154 62',K,4)],['變成蛹',SKYB+stroke('M10 34Q100 14 190 34','#8a5a34',11)+stroke('M100 26V48','#8a7a5a',4)+'<path d="M100 44Q136 62 128 108Q120 154 100 170Q80 154 72 108Q64 62 100 44Z" fill="#8fbf5a" stroke="#6a9a3a" stroke-width="4"/>'+stroke('M74 82Q100 96 126 82M72 106Q100 120 128 106M78 130Q100 142 122 130','#6a9a3a',4)],['變成蝴蝶',SKYB+GR+'<g stroke="#fff" stroke-width="4"><path d="M100 96Q52 22 22 56Q14 104 100 104Z" fill="#8a5fd6"/><path d="M100 96Q148 22 178 56Q186 104 100 104Z" fill="#8a5fd6"/><path d="M100 104Q44 112 48 146Q72 170 100 112Z" fill="#ff8fab"/><path d="M100 104Q156 112 152 146Q128 170 100 112Z" fill="#ff8fab"/></g><circle cx="56" cy="70" r="10" fill="#ffd84a"/><circle cx="144" cy="70" r="10" fill="#ffd84a"/>'+stroke('M100 78V136',K,11)+stroke('M98 74Q90 56 80 54M102 74Q110 56 120 54',K,4)]]},
  snowman:{t:'雪人融化了',s:'太陽出來了，雪人會越來越小。從大雪人開始。',f:[['大雪人',snow(1)+MAN(1)],['雪人變小了',snow(1,1)+MAN(.74)+'<ellipse cx="100" cy="176" rx="46" ry="8" fill="#8fd0f0"/>'],['雪人快不見了',snow(1,1)+'<ellipse cx="100" cy="174" rx="66" ry="13" fill="#8fd0f0"/>'+MAN(.42)],['變成一灘水',snow(1,1)+'<ellipse cx="100" cy="172" rx="80" ry="18" fill="#6cc2f2"/><rect x="60" y="146" width="40" height="22" fill="#3a3a4e" transform="rotate(-12 80 158)"/><path d="M52 172L108 160" stroke="#3a3a4e" stroke-width="8" stroke-linecap="round"/><path d="M126 164L152 170L126 176Z" fill="#ff8a2e"/>']]},
- rain:{t:'下雨和彩虹',s:'天空的故事，從烏雲來了開始。',f:[['烏雲來了',SKYB+GR+CLOUD('#7a8698',70)],['下雨了','<rect width="200" height="200" fill="#a9bccb"/>'+GR+CLOUD('#5f6b7d',56)+stroke('M58 96L50 118M84 100L76 124M110 98L102 122M136 100L128 124M150 122L144 140M66 128L60 144M96 130L90 146M122 130L116 146','#3f8fe0',6)],['出現彩虹',SKYB+RAINBOW+GR]]}
+ rain:{t:'雨停了，彩虹出來了',s:'天空的故事，從烏雲來了開始。',f:[['烏雲來了',SKYB+GR+CLOUD('#7a8698',70)],['下雨了','<rect width="200" height="200" fill="#a9bccb"/>'+GR+CLOUD('#5f6b7d',56)+stroke('M58 96L50 118M84 100L76 124M110 98L102 122M136 100L128 124M150 122L144 140M66 128L60 144M96 130L90 146M122 130L116 146','#3f8fe0',6)],['出現彩虹',SKYB+RAINBOW+GR]]}
 };
 /* 還沒輪到後面的圖時說的線索 */
 const YET={chick:['一開始還是一顆蛋喔。','蛋還沒裂開喔。','小雞還沒出來喔。'],flower:['一開始只有種子喔。','還沒發芽喔。','還沒長高喔。'],apple:['一開始是一整顆喔。','還沒咬一口喔。','還沒吃掉一半喔。'],butterfly:['一開始是小小的卵喔。','毛毛蟲還沒出來喔。','毛毛蟲還沒變成蛹喔。'],snowman:['一開始雪人很大喔。','雪人還沒變小喔。','雪人還會再變更小喔。'],rain:['烏雲先來喔。','還沒下雨喔。']};
@@ -476,7 +476,7 @@ function orderTap(p,c,ask,done){
   fly(c,b,o.h,()=>{
     b.classList.add('full');b.innerHTML=o.h;p.i++;ding();
     if(p.i===p.seq.length)return done();
-    talk([o.n+'！',()=>{G.busy=false},ask(p.i)]);
+    talk([o.n+'！',()=>{G.busy=false},ask(p.i)].filter(Boolean));
   });
 }
 
@@ -487,14 +487,14 @@ function render(p){
     p.ratio=1;
     $('#stage').innerHTML=`<div class="yard star-here"><div class="slots" id="slots">${[0,1,2].map(i=>`<div class="box full">${card(p.s,i)}</div>`).join('')}<div class="box">?</div></div><div class="cards" id="cards">${p.opts.map(([s,i],j)=>`<button class="ch" data-i="${j}" aria-label="${name(s,i)}">${card(s,i)}</button>`).join('')}</div></div>`;
   }else $('#stage').innerHTML=`<div class="two"><div class="hen star-here">${svg('20 0 180 194',henArt())}</div><div class="cards" id="cards">${p.pair.map(i=>`<button class="ch" data-i="${i}" aria-label="${name(p.s,i)}">${card(p.s,i)}</button>`).join('')}</div></div>`;
-  $('#stage').onclick=e=>{const c=e.target.closest('.ch');if(!c||!G||G.busy)return;p.seq?orderTap(p,c,ask,()=>win([200,...p.seq.flatMap((o,i)=>[()=>{clearNow();$$('.box')[i].classList.add('now')},o.n+'。',150]),`${STORY[p.s].t}，排好了！`],`${STORY[p.s].t}，排好了！`)):p.guess?guess(p,p.opts[c.dataset.i],c):firstOne(p,+c.dataset.i,c)};
+  $('#stage').onclick=e=>{const c=e.target.closest('.ch');if(!c||!G||G.busy)return;p.seq?orderTap(p,c,ask,()=>win([200,...p.seq.flatMap((o,i)=>[()=>{clearNow();$$('.box')[i].classList.add('now')},o.n+'。',150]),`${STORY[p.s].t}！`],`${STORY[p.s].t}！`)):p.guess?guess(p,p.opts[c.dataset.i],c):firstOne(p,+c.dataset.i,c)};
   layout();
 }
 function layout(){if(G&&G.p&&G.p.ratio)orderFit(G.p);else fit($('#cards'),1,400)}
-const ask=i=>i?'然後呢？':'哪一張排第一？';
+const ask=i=>i?'':'哪一張排第一？'; // 排第二張以後不用再問，讓孩子直接排
 function intro(){
   const p=G.p;
-  if(p.seq)return talk(p.i?`${p.seq[p.i-1].n}，然後呢？`:`${p.seq[0].n===name(p.s,0)?STORY[p.s].s:STORY[p.s].t+'。'}照順序點點看！`);
+  if(p.seq)return talk(p.i?`${p.seq[p.i-1].n}。照順序點點看！`:`${p.seq[0].n===name(p.s,0)?STORY[p.s].s:STORY[p.s].t+'。'}照順序點點看！`);
   if(p.guess)return talk([200,...[0,1,2].flatMap(i=>[()=>{clearNow();$$('.box')[i].classList.add('now')},name(p.s,i)+'。',150]),clearNow,'猜猜看，接下來會怎樣？'],null,'猜猜看，接下來會怎樣？');
   talk(G.round?'哪一張先發生？':'咕咕咕，我來說故事！這兩張圖，哪一張先發生？');
 }
@@ -518,7 +518,7 @@ function guess(p,[s,i],c){
 const ending=finish;
 const HERO=svg('0 0 200 200','<g style="clip-path:inset(0 round 24px)">'+STORY.chick.f[0][1]+'</g>')+svg('20 0 180 194',henArt('happy'))+svg('0 0 200 200','<g style="clip-path:inset(0 round 24px)">'+STORY.chick.f[2][1]+'</g>');
 const STICKERS={hen:at(henArt('happy'),-6,2,.52),chick:at(CHICK(100,80,1.2),-20,-10,.72),flower:at(petal(100,90,1.7),-50,-38,.96),apple:at(apple(''),-2,-2,.52),snow:at(MAN(1),-10,-22,.6)};
-const END={h:'故事說完了！',say:'你把故事都排好了！送你一張貼紙。'};
+const END={h:'故事說完了！',say:'故事說完了！送你一張貼紙。'};
 const HELLO='咕咕咕！我是母雞，來聽我說故事。';
 
 /* ---------- 共用流程 ---------- */
