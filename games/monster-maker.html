@@ -93,8 +93,6 @@ body{background:linear-gradient(#5b46b8,#a98bf0)}
 @keyframes dance{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-12px)}}
 .party{flex:1;border-radius:36px;overflow:hidden;background:var(--pic);border:8px solid #fff}
 .party svg{width:100%;height:100%}
-/* 飛過去時只露出卡片上的部位，不要露出整隻小怪獸 */
-.flyer svg{overflow:hidden}
 </style>
 <style>
 /* 音量按鈕（每個遊戲都一樣，改一個就要全部一起改；tests/volume.mjs 會檢查）：右上角小聲、靜音、大聲 */
@@ -388,13 +386,15 @@ const enOf=o=>o.n?`${NUM[o.n][0]} ${o.n===1?o.p.slice(0,-1):o.p}`:o.s?`${one(o.p
 const zhOf=o=>o.n?`${NUM[o.n][1]}隻${PART[o.p]}`:o.s?(o.s==='big'?'大':'小')+PART[o.p]:PART[o.p];
 const same=(a,b)=>a.p===b.p&&a.n===b.n&&a.s===b.s;
 const SKIN=[['#3fcf8e','#23a56b'],['#ff8fb8','#e0628f'],['#5cc3ff','#2d95d6'],['#ffb03b','#e08a12']];
-/* 小怪獸（300×320）：m 記每個零件的樣子，沒有的就先空著 */
-function monster(m,[c,d]=SKIN[0]){
+const BODY='M150 44Q250 44 252 170Q254 296 150 296Q46 296 48 170Q50 44 150 44Z';
+/* 小怪獸（300×320）：m 記每個零件的樣子，沒有的就先空著；only：只畫零件，不畫身體（耳朵和手被身體擋住的地方也不畫） */
+function monster(m,[c,d]=SKIN[0],only){
   const eye=(x,y,R)=>`<g class="eye"><circle cx="${x}" cy="${y}" r="${R}" fill="#fff" stroke="${d}" stroke-width="3"/><circle cx="${x+2}" cy="${y+2}" r="${R*.52}" fill="#22223a"/><circle cx="${x+R*.28}" cy="${y-R*.18}" r="${R*.18}" fill="#fff"/></g>`;
-  let s='<ellipse cx="150" cy="306" rx="92" ry="10" fill="rgba(0,0,0,.25)"/>';
+  let s=only?'':'<ellipse cx="150" cy="306" rx="92" ry="10" fill="rgba(0,0,0,.25)"/>';
   if(m.ears){const k=m.ears.s==='small'?.5:1;s+=[-1,1].map(x=>`<g transform="translate(${150+x*82} 84) rotate(${x*32}) scale(${k})"><path d="M-30 22Q-34 -70 0 -84Q34 -70 30 22Z" fill="${c}" stroke="${d}" stroke-width="4"/><path d="M-13 10Q-16 -46 0 -56Q16 -46 13 10Z" fill="#ffd3e2"/></g>`).join('')}
   if(m.hands)s+=(m.hands.n===4?[0,1]:[.5]).map(i=>[-1,1].map(x=>{const y=168+i*62,X=150+x*94,U=y-40+i*30,h=150+x*134;return stroke(`M${X} ${y}Q${X+x*26} ${y} ${h} ${U}`,c,20)+`<g fill="${c}" stroke="${d}" stroke-width="3"><circle cx="${h-9}" cy="${U-12}" r="8"/><circle cx="${h+9}" cy="${U-12}" r="8"/><circle cx="${h}" cy="${U}" r="14"/></g>`}).join('')).join('');
-  s+=`<g fill="${d}"><ellipse cx="112" cy="298" rx="32" ry="14"/><ellipse cx="188" cy="298" rx="32" ry="14"/></g><path d="M150 44Q250 44 252 170Q254 296 150 296Q46 296 48 170Q50 44 150 44Z" fill="${c}"/><ellipse cx="150" cy="248" rx="58" ry="36" fill="#fff" opacity=".28"/><g fill="${d}" opacity=".55"><circle cx="76" cy="222" r="9"/><circle cx="226" cy="214" r="11"/><circle cx="214" cy="244" r="6"/></g>`;
+  if(only)s=`<clipPath id="behind"><path clip-rule="evenodd" d="M-900 -900H1200V1200H-900Z${BODY}"/></clipPath><g clip-path="url(#behind)">${s}</g>`;
+  else s+=`<g fill="${d}"><ellipse cx="112" cy="298" rx="32" ry="14"/><ellipse cx="188" cy="298" rx="32" ry="14"/></g><path d="${BODY}" fill="${c}"/><ellipse cx="150" cy="248" rx="58" ry="36" fill="#fff" opacity=".28"/><g fill="${d}" opacity=".55"><circle cx="76" cy="222" r="9"/><circle cx="226" cy="214" r="11"/><circle cx="214" cy="244" r="6"/></g>`;
   if(m.eyes)s+={1:eye(150,108,36),2:eye(110,108,27)+eye(190,108,27),3:eye(88,114,22)+eye(150,98,22)+eye(212,114,22)}[m.eyes.n||2];
   if(m.nose){const k=m.nose.s==='small'?.48:1.1;s+=`<g transform="translate(150 158) scale(${k})"><ellipse rx="26" ry="19" fill="#ff5a6e" stroke="#c22c42" stroke-width="3"/><ellipse cx="-9" cy="-7" rx="7" ry="4" fill="#fff" opacity=".7"/></g>`}
   if(m.mouth){const k=m.mouth.s==='small'?.4:1.05;s+=`<g transform="translate(150 206) scale(${k})"><path d="M-56 -14Q0 2 56 -14Q50 38 0 38Q-50 38 -56 -14Z" fill="#8a1f3c" stroke="#5e1028" stroke-width="3"/><path d="M-36 -9L-28 8L-18 -5ZM36 -9L28 8L18 -5Z" fill="#fff"/><ellipse cy="28" rx="24" ry="9" fill="#ff7f9a"/></g>`}
@@ -425,7 +425,19 @@ const left=p=>p.want.filter(t=>!p.got.includes(t));
 const question=p=>{const t=p.want[0];return G.lv?`I want ${list(left(p))}, please!`:`Where ${one(t.p)?'is':'are'} the ${t.p}?`};
 
 /* ---------- 遊戲 ---------- */
-const paint=()=>{$('#pal').innerHTML=svg('0 -20 300 340',STARS+`<g class="star-here">${monster(G.m,G.skins[(G.lv===2?G.round:0)%4])}</g>`)};
+const skin=()=>G.skins[(G.lv===2?G.round:0)%4];
+const paint=()=>{$('#pal').innerHTML=svg('0 -20 300 340',STARS+`<g class="star-here">${monster(G.m,skin())}</g>`)};
+/* 零件 o 從卡片 c 飛到小怪獸身上。只飛零件（不帶卡片上的灰色身體，才不會蓋住小怪獸），而且剛好停在裝上去的位置 */
+function wear(o,c,done){
+  const g=G,to=$('#pal svg'),a=c.querySelector('svg').getScreenCTM(),b=to.getScreenCTM(),r=to.getBoundingClientRect(),d=document.createElement('div'),end=()=>{d.remove();if(G===g)done()};
+  if(!d.animate||reduce)return end();
+  d.className='flyer';d.innerHTML=svg('0 -20 300 340',monster({[o.p]:o},skin(),true));
+  Object.assign(d.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',transformOrigin:'0 0'});
+  document.body.appendChild(d);
+  const k=a.a/b.a,x=a.e-r.left+(r.left-b.e)*k,y=a.f-r.top+(r.top-b.f)*k;
+  d.animate([{transform:`translate(${x}px,${y}px) scale(${k})`},{transform:`translate(${x/2}px,${y/2-50}px) scale(${(1+k)/2})`},{transform:'none'}],{duration:380,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(end,390);
+}
 function render(p){
   p.got=[];p.heard=new Set();if(p.fresh)G.m={};
   $('#stage').innerHTML=`<div class="pic" id="pal"></div><div class="cards" id="cards">${(p.meet||p.opts).map((o,i)=>`<button class="ch" data-i="${i}" aria-label="${enOf(o)} ${zhOf(o)}">${card(o)}</button>`).join('')}</div>`;
@@ -456,7 +468,7 @@ function choose(p,o,c){
     return talk([...say,E(enOf(w)),`是${zhOf(w)}，看看亮亮的地方。`],null,[E(enOf(w)),`是${zhOf(w)}，看看亮亮的地方。`]);
   }
   G.busy=true;pop();clearHint();G.miss=0;c.classList.add('gone');
-  fly(c,$('#pal'),card(o),()=>{
+  wear(o,c,()=>{
     p.got.push(t);G.m={...G.m,[o.p]:o};paint();ding();
     const yes=[E(`Yes! ${enOf(o)[0].toUpperCase()+enOf(o).slice(1)}!`),zhOf(o)+'！'];
     if(!left(p).length)return win(p.want.length>1?[...yes,E('Thank you!')]:yes);

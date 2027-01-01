@@ -61,6 +61,7 @@ function watchFlyers() {
   const leaks = window.leaks = [];
   new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(f => {
     if (!f.classList?.contains('flyer')) return;
+    if (f.querySelector('path[d^="M150 44Q250 44"]')) leaks.push('飛過去的零件帶著小怪獸的身體'); // 曾經蓋住整隻小怪獸
     for (const v of f.querySelectorAll('svg')) {
       if (getComputedStyle(v).overflow !== 'visible') continue;
       const b = v.getBBox(), a = v.viewBox.baseVal;
@@ -181,6 +182,26 @@ async function sharing() {
   }
   await page.close();
   report('squirrel-share 不幫忙數數', bad);
+}
+
+// 猴子中班：選對第一個馬上可以點第二個，不用等語音或圖飛完；先點第二個還是算答錯
+async function quick() {
+  const { page, bad } = await open('monkey-moves', 1180, 820);
+  await page.click('.lv[data-l="2"]');
+  for (let n = 0; n < 5; n++) {
+    await settle(page);
+    const want = (await page.textContent('#cap')).match(/^(.+), then (.+)!$/).slice(1).map(t => t.toLowerCase());
+    const two = ks => page.evaluate(ks => ks.forEach(k => [...document.querySelectorAll('.ch')].find(c => c.getAttribute('aria-label').toLowerCase().startsWith(k + ' ')).click()), ks);
+    await hush(page);
+    if (!n) { await two([want[1]]); await settle(page); if (await page.$('.ch.done')) bad.push('先點第二個也算對'); }
+    await two(want); await settle(page);
+    if (await done(page) !== n + 1) { bad.push(`第 ${n + 1} 題連點兩個沒有過關`); break; }
+    if (await page.$$eval('.slot.full', a => a.length) !== 2) bad.push('兩格沒有放滿');
+    if (/再來呢/.test(await heard(page))) bad.push('又說「再來呢」');
+    await page.clock.runFor(2000);
+  }
+  await page.close();
+  report('monkey-moves 中班不用等語音', bad);
 }
 
 // 企鵝：停的時候點，不能往前走，也不會退後；一直連點也不會困住，而且每一趟至少停兩次
@@ -388,10 +409,10 @@ async function placeWords() {
   report('hamster-hide 先唸位置的字', bad);
 }
 
-const jobs = [music, placeWords, sharing, freeze, locks, ...sizes.map(z => () => bridging(...z)), ...names.map(g => () => restart(g))];
+const jobs = [music, placeWords, sharing, quick, freeze, locks, ...sizes.map(z => () => bridging(...z)), ...names.map(g => () => restart(g))];
 for (const g of names) for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(g, lv, w, h));
 const only = process.argv[2]; // 只跑一個遊戲：node tests/new-games.mjs mouse-maze
-if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (['pig-xylophone', 'lion-band'].includes(only)) jobs.push(music); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'hamster-hide') jobs.push(placeWords); if (only === 'giraffe-measure') jobs.push(...sizes.map(z => () => bridging(...z))); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
+if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (['pig-xylophone', 'lion-band'].includes(only)) jobs.push(music); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'hamster-hide') jobs.push(placeWords); if (only === 'monkey-moves') jobs.push(quick); if (only === 'giraffe-measure') jobs.push(...sizes.map(z => () => bridging(...z))); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
 const worker = async () => { while (jobs.length) await jobs.shift()().catch(e => report('測試中斷', [e.message.split('\n')[0]])); };
 await Promise.all([worker(), worker(), worker(), worker()]);
 await browser.close();
