@@ -381,8 +381,8 @@ function again(el){const t=Date.now(),same=G.bad===el&&t-G.badAt<600;if(!same){G
 /* ---------- 內容 ---------- */
 const RING='#b4471f';
 const LV=[{n:'幼幼班',a:'2–3 歲',d:'在裡面、在上面、在下面',c:'#e8751a',tip:'拿一個玩偶和一個紙箱，放進去說 in，放上去說 on。一次只玩兩個字，孩子自己放、你來說，最有趣。'},
-          {n:'小班',a:'3–4 歲',d:'聽一聽，找倉鼠',c:'#1f8a4c',tip:'把玩偶藏起來，用英文給提示：「It is under the bed!」找到了換孩子藏，你來找。'},
-          {n:'中班',a:'4–5 歲',d:'把東西放好',c:'#2f6fe0',tip:'收玩具時說：「Put the ball in the box.」再多教兩個字：behind 是後面，next to 是旁邊。'}];
+          {n:'小班',a:'3–4 歲',d:'聽一聽，找倉鼠',c:'#1f8a4c',tip:'把玩偶藏起來，先只說一個字：「Under!」找到了再說「Under the bed!」，然後換孩子藏，你來找。'},
+          {n:'中班',a:'4–5 歲',d:'把東西放好',c:'#2f6fe0',tip:'收玩具時先說「In!」，接著說「Put the ball in the box.」也可以多教兩個字：behind 是後面，next to 是旁邊。'}];
 const K='#22223a';
 /* 倉鼠，中心在 0,0，大約 100×100 */
 const hamster=(m='')=>`<circle cx="-28" cy="-34" r="14" fill="#e8a35a"/><circle cx="28" cy="-34" r="14" fill="#e8a35a"/><circle cx="-28" cy="-34" r="7" fill="#ffc9b8"/><circle cx="28" cy="-34" r="7" fill="#ffc9b8"/><path d="M-46 8Q-46 -42 0 -42Q46 -42 46 8Q48 50 0 50Q-48 50 -46 8Z" fill="#e8a35a"/><path d="M0 -42Q12 -20 34 -4Q44 14 38 32Q28 50 0 50Q-28 50 -38 32Q-44 14 -34 -4Q-12 -20 0 -42Z" fill="#fff6e6"/>${m==='happy'?stroke('M-24 -6Q-17 -15 -10 -6M10 -6Q17 -15 24 -6',K,4.5):`<g class="eye"><circle cx="-17" cy="-8" r="7" fill="${K}"/><circle cx="17" cy="-8" r="7" fill="${K}"/><circle cx="-14.500" cy="-11" r="2.500" fill="#fff"/><circle cx="19.500" cy="-11" r="2.500" fill="#fff"/></g>`}<ellipse cy="4" rx="5" ry="4" fill="#ff7a8a"/>${stroke('M-8 11Q-4 16 0 11Q4 16 8 11',K,3)}<ellipse cx="-29" cy="8" rx="9" ry="6" fill="#ffb3a0"/><ellipse cx="29" cy="8" rx="9" ry="6" fill="#ffb3a0"/><circle cx="-12" cy="30" r="7" fill="#ffc9b8"/><circle cx="12" cy="30" r="7" fill="#ffc9b8"/>`;
@@ -414,7 +414,8 @@ const SCENE={
  d:{bg:YARD,o:[['tree','樹',tree(30)],['basket','籃子',basket(400)],['bench','長椅',bench(580)]],s:[['behind',0,182,350,1,420],['next to',0,310,366,1,424],['in',1,470,290,1,0,330],['on',2,690,236,1,294],['under',2,690,368,1,424]]},
  e:{bg:ROOM,o:[['sofa','沙發',sofa(10)],['box','箱子',box(300)],['table','桌子',table(620)]],s:[['behind',0,130,232,1,0,260],['in',1,385,252,1,0,298],['next to',1,544,366,1,424],['on',2,760,172,1,229],['under',2,760,356,1,424]]}};
 const WHERE={in:'裡面',on:'上面',under:'下面',behind:'後面','next to':'旁邊'};
-const enOf=(sc,s)=>`${s[0]} the ${sc.o[s[1]][0]}`,zhOf=(sc,s)=>`${sc.o[s[1]][1]}${WHERE[s[0]]}`;
+const enOf=(sc,s)=>`${s[0]} the ${sc.o[s[1]][0]}`,zhOf=(sc,s)=>`${sc.o[s[1]][1]}${WHERE[s[0]]}`,
+  zhPos=(sc,s)=>`${WHERE[s[0]]}，${zhOf(sc,s)}`; // 先說位置，才不會以為 in 是箱子
 const VB=k=>'de'.includes(k)?[k==='e'?920:820,470]:[800,470];
 
 /* ---------- 出題 ---------- */
@@ -425,11 +426,14 @@ function makeRounds(lv){
   if(lv===1){
     /* 每張圖問兩個地方，in、on、under 各出現兩次 */
     const miss=shuffle([0,1,2]);
-    return shuffle(['a','b','c']).flatMap((k,i)=>shuffle([0,1,2].filter(x=>x!==miss[i])).map((t,j)=>({k,t,at:{},fresh:!j})));
+    return shuffle(['a','b','c']).flatMap((k,i)=>shuffle([0,1,2].filter(x=>x!==miss[i])).map(t=>({k,t,at:{}})));
   }
   return shuffle(['d','e']).flatMap(k=>{const put={},th=some(Object.keys(THING),3);return order(k,3).map((t,j)=>({k,t,at:put,thing:th[j],fresh:!j}))});
 }
-const question=p=>{const s=SCENE[p.k];return p.thing?`Put the ${p.thing} ${enOf(s,s.s[p.t])}.`:`I'm ${enOf(s,s.s[p.t])}!`};
+/* 幼幼班、小班只唸位置的字（On! On!），答對了才唸 On the table!；中班先唸一次位置的字，再唸整句。
+   只唸字也要有唯一答案，所以一張圖裡每個位置的字只能有一個地方 */
+const cap1=t=>t[0].toUpperCase()+t.slice(1),word=s=>E(cap1(s[0])+'!');
+const question=p=>{const s=SCENE[p.k],t=s.s[p.t],w=word(t);return p.thing?{say:[w,350,E(`Put the ${p.thing} ${enOf(s,t)}.`)],cap:[w,E(`Put the ${p.thing} ${enOf(s,t)}.`)]}:{say:[w,450,w],cap:[E(`${w.en} ${w.en}`)]}};
 
 /* ---------- 遊戲 ---------- */
 /* at 記每個地方放了什麼；in 和 behind 的東西畫在前景後面，才像真的在裡面、在後面 */
@@ -456,29 +460,29 @@ function layout(){
 function intro(){
   const p=G.p,sc=SCENE[p.k];
   if(p.meet)return talk('點點看圓圈，看看倉鼠會躲在哪裡！');
-  const q=E(question(p));
+  const q=question(p);
+  if(G.lv<2)return talk([...(G.round===(G.lv?0:1)?['倉鼠要躲起來了！聽聽看，牠在哪裡？']:[]),...q.say],null,q.cap);
   const names=p.fresh?sc.o.flatMap(o=>[E(o[0]),o[1]+'。']):[];
-  if(G.lv===2)return talk([...(G.round?[]:['幫倉鼠把東西放好！先看看這裡有什麼。']),...names,q],null,q);
-  talk([...(G.round===(G.lv?0:1)?['倉鼠要躲起來了！聽聽看，牠在哪裡？']:[]),...names,q],null,q);
+  talk([...(G.round?[]:['幫倉鼠把東西放好！先看看這裡有什麼。']),...names,...q.say],null,q.cap);
 }
 function hear(p,i,c){
   const sc=SCENE[p.k],s=sc.s[i];p.heard.add(i);G.busy=true;pop();c.classList.add('done');
   p.at={[i]:0};paint(p,i);
-  const all=p.heard.size===sc.s.length,en=E(enOf(sc,s));
-  talk([en,()=>{G.busy=all},150,zhOf(sc,s),150,en],()=>{if(all)win('換你來找倉鼠！')},[en,zhOf(sc,s)]);
+  const all=p.heard.size===sc.s.length,en=word(s);
+  talk([en,()=>{G.busy=all},150,zhPos(sc,s),150,en],()=>{if(all)win('換你來找倉鼠！')},[en,zhPos(sc,s)]);
 }
 function choose(p,i,c){
   const sc=SCENE[p.k],s=sc.s[i],t=sc.s[p.t];
   if(i!==p.t){
     if(again(c))return;
     G.miss++;boo();shake(c);
-    const q=E(question(p)),en=E(enOf(sc,s)),half=s[1]===t[1]?`${sc.o[t[1]][1]}對了！再聽聽看，是${sc.o[t[1]][1]}的哪裡？`:'再聽一次喔！';
-    if(G.miss<2)return talk(['這是',en,zhOf(sc,s)+'。',half,200,q],null,[en,`是${zhOf(sc,s)}。再聽一次！`]);
+    const q=question(p),say=x=>G.lv<2?word(x):E(enOf(sc,x)),en=say(s),zh=x=>G.lv<2?zhPos(sc,x):zhOf(sc,x),half=G.lv===2&&s[1]===t[1]?`${sc.o[t[1]][1]}對了！再聽聽看，是${sc.o[t[1]][1]}的哪裡？`:'再聽一次喔！';
+    if(G.miss<2)return talk(['這是',en,zh(s)+'。',half,200,...q.say],null,[...(G.lv<2?[en]:[]),`是${zh(s)}。再聽一次：`,q.cap.at(-1)]);
     glow($(`.spot[data-i="${p.t}"]`));
-    return talk(['這是',en,zhOf(sc,s)+'。',E(enOf(sc,t)),`是${zhOf(sc,t)}，看看亮亮的地方。`],null,[E(enOf(sc,t)),`是${zhOf(sc,t)}，看看亮亮的地方。`]);
+    return talk(['這是',en,zh(s)+'。',say(t),`是${zh(t)}，看看亮亮的地方。`],null,[say(t),`是${zh(t)}，看看亮亮的地方。`]);
   }
   G.busy=true;pop();clearHint();
-  const yes=()=>{p.at[i]=p.thing||0;p.placed=true;c.classList.add('used');paint(p,i);win([E(`Yes! ${enOf(sc,s)[0].toUpperCase()+enOf(sc,s).slice(1)}!`),p.thing?`${THING[p.thing].z}放在${zhOf(sc,s)}，放好了！`:`倉鼠在${zhOf(sc,s)}，找到了！`])};
+  const yes=()=>{p.at[i]=p.thing||0;p.placed=true;c.classList.add('used');paint(p,i);win([E(`Yes! ${cap1(enOf(sc,s))}!`),p.thing?`${THING[p.thing].z}放在${zhOf(sc,s)}，放好了！`:`倉鼠在${zhOf(sc,s)}，找到了！`])};
   if(!p.thing)return yes();
   const h=$('#hold');
   fly(h,c,svg('-42 -42 84 84',THING[p.thing].d),yes);h.style.display='none';
