@@ -61,6 +61,7 @@ function watchFlyers() {
   const leaks = window.leaks = [];
   new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(f => {
     if (!f.classList?.contains('flyer')) return;
+    if (f.querySelector('path[d^="M150 44Q250 44"]')) leaks.push('飛過去的零件帶著小怪獸的身體'); // 曾經蓋住整隻小怪獸
     for (const v of f.querySelectorAll('svg')) {
       if (getComputedStyle(v).overflow !== 'visible') continue;
       const b = v.getBBox(), a = v.viewBox.baseVal;
