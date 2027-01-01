@@ -441,7 +441,8 @@ function intro(){
 function hear(p,a,c){
   p.heard.add(a);G.busy=true;pop();c.classList.add('done');pose(a);
   const all=p.heard.size===p.meet.length;
-  talk([E(big(en(a))+'!'),()=>{G.busy=all},150,ACT[a].z+'。'+ACT[a].g,150,E(big(en(a))+'!'),400],()=>{if(all)win('換你聽聽看！')},[E(en(a)),ACT[a].z]);
+  /* 唸完英文就可以點下一張；最後一張說短一點，因為要等說完才換題 */
+  talk([E(big(en(a))+'!'),()=>{G.busy=all},150,...(all?[ACT[a].z+'。']:[ACT[a].z+'。'+ACT[a].g,150,E(big(en(a))+'!')])],()=>{if(all)win('換你聽聽看！')},[E(en(a)),ACT[a].z]);
 }
 function choose(p,a,c){
   const t=p.want[p.i];
@@ -452,12 +453,15 @@ function choose(p,a,c){
     if(G.miss>1){glow($(`.ch[data-k="${t}"]`));return talk([...say,E(en(t)),`是${ACT[t].z}，看看亮亮的地方。`],null,[E(en(t)),`是${ACT[t].z}，看看亮亮的地方。`])}
     return talk([...say,later2?'它是第二個，先做哪一個呢？':'再聽一次喔！',200,q],null,[E(en(a)),`是${ACT[a].z}。`+(later2?'它是第二個喔！':'再聽一次！')]);
   }
-  G.busy=true;pop();clearHint();G.miss=0;c.classList.add('done');
-  const slot=$('#slots')&&$$('.slot')[p.i],land=()=>{
+  /* 第一個選對後只唸英文，不用等語音，也不用等圖飛完，馬上可以點第二個 */
+  const slot=$('#slots')&&$$('.slot')[p.i],more=++p.i<p.want.length;
+  G.busy=!more;pop();clearHint();G.miss=0;c.classList.add('done');
+  if(more)talk(E(big(en(a))+'!'),null,E(question(p)));
+  const land=()=>{
     if(slot){slot.classList.add('full');slot.innerHTML=card(a)}
-    p.i++;pose(a);
-    if(p.i<p.want.length){ding();return talk([E(big(en(a))+'!'),ACT[a].z+'！',()=>{G.busy=false},'再來呢？'])}
-    win(p.want.length>1?['兩個都對了，跟著做一次！',()=>pose(p.want[0]),E(big(en(p.want[0]))+'!'),900,()=>pose(p.want[1]),E(`Then ${en(p.want[1])}!`),900]:[E(`Yes! ${big(en(a))}!`),ACT[a].z+'！'+ACT[a].g,700],p.want.length>1?E(question(p)):undefined);
+    pose(a);
+    if(more)return ding();
+    win(p.want.length>1?E(`Then ${en(a)}!`):[E(`Yes! ${big(en(a))}!`),ACT[a].z+'！'],p.want.length>1?E(question(p)):undefined);
   };
   if(slot)fly(c,slot,card(a),land);else land();
 }
