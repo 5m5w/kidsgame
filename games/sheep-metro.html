@@ -506,7 +506,7 @@ function orderTap(p,c,ask,done){
 /* ---------- 遊戲 ---------- */
 const FLAG='<path d="M14 96V6" stroke="#8a5a34" stroke-width="8" stroke-linecap="round"/><path d="M18 8L72 26L18 46Z" fill="#ffb52e" stroke="#d98a1a" stroke-width="4" stroke-linejoin="round"/>',PAL=`<div class="who">${svg('-50 -132 100 134',lamb('happy','#8a5fd6'))}</div>`;
 /* 兩個空位，坐下來的人畫在上面 */
-const chairs=p=>svg('0 0 200 200',SEAT+[0,1].map(i=>p.sat[i]?at(ART[p.sat[i]][1].replace(PLAT,''),i*88,42,.56):`<rect x="${20+i*84}" y="62" width="76" height="82" rx="14" fill="rgba(255,255,255,.55)" stroke="#fff" stroke-width="5" stroke-dasharray="11 8"/>`).join(''));
+const chairs=p=>svg('0 0 200 200',SEAT+[0,1].map(i=>`<rect class="sit" x="${i*88}" y="42" width="112" height="112" fill="none"/>`+(p.sat[i]?at(ART[p.sat[i]][1].replace(PLAT,''),i*88,42,.56):`<rect x="${20+i*84}" y="62" width="76" height="82" rx="14" fill="rgba(255,255,255,.55)" stroke="#fff" stroke-width="5" stroke-dasharray="11 8"/>`)).join(''));
 const VIEW=`<rect x="-900" y="-400" width="2600" height="1000" fill="#dcebf7"/><rect x="-900" y="150" width="2600" height="500" fill="#c4ced9"/><rect x="-900" y="154" width="2600" height="10" fill="#ffc21f"/>`+[-880,-640,-400,-160,80,320,560,800,1040].map(x=>at(TRAIN(0),x,0)).join('');
 function render(p){
   if(p.seq){orderUI(p,1);$('#stage').onclick=e=>{const c=e.target.closest('.ch');if(c&&G&&!G.busy)orderTap(p,c,ask,()=>win('排好了！這樣搭車又安全、又有禮貌！'))};return layout()}
@@ -553,7 +553,8 @@ function choose(p,k,c){
   G.busy=true;pop();clearHint();
   if(!p.seats){c.classList.add('done');return win(GOOD[p.i])}
   G.miss=0;c.classList.add('gone');
-  fly(c,$('#side'),card(k),()=>{
+  /* 只有人飛到位子上，不帶卡片的背景，才不會蓋住整張圖 */
+  fly(c.querySelector('svg'),$$('#side .sit')[p.sat.length],svg('0 0 200 200',ART[k][1].replace(PLAT,'')),()=>{
     p.sat.push(k);$('#side').innerHTML=chairs(p);ding();
     if(p.sat.length===2)return win(['「請坐！」',p.sat.map(nm).join('和')+'都坐好了，你好貼心！']);
     talk([`對了！${nm(k)}，請坐！`,()=>{G.busy=false},'還有一個位子，要給誰坐？']);
