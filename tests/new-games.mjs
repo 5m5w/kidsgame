@@ -409,10 +409,41 @@ async function placeWords() {
   report('hamster-hide 先唸位置的字', bad);
 }
 
-const jobs = [music, placeWords, sharing, quick, freeze, locks, ...sizes.map(z => () => bridging(...z)), ...names.map(g => () => restart(g))];
+// 狐獴小偵探小班、中班：說的就是要點的。照著「黃色的，請回家！」點，每一下都算對，最後剛好剩一位；點別人不算對
+async function sendHome() {
+  const { page, bad } = await open('meerkat-detective', 1180, 820);
+  const act = s => page.evaluate(s => actIn(s), s);
+  await page.route('**/meerkat-detective.html', async r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: (await (await import('node:fs/promises')).readFile(resolve(root, 'games/meerkat-detective.html'), 'utf8')).replace('let G=null', 'globalThis.actIn=s=>eval(s);let G=null') }));
+  await page.reload();
+  const WHO = { 黃色: o => o.col === 'yel', 藍色: o => o.col === 'blue', 粉紅色: o => o.col === 'pink', 綠色: o => o.col === 'green', 戴帽子: o => o.hat, 戴眼鏡: o => o.glass, 有翅膀: o => o.wing, 沒有戴帽子: o => !o.hat, 沒有戴眼鏡: o => !o.glass, 沒有翅膀: o => !o.wing };
+  for (const lv of [1, 2]) {
+    await hush(page); await page.click(`.lv[data-l="${lv}"]`);
+    for (let n = 0; n < 4; n++) {
+      await page.clock.runFor(900);
+      const list = await act('G.p.list'), home = new Set(), name = `等級 ${lv + 1} 第 ${n + 1} 題`;
+      for (let i = 0; i <= lv; i++) {
+        const q = (await page.evaluate(() => window.said)).filter(t => /請回家/.test(t)), w = q.at(-1)?.match(/^(.+)的，請回家！$/)?.[1];
+        if (q.length !== 1 || !WHO[w]) { bad.push(`${name}線索唸成 ${q.join(' / ')}`); break; }
+        const left = list.map((o, k) => k).filter(k => !home.has(k)), go = left.filter(k => WHO[w](list[k])), stay = left.find(k => !go.includes(k));
+        if (!i) { await act(`card(${stay}).click()`); await settle(page); if (await page.$('.ch.out') || !/可以留下來/.test(await heard(page))) bad.push(`${name}點別人也算對`); }
+        await hush(page);
+        for (const k of go) { await act(`card(${k}).click()`); home.add(k); if (!await page.$(`.ch.out[data-k="${k}"]`)) bad.push(`${name}「${w}」點對了卻不算`); await settle(page); }
+        await page.clock.runFor(700);
+      }
+      if (list.length - home.size !== 1 || await done(page) !== n + 1) bad.push(`${name}最後不是剛好剩一位`);
+      await hush(page); await act('hush();next()');
+    }
+    for (let i = 0; i < 12 && !await page.isVisible('#veil'); i++) await page.clock.runFor(1000);
+    await page.clock.runFor(1000); await page.click('#toHome');
+  }
+  await page.close();
+  report('meerkat-detective 聽到誰就點誰', bad);
+}
+
+const jobs = [music, sendHome, placeWords, sharing, quick, freeze, locks, ...sizes.map(z => () => bridging(...z)), ...names.map(g => () => restart(g))];
 for (const g of names) for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(g, lv, w, h));
 const only = process.argv[2]; // 只跑一個遊戲：node tests/new-games.mjs mouse-maze
-if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (['pig-xylophone', 'lion-band'].includes(only)) jobs.push(music); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'hamster-hide') jobs.push(placeWords); if (only === 'monkey-moves') jobs.push(quick); if (only === 'giraffe-measure') jobs.push(...sizes.map(z => () => bridging(...z))); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
+if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (['pig-xylophone', 'lion-band'].includes(only)) jobs.push(music); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'hamster-hide') jobs.push(placeWords); if (only === 'meerkat-detective') jobs.push(sendHome); if (only === 'monkey-moves') jobs.push(quick); if (only === 'giraffe-measure') jobs.push(...sizes.map(z => () => bridging(...z))); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
 const worker = async () => { while (jobs.length) await jobs.shift()().catch(e => report('測試中斷', [e.message.split('\n')[0]])); };
 await Promise.all([worker(), worker(), worker(), worker()]);
 await browser.close();

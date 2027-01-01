@@ -56,6 +56,7 @@ export const SHOTS = {
   'sheep-metro': { shots: [{ l: 0 }, { l: 1 }, { l: 2, act: 'G.round=2;next()' }] },
   'hippo-opposites': { shots: [{ l: 0 }, { l: 1 }, { l: 2, act: 'G.round=3;next()' }] },
   'chick-calendar': { shots: [{ l: 0 }, { l: 1 }, { l: 2, seed: 4 }] },
+  'meerkat-detective': { shots: [{ l: 0 }, { l: 1 }, { l: 2, act: 'G.round=3;next()' }] },
   'chameleon-switch': { shots: [{ l: 0 }, { l: 1 }, { l: 2, act: 'G.round=G.rounds.findIndex(x=>x.rule==="s");next()' }] },
   // 直接擺到玩到一半的畫面：隨便敲、照歌譜敲、少了一個音
   'pig-xylophone': { shots: [{ l: 0, wait: 900, act: 'G.p.i=3;marks(G.p)' }, { l: 1, wait: 900, act: 'hush();G.p.i=3;spot(G.p)' }, { l: 2, wait: 900, act: 'hush();G.round=3;next()', after: 500 }] },
