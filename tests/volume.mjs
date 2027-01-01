@@ -122,8 +122,58 @@ async function guessOrder() {
   } catch (e) { bad.push(e.message.split('\n')[0]); }
   await page.close(); report('guess-sound.html 打開聲音的順序', bad);
 }
+// 說話功能卡住（iPad 會這樣：音效還在，說話沒聲音）：要自己重試，真的不行才提醒大人；正常時不可以重複說
+async function stuckVoice() {
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, hasTouch: true }), bad = [];
+  page.on('pageerror', e => bad.push('錯誤 ' + e.message));
+  await page.addInitScript(() => {
+    const E = window.E = { mode: 'ok', heard: [], spoken: 0, cancels: 0, tight: 0, last: -1e9, now: null };
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    Object.defineProperty(window, 'speechSynthesis', { value: {
+      getVoices: () => [], get speaking() { return !!E.now; }, pending: false, paused: false, resume() {},
+      cancel() { E.cancels++; E.last = performance.now(); if (E.mode === 'once') E.mode = 'ok'; const u = E.now; E.now = null; clearTimeout(E.timer); if (u) setTimeout(() => u.onerror?.({}), 0); },
+      speak(u) {
+        E.spoken++; if (performance.now() - E.last < 100) E.tight++;
+        E.now = u; if (E.mode === 'once' || E.mode === 'dead') return;
+        setTimeout(() => { if (E.now !== u) return; if (E.mode !== 'nostart') u.onstart?.({}); E.heard.push(u.text); E.timer = setTimeout(() => { E.now = null; u.onend?.({}); }, E.mode === 'nostart' ? 2500 : 2200); }, 50);
+      },
+    } });
+  });
+  const open = async () => { await page.goto(pathToFileURL(resolve(root, 'games/bear-fruit.html')).href); await page.click('#volDown'); await page.waitForTimeout(200); };
+  await open();
+  const run = mode => page.evaluate(async mode => {
+    VOL.hush(); E.mode = 'ok'; E.now = null; await new Promise(r => setTimeout(r, 200));
+    Object.assign(E, { mode, heard: [], spoken: 0, cancels: 0, tight: 0 }); let ends = 0;
+    VOL.say(Object.assign(new SpeechSynthesisUtterance('你好'), { lang: 'zh-TW', onend: () => ends++ }));
+    await new Promise(r => setTimeout(r, 6400));
+    return { heard: E.heard.length, spoken: E.spoken, ends, cancels: E.cancels, tell: !!document.querySelector('#volTell') };
+  }, mode);
+  const want = async (mode, name, o) => { const g = await run(mode); for (const k in o) if (g[k] !== o[k]) bad.push(`${name}：${k} 是 ${g[k]}，應該是 ${o[k]}`); };
+  await want('ok', '正常', { heard: 1, spoken: 1, ends: 1, cancels: 0, tell: false });
+  await want('once', '卡住一次', { heard: 1, spoken: 2, ends: 1, tell: false });
+  await want('dead', '一直卡住', { heard: 0, spoken: 2, tell: true });
+  const tight = await page.evaluate(async () => {
+    VOL.hush(); E.mode = 'ok'; E.now = null; E.tight = 0; E.heard = [];
+    for (const t of ['一', '二', '三']) { VOL.hush(); VOL.say(Object.assign(new SpeechSynthesisUtterance(t), { lang: 'zh-TW' })); await new Promise(r => setTimeout(r, 300)); }
+    return [E.tight, E.heard.join('')].join();
+  });
+  if (tight !== '0,一二三') bad.push('連續換句：' + tight);
+  // 一直點、每句都等不到重試，也要提醒；開口了就收起來
+  await open();
+  const tapping = await page.evaluate(async () => {
+    const say = async (t, ms) => { VOL.hush(); VOL.say(Object.assign(new SpeechSynthesisUtterance(t), { lang: 'zh-TW' })); await new Promise(r => setTimeout(r, ms)); return !!document.querySelector('#volTell'); };
+    E.mode = 'dead'; const a = []; for (let i = 0; i < 4; i++) a.push(await say('點', 1000));
+    E.mode = 'ok'; E.now = null; a.push(await say('好', 400)); return a.join();
+  });
+  if (tapping !== 'false,false,false,true,false') bad.push('一直點的時候：' + tapping);
+  await open();
+  await run('nostart'); // 第一句最多重說一次，學到之後就不再重說
+  await want('nostart', '不回報開始的裝置', { heard: 1, spoken: 1, ends: 1, tell: false });
+  await page.close(); report('說話功能卡住', bad);
+}
 const jobs = games.flatMap(g => sizes.map(([w, h]) => [g, w, h]));
 await Promise.all([1, 2, 3, 4].map(async () => { while (jobs.length) await check(...jobs.shift()); }));
 await guessOrder();
+await stuckVoice();
 await browser.close();
 process.exit(failed ? 1 : 0);

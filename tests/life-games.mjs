@@ -72,7 +72,7 @@ async function open(g, w, h) {
 const done = page => page.$$eval('.dots i.on', a => a.length);
 const settle = page => page.clock.runFor(700);
 const hush = page => page.evaluate(() => { window.said.length = 0; });
-const heard = page => page.evaluate(() => window.said.join());
+const heard = async page => (await page.waitForTimeout(160), page).evaluate(() => window.said.join());
 async function choice(page, i) {
   const all = await page.$$(CHOICES);
   return all[i % all.length];

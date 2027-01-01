@@ -260,11 +260,43 @@ const VOL={
   out(ac){if(this.ac!==ac){this.ac=ac;this.node=ac.createGain();this.node.connect(ac.destination);this.apply()}return this.node},
   /* 調音量時的試聽聲，讓大人知道現在多大聲，所以「音效」關掉時也會響 */
   ding(){try{const ac=this.ac||new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;if(ac.state==='suspended')ac.resume();o.frequency.value=660;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0005,t+.25);o.connect(g);g.connect(this.out(ac));o.start(t);o.stop(t+.27)}catch(e){}},
-  hush(){clearTimeout(this.fake);try{speechSynthesis.cancel()}catch(e){}},
+  /* iPad 的說話功能很容易卡住：沒在說話時不要 cancel，cancel 之後隔一下再 speak；
+     該開口卻沒開口（只等得到 start 的裝置才判斷）就重來一次，再不行就請大人重開 App */
+  cur:null,live:false,dog:0,cut:0,noStart:false,began:false,t0:0,miss:0,told:false,
+  hush(){
+    clearTimeout(this.fake);clearTimeout(this.dog);this.skip();
+    try{const s=speechSynthesis;if(this.cur||s.speaking||s.pending){this.cur=null;this.cut=performance.now();s.cancel()}}catch(e){}
+  },
   say(u){
     clearTimeout(this.fake);
     if(this.muted){this.fake=setTimeout(()=>{if(u.onend)u.onend()},400+u.text.length*(/^en/i.test(u.lang)?80:200));return}
-    u.volume=this.gain();speechSynthesis.speak(u);
+    const wait=this.cut?this.cut+120-performance.now():0;
+    if(wait>0)this.fake=setTimeout(()=>{if(this.muted)this.say(u);else this.speak(u)},wait);else this.speak(u);
+  },
+  /* 孩子一直點，等不到重試就換下一句：連續三句都沒開口也算卡住 */
+  skip(){if(this.cur&&!this.live&&!this.noStart&&!this.muted&&performance.now()-this.t0>700&&++this.miss>2)this.tell()},
+  speak(u,again){
+    const s=speechSynthesis,t=performance.now(),end=u.onend,err=u.onerror,queued=this.cur&&this.live;let on=false;
+    if(!queued)this.skip();this.t0=t;
+    const over=f=>e=>{if(this.cur===u){this.cur=null;this.live=false;clearTimeout(this.dog)}if(f)f.call(u,e)};
+    u.onstart=()=>{on=this.began=true;this.noStart=false;this.miss=0;document.getElementById('volTell')?.remove();if(this.cur===u){this.live=true;clearTimeout(this.dog)}};
+    u.onend=e=>{if(!on&&!this.began&&this.cur===u&&!this.muted&&performance.now()-t>300)this.noStart=true;over(end)(e)};u.onerror=over(err);
+    this.cur=u;this.live=false;u.volume=this.gain();if(s.paused)s.resume();s.speak(u);
+    clearTimeout(this.dog);
+    if(queued||this.noStart||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;
+    this.dog=setTimeout(()=>{
+      if(on||this.cur!==u||this.muted||this.noStart||document.hidden)return;
+      if(again){this.tell();return}
+      u.onend=u.onerror=null;this.cur=null;s.cancel(); // 換一句新的，不指定聲音，用裝置預設的中文或英文
+      const n=new SpeechSynthesisUtterance(u.text);n.lang=u.lang;n.rate=u.rate;n.pitch=u.pitch;n.onend=end;n.onerror=err;
+      this.fake=setTimeout(()=>{if(this.muted)this.say(n);else this.speak(n,true)},200);
+    },again?4000:1800);
+  },
+  tell(){ // 給大人看的小提醒，每次開遊戲最多一次
+    if(this.told||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;this.told=true;
+    const d=document.createElement('div');d.id='volTell';d.setAttribute('role','status');d.textContent='說話的聲音卡住了，請把開遊戲的 App 或瀏覽器整個關掉，再打開一次';
+    d.style.cssText='position:fixed;z-index:99;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px));white-space:nowrap;padding:10px 14px;border-radius:14px;background:#fff;color:#444;font-size:15px;line-height:1.5;box-shadow:0 3px 14px #0004;pointer-events:none';
+    document.body.append(d);setTimeout(()=>d.remove(),9000);
   }
 };
 
