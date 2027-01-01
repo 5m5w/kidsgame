@@ -411,7 +411,7 @@ function again(el){const t=Date.now(),same=G.bad===el&&t-G.badAt<600;if(!same){G
 
 /* ---------- 內容 ---------- */
 const RING='#5a4a9a';
-const LV=[{n:'幼幼班',a:'2–3 歲',d:'哪一邊比較重？',c:'#c25f12',tip:'讓孩子一手拿一個東西：一手蘋果、一手衛生紙，問他「哪一個比較重？」用手感覺最清楚。'},
+const LV=[{n:'幼幼班',a:'2–3 歲',d:'看起來哪個動物比較重呢？',c:'#c25f12',tip:'讓孩子一手拿一個東西：一手蘋果、一手衛生紙，問他「哪一個比較重？」用手感覺最清楚。'},
           {n:'小班',a:'3–4 歲',d:'先猜，再坐上去',c:'#1f7a45',tip:'拿東西之前先猜：「你覺得西瓜重，還是橘子重？」猜完再拿拿看。猜錯也很好，因為又知道一件事了。'},
           {n:'中班',a:'4–5 歲',d:'誰最重？誰最輕？',c:'#2f6fe0',tip:'大的不一定比較重。拿一個大氣球和一個小石頭讓孩子比比看，他會很驚訝。'}];
 const ART={
@@ -455,7 +455,7 @@ function intro(){
   const p=G.p;
   if(p.o){const q=p.light?'誰最輕？':'誰最重？';return talk([G.round?'':'看看兩個蹺蹺板，沉下去的那邊比較重。',...p.opts.flatMap(k=>[now(k),nm(k)+'。',100]),clearNow,q].filter(Boolean),null,(G.round?'看看兩個蹺蹺板，':'沉下去的那邊比較重。')+q)}
   if(p.guess)return talk(`${G.round?'':'牠們要坐蹺蹺板！先猜猜看，'}${nm(p.L)}和${nm(p.R)}，誰比較重？`);
-  talk(G.round?`${nm(p.L)}和${nm(p.R)}，哪一邊比較重？`:'蹺蹺板沉下去的那一邊比較重。哪一邊比較重？');
+  talk('看起來哪個動物比較重呢？');
 }
 /* 看蹺蹺板說給孩子聽 */
 const tell=p=>p.saws.map(([a,b,s])=>`${nm(s<0?a:b)}比${nm(s<0?b:a)}重。`);
