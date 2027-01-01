@@ -354,10 +354,44 @@ async function music() {
     await page.close(); report('pig-xylophone 照樣敲會提示', bad); }
 }
 
-const jobs = [music, sharing, freeze, locks, ...sizes.map(z => () => bridging(...z)), ...names.map(g => () => restart(g))];
+// 倉鼠躲哪裡：幼幼班、小班的題目只唸位置的字，答對才唸 On the table；中班先唸字再唸整句；只聽字也只有一個地方對
+async function placeWords() {
+  const { page, bad } = await open('hamster-hide', 1024, 768);
+  const said = () => page.evaluate(() => window.said.filter(t => /[a-z]/i.test(t)));
+  const spots = () => page.$$eval('.spot', a => a.map(e => e.getAttribute('aria-label').split(' the ')[0]));
+  for (const lv of [0, 1, 2]) {
+    await hush(page); await page.click(`.lv[data-l="${lv}"]`);
+    for (let n = 0; n < rounds['hamster-hide'][lv]; n++) {
+      await page.clock.runFor(5000);
+      if (!lv && !n) { for (const i of [0, 1, 2]) { await page.click(`.spot[data-i="${i}"]`); await page.clock.runFor(900); } const t = await said(); if (t.length !== 6 || t.some(t => / /.test(t))) bad.push(`認識位置時唸成 ${t.join(' / ')}`); await hush(page); continue; }
+      const q = await said(), name = `等級 ${lv + 1} 第 ${n + 1} 題`, [a, b] = q.slice(-2), w = a.toLowerCase().replace('!', ''), all = await spots();
+      if (all.filter(x => x === w).length !== 1) bad.push(`${name}「${a}」不是只有一個答案`);
+      if (lv < 2 ? q.length !== 2 || a !== b : !new RegExp(`^Put the \\w+ ${w} the `).test(b)) bad.push(`${name}題目唸成 ${q.join(' / ')}`);
+      const i = all.indexOf(w), no = (await page.$$eval('.spot', a => a.map(e => !e.classList.contains('used')))).findIndex((free, k) => free && k !== i);
+      if (no >= 0) { await hush(page); await page.click(`.spot[data-i="${no}"]`); await page.clock.runFor(4000); const t = await heard(page); if (lv < 2 && (/ the |對了/.test(t) || !t.endsWith(`${a},${a}`))) bad.push(`${name}答錯時唸成 ${t}`); }
+      await hush(page); await page.click(`.spot[data-i="${i}"]`); await page.clock.runFor(900);
+      if (!(await said()).some(t => t.startsWith(`Yes! ${a.replace('!', '')} the `))) bad.push(`${name}答對後沒有唸整個位置`);
+      await hush(page);
+    }
+    await page.clock.runFor(8000); await page.click('#toHome');
+  }
+  // 靜音時字幕最長，答錯後也要放得下，而且看得到題目
+  await page.click('#volMute');
+  for (const [w, h] of sizes) for (const lv of [1, 2]) {
+    await page.setViewportSize({ width: w, height: h }); await page.click(`.lv[data-l="${lv}"]`); await page.clock.runFor(6000);
+    const q = await page.$$eval('#cap em', a => a.at(-1).textContent), t = await page.evaluate(q => [...document.querySelectorAll('.spot')].findIndex(e => !q.toLowerCase().includes(e.getAttribute('aria-label').split(' the ')[0])), q);
+    await page.click(`.spot[data-i="${t}"]`); await page.clock.runFor(300);
+    const c = await page.textContent('#cap'); if (!c.includes(q) || !/靜音中/.test(c)) bad.push(`靜音答錯的字幕是「${c}」`);
+    bad.push(...await measure(page)); await page.screenshot({ path: `${shots}/hamster-hide-muted-lv${lv}-${w}x${h}.png` }); await page.click('#homeBtn');
+  }
+  await page.close();
+  report('hamster-hide 先唸位置的字', bad);
+}
+
+const jobs = [music, placeWords, sharing, freeze, locks, ...sizes.map(z => () => bridging(...z)), ...names.map(g => () => restart(g))];
 for (const g of names) for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(g, lv, w, h));
 const only = process.argv[2]; // 只跑一個遊戲：node tests/new-games.mjs mouse-maze
-if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (['pig-xylophone', 'lion-band'].includes(only)) jobs.push(music); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'giraffe-measure') jobs.push(...sizes.map(z => () => bridging(...z))); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
+if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (['pig-xylophone', 'lion-band'].includes(only)) jobs.push(music); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'hamster-hide') jobs.push(placeWords); if (only === 'giraffe-measure') jobs.push(...sizes.map(z => () => bridging(...z))); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
 const worker = async () => { while (jobs.length) await jobs.shift()().catch(e => report('測試中斷', [e.message.split('\n')[0]])); };
 await Promise.all([worker(), worker(), worker(), worker()]);
 await browser.close();
