@@ -18,7 +18,7 @@ const rounds = { 'squirrel-share': [5, 4, 4], 'monster-maker': [6, 6, 3], 'monke
   'meerkat-detective': [5, 4, 4], 'chameleon-switch': [5, 6, 8], 'bee-flower': [5, 4, 4], 'cow-tomato': [5, 6, 4], 'koala-doctor': [5, 5, 5],
   'pig-xylophone': [4, 4, 4], 'lion-band': [5, 5, 4] };
 const names = Object.keys(rounds);
-const CHOICES = '.ch:not(.gone):not(.out):not(.done), .give, .plate, .spot:not(.used), .cell, #go, .slot[data-i]:not(.full), .col, .fr, .thing:not(.done), button.pad, button.bug, .stn, .drum, .key, .cup:not(.empty)';
+const CHOICES = '.ch:not(.gone):not(.out):not(.done), .give, button.hand, .plate, .spot:not(.used), .cell, #go, .slot[data-i]:not(.full), .col, .fr, .thing:not(.done), button.pad, button.bug, .stn, .drum, .key, .cup:not(.empty)';
 
 function fakeSpeech() {
   const said = window.said = [];
@@ -105,7 +105,7 @@ async function play(g, lv, w, h) {
     bad.push(...await measure(page));
     await shot(n);
     let misses = 0;
-    for (let i = 0; i < 300 && await done(page) === n; i++) {
+    for (let i = 0; i < 600 && await done(page) === n; i++) {
       await hush(page);
       const wrong = await tap(page, i);
       if (wrong !== null) {
@@ -212,7 +212,7 @@ async function freeze() {
     await page.click(`.lv[data-l="${lv}"]`); await page.clock.runFor(700);
     let stops = 0, was = await now(), t = 0;
     for (; t < 120000 && was[2] < 3; t += gap) {
-      await page.evaluate(i => { document.querySelector('#go')?.click(); const a = document.querySelectorAll('.acts .give'); a[i % a.length]?.click(); }, t / gap); // 中班還有動作和跳的按鈕
+      await page.evaluate(i => { document.querySelector('#go')?.click(); const a = document.querySelectorAll('.acts .give, .acts .hand'); a[i % a.length]?.click(); }, t / gap); // 中班還有動作和跳的按鈕
       const mid = await now();
       if (was[0] && mid[0] && mid[1] !== was[1]) bad.push('停的時候還會動');
       await page.clock.runFor(gap);
@@ -228,6 +228,51 @@ async function freeze() {
   }
   await page.close();
   report('penguin-freeze 停的時候不會動、連點也會停', bad);
+}
+
+// 企鵝停的時候要兩隻手指「同時」按住：一隻不行、太早放開不行、按滿才走；滑鼠各點一下也可以；放開三次會黏住
+async function twoFingers() {
+  const { page, bad } = await open('penguin-freeze', 1180, 820);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  const stopped = () => page.evaluate(() => document.querySelector('#sky').getAttribute('fill') === '#ffd0c4');
+  const spots = () => page.$$eval('.hand', a => a.map((e, id) => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, id }; }));
+  const toStop = async () => { for (let i = 0; i < 200 && !await page.$('.hand'); i++) await page.clock.runFor(200); await page.clock.runFor(100); };
+  const walks = async () => { for (let i = 0; i < 20; i++) { await page.clock.runFor(200); if (!await stopped()) return true; } }; // 4 秒內又開始走
+  for (const lv of [0, 1, 2]) {
+    await page.click(`.lv[data-l="${lv}"]`); await page.clock.runFor(700); await toStop();
+    let [a, b] = await spots();
+    await touch('touchStart', [a]); await page.clock.runFor(4000);
+    if (!await stopped() || await page.$$eval('.hand.on', e => e.length) !== 1) bad.push('只按一隻手指就過了');
+    await touch('touchStart', [a, b]); await page.clock.runFor(700);
+    if (await page.$$eval('.hand.on', e => e.length) !== 2) bad.push('兩隻手指沒有都算到');
+    if (lv === 1) await page.screenshot({ path: `${shots}/penguin-freeze-hold.png` });
+    await touch('touchEnd', [a]); await page.clock.runFor(3000);
+    if (!await stopped()) bad.push('太早放開也算過');
+    await touch('touchStart', [a, b]); 
+    if (!await walks()) bad.push('按滿了還不能走');
+    // 一隻手指還沒離開，另一隻也要能點腳印
+    const at = () => page.evaluate(() => document.querySelector('#peng').style.transform), was = await at(), w = await page.$eval('.walk', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: 5 }; });
+    await touch('touchEnd', [b]); await touch('touchStart', [a, w]); await page.clock.runFor(100);
+    if (await at() === was) bad.push('一隻手指沒離開就走不動');
+    await touch('touchEnd', []);
+    await toStop(); [a, b] = await spots();
+    await page.mouse.click(a.x, a.y); await page.mouse.click(b.x, b.y); 
+    if (!await walks()) bad.push('滑鼠各點一下過不了');
+    await page.click('#homeBtn');
+    await page.click(`.lv[data-l="${lv}"]`); await page.clock.runFor(700); await toStop(); [a, b] = await spots();
+    const poke = async pts => { await touch('touchStart', pts); await page.clock.runFor(60); await touch('touchEnd', []); await page.clock.runFor(60); };
+    for (let i = 0; i < 6; i++) await poke([i % 2 ? a : b]);
+    await page.clock.runFor(2000);
+    if (!await stopped() || await page.$('.hand.on')) bad.push('一隻手指連點也會黏住');
+    for (let i = 0; i < 3; i++) { if (await page.$('.hand.on')) bad.push('太快就黏住'); await poke([a, b]); }
+    await poke([a]); await poke([b]);
+    
+    if (!await walks()) bad.push('放開三次以後沒有黏住');
+    await page.click('#homeBtn');
+  }
+  await page.close();
+  report('penguin-freeze 兩隻手指按住才走', bad);
 }
 
 // 小老鼠走迷宮中班：每一座都走得到門，而且少解開任何一個機關（或沒拿鑰匙）就過不了
@@ -440,10 +485,10 @@ async function sendHome() {
   report('meerkat-detective 聽到誰就點誰', bad);
 }
 
-const jobs = [music, sendHome, placeWords, sharing, quick, freeze, locks, ...sizes.map(z => () => bridging(...z)), ...names.map(g => () => restart(g))];
+const jobs = [music, sendHome, placeWords, sharing, quick, freeze, twoFingers, locks, ...sizes.map(z => () => bridging(...z)), ...names.map(g => () => restart(g))];
 for (const g of names) for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(g, lv, w, h));
 const only = process.argv[2]; // 只跑一個遊戲：node tests/new-games.mjs mouse-maze
-if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (['pig-xylophone', 'lion-band'].includes(only)) jobs.push(music); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'hamster-hide') jobs.push(placeWords); if (only === 'meerkat-detective') jobs.push(sendHome); if (only === 'monkey-moves') jobs.push(quick); if (only === 'giraffe-measure') jobs.push(...sizes.map(z => () => bridging(...z))); if (only === 'penguin-freeze') jobs.push(freeze); if (only === 'mouse-maze') jobs.push(locks); }
+if (only) { jobs.length = 0; jobs.push(() => restart(only)); for (const [w, h] of sizes) for (const lv of [0, 1, 2]) jobs.push(() => play(only, lv, w, h)); if (['pig-xylophone', 'lion-band'].includes(only)) jobs.push(music); if (only === 'squirrel-share') jobs.push(sharing); if (only === 'hamster-hide') jobs.push(placeWords); if (only === 'meerkat-detective') jobs.push(sendHome); if (only === 'monkey-moves') jobs.push(quick); if (only === 'giraffe-measure') jobs.push(...sizes.map(z => () => bridging(...z))); if (only === 'penguin-freeze') jobs.push(freeze, twoFingers); if (only === 'mouse-maze') jobs.push(locks); }
 const worker = async () => { while (jobs.length) await jobs.shift()().catch(e => report('測試中斷', [e.message.split('\n')[0]])); };
 await Promise.all([worker(), worker(), worker(), worker()]);
 await browser.close();
