@@ -453,7 +453,7 @@ function renderHome(){
 }
 $('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(b){A();pop();start(+b.dataset.l)}};
 $('#homeBtn').onclick=()=>{VOL.hush();hush();G=null;renderHome();show('home')};
-$('#again').onclick=()=>speak(line);
+$('#again').onclick=()=>line&&speak(line);
 
 /* ---------- game ---------- */
 let G=null;const live=g=>G===g;
@@ -514,21 +514,22 @@ $('#tray').onclick=e=>{
     const k=b.dataset.k;
     if(k!==q.k){b.classList.add('no');shakeEl(b);boo();G.busy=true;return sayThen(`這是${IT[k].n}，${IT[k].d}。再聽一次！`,()=>live(g)&&playItem(IT[q.k],()=>{if(live(g))G.busy=false}))}
     b.classList.add('ok');const ear=$('#ear');ear.innerHTML=pic(q.k);ear.classList.add('show');$('#hint').hidden=true;
-    return win(`答對了！是${IT[q.k].n}。${IT[q.k].d}！`,()=>playItem(IT[q.k]));
+    return win(`答對了！是${IT[q.k].n}。`);
   }
   if(q.kind==='count'){
     const v=+b.dataset.v;
     if(v!==q.n){b.classList.add('no');shakeEl(b);boo();G.busy=true;return sayThen('再聽一次，一下一下數喔。',()=>live(g)&&playCount(()=>{if(live(g))G.busy=false}))}
-    b.classList.add('ok');$('#hint').hidden=true;return win(`對了！鼓敲了${ZH[q.n]}下，咚咚咚！`);
+    b.classList.add('ok');$('#hint').hidden=true;return win(`對了！鼓敲了${q.n===2?'兩':ZH[q.n]}下。`);
   }
   const i=+b.dataset.i;
   if(i!==q.ans){b.classList.add('no');shakeEl(b);boo();G.busy=true;return sayThen(q.type==='high'?'再聽一次，高的聲音像小鳥，低的聲音像大象。':'再聽一次，長的聲音會響比較久。',()=>live(g)&&playDuo(()=>{if(live(g))G.busy=false}))}
-  b.classList.add('ok');$('#hint').hidden=true;win(q.type==='high'?`對了！第${ZH[i+1]}個比較高，像小鳥的聲音。`:`對了！第${ZH[i+1]}個比較長，嗚～～`);
+  b.classList.add('ok');$('#hint').hidden=true;win(q.type==='high'?`對了！第${ZH[i+1]}個比較高。`:`對了！第${ZH[i+1]}個比較長。`);
 };
 function shakeEl(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
-function win(msg,after){
-  G.busy=true;G.round++;$('#dots').children[G.round-1].classList.add('on');yay();const g=G;
-  setTimeout(()=>live(g)&&sayThen(msg,()=>{if(!live(g))return;after?after():0;setTimeout(()=>live(g)&&next(),after?2600:900)}),500);
+/* 答對後不說話，也不再放一次聲音（使用者 2027-01-02 要求）：字幕給大人看，亮一下就換下一題 */
+function win(msg){
+  G.busy=true;G.round++;$('#dots').children[G.round-1].classList.add('on');VOL.hush();yay();const g=G;
+  line='';$('#cap').textContent=msg;setTimeout(()=>live(g)&&next(),1200);
 }
 function finish(){
   const k=pick(POOL);S.stickers.push(k);save();yay();
